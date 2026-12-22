@@ -12,7 +12,7 @@ Cria symlinks de cada pasta com `SKILL.md` para `~/.agents/skills/` (ou `$SKILLS
 
 ## Skills
 
-- `design-craft` (inclui catálogo de tells de UI em `reference/tells.md` e detector `scripts/audit.py`)
+- `design-craft` (baseada na Impeccable original, com Laws of UX em `reference/laws-of-ux.md`, catálogo de tells em `reference/tells.md` e detector `scripts/audit.py`)
 - `enxuto`
 - `humanizer`
 - `humanizer-pt-br`
