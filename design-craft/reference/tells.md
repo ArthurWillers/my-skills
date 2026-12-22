@@ -208,7 +208,7 @@ Classes:
 
 ### B11. Copy de template
 
-Ver `reference/clarify.md` e `reference/cara-propria/10-anti-ia.md`. Inclui headline abstrata, subtítulo que repete o headline, "Por que escolher a X?", "Mais X. Mais Y. Menos Z.", "Sem complicação", "Tudo em um só lugar", microcopy "Sem cartão de crédito · Cancele quando quiser", provas sociais genéricas, CTA "Consulte aqui" em caixa alta, excesso de texto.
+Ver `reference/clarify.md`. Inclui headline abstrata, subtítulo que repete o headline, "Por que escolher a X?", "Mais X. Mais Y. Menos Z.", "Sem complicação", "Tudo em um só lugar", microcopy "Sem cartão de crédito · Cancele quando quiser", provas sociais genéricas, CTA "Consulte aqui" em caixa alta, excesso de texto.
 - **Quem citou:** @OnlyPedrinhu ("as provas sociais a copy meio porca"), @ViUmaVaga ("Visual e palavras específicas"), @vborotoo ("excesso de texto").
 
 ---
