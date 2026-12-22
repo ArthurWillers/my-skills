@@ -1,6 +1,6 @@
 ---
 name: design-craft
-description: "/design-craft: skill única e completa de design e qualidade frontend (baseada na impeccable + método autoral da cara-propria, 100% local, sem telemetria e sem conta na nuvem). Cobre criação do zero (mundo, tokens por papel, escala 1,25, base 8px, grade 12, moldura + estrutura dominante por tela), 24 playbooks especializados (shape, init, document, extract, critique, audit, polish, bolder, quieter, distill, harden, onboard, animate, colorize, typeset, layout, delight, overdrive, clarify, adapt, optimize, live, generate) e verificação determinística local com o engine nativo (detect, shot, measure align/optical, font-fetch) + varredura.mjs + medir-no-navegador.js. Use para criar, redesenhar, revisar, auditar, polir, simplificar, endurecer ou animar qualquer site, landing, painel, dashboard, app, componente, DESIGN.md ou tirar cara de IA."
+description: "/design-craft: skill única e completa de design e qualidade frontend (baseada na impeccable + método autoral da cara-propria, 100% local, sem telemetria e sem conta na nuvem). Cobre criação do zero (mundo, tokens por papel, escala 1,25, base 8px, grade 12, moldura + estrutura dominante por tela), 24 playbooks especializados (shape, init, document, extract, critique, audit, polish, bolder, quieter, distill, harden, onboard, animate, colorize, typeset, layout, delight, overdrive, clarify, adapt, optimize, live, generate) e verificação determinística local com o engine nativo (detect, shot, measure align/optical, font-fetch) + varredura.mjs + audit.py + medir-no-navegador.js. Use para criar, redesenhar, revisar, auditar, polir, simplificar, endurecer ou animar qualquer site, landing, painel, dashboard, app, componente, DESIGN.md ou tirar cara de IA."
 argument-hint: "[shape|init|document|extract|critique|audit|polish|bolder|quieter|distill|harden|onboard|animate|colorize|typeset|layout|delight|overdrive|clarify|adapt|optimize|live|generate|hooks|doctor] [target]"
 user-invocable: true
 ---
@@ -118,9 +118,14 @@ Sem argumento específico, leia `reference/routing.md` para orientar a escolha.
    ```bash
    node /home/avw/.agents/skills/design-craft/scripts/varredura.mjs <pasta-do-projeto>
    ```
-3. **Medição no navegador real (360, 390 e 1440px, claro e escuro):**
+3. **Detector de tells de UI gerada por IA (classes A/B/C/E do catálogo `reference/tells.md`):**
+   ```bash
+   python3 -I /home/avw/.agents/skills/design-craft/scripts/audit.py <arquivo-ou-pasta>
+   ```
+   Complementa `varredura.mjs` com assinaturas de código de templates de IA; confira trocas e exceções legítimas em `reference/tells.md`.
+4. **Medição no navegador real (360, 390 e 1440px, claro e escuro):**
    Execute `scripts/medir-no-navegador.js` no console (ou ferramenta JS do navegador) e
-   revise `reference/cara-propria/10-anti-ia.md` olhando o print. Se não houver navegador
+   revise `reference/cara-propria/10-anti-ia.md` e `reference/tells.md` olhando o print. Se não houver navegador
    disponível, informe explicitamente — nunca declare "testado".
 
 ## Mapa da pasta
@@ -128,10 +133,12 @@ Sem argumento específico, leia `reference/routing.md` para orientar a escolha.
 | Caminho | Conteúdo |
 |---|---|
 | `reference/*.md` | 41 playbooks completos (comandos, modos, rubrica, craft-floor, mobile/native) |
+| `reference/tells.md` | Catálogo de tells de UI gerada por IA (classes A/B/C/E, assinaturas de código, trocas e exceções) |
 | `reference/cara-propria/*.md` | 11 guias autorais em pt-BR (mundo, cor, tipografia, grade, composição, anti-IA) |
 | `agents/*.md` | 5 perfis de subagente (finish-reviewer, motion-reviewer, documenter, asset-producer, manual-edit-applier) |
 | `casos/*.md` | 6 casos reais documentados da cara-propria |
 | `modelos/` | `DESIGN.md`, `tokens.css`, `composicao.md` |
 | `scripts/impeccable` | Engine nativo local (`context`, `detect`, `shot`, `measure`, `font-fetch`, `critique-storage`, `audit-storage`) |
 | `scripts/varredura.mjs` | Varredura estática local sem dependências |
+| `scripts/audit.py` | Detector Python por grep das assinaturas de `reference/tells.md` (stdlib pura) |
 | `scripts/medir-no-navegador.js` | Auditoria DOM/contraste/toque/side-tabs no navegador |
