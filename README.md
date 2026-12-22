@@ -12,7 +12,8 @@ Cria symlinks de cada pasta com `SKILL.md` para `~/.agents/skills/` (ou `$SKILLS
 
 ## Skills
 
-- `design-craft`
+- `design-craft` (inclui catálogo de tells de UI em `reference/tells.md` e detector `scripts/audit.py`)
 - `enxuto`
 - `humanizer`
 - `humanizer-pt-br`
+- `webscraping-expert` (extração de dados web: HTTP, TLS impersonation, stealth browsers, proxies e padrões por stack)
