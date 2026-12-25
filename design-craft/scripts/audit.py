@@ -42,8 +42,24 @@ STRUCTURAL_META = [
     ("E16", "imagem sem dimensao reservada (width/height ou aspect-ratio)"),
     ("E17", "skeleton divergente da geometria do layout final"),
     ("E19", "badge/pill em todo item de lista (reserve pra excecao)"),
+    ("E25", "botao com rotulo generico (nomeie a acao)"),
+    ("E26", "muitos tamanhos de fonte no mesmo componente (5+; 3 dao conta)"),
+    ("E27", "caractere incomum/decorativo em rotulo de UI"),
+    ("E30", "card de KPI exibindo metrica zero sem acao"),
 ]
 STRUCTURAL_DESC = dict(STRUCTURAL_META)
+
+GENERIC_BTN_RX = re.compile(
+    r"^(ok|confirmar|confirm|submit|enviar|sim|yes|no|n[aã]o|continuar|continue|clique aqui|click here)$",
+    re.I,
+)
+FONT_SIZE_CLS_RX = re.compile(r"\btext-(xs|sm|base|lg|xl|[2-9]xl|\[[0-9.]+(?:px|rem|em)\])\b")
+FONT_SIZE_STYLE_RX = re.compile(r"\bfont-?[Ss]ize\s*:\s*['\"]?([0-9.]+(?:px|rem|em)?)")
+CARD_STYLE_RX = re.compile(r"\brounded(?:-[a-z0-9\[\]]+)?\b[^\"'`]*\b(border|bg-|shadow)|\b(border|shadow)[^\"'`]*\brounded")
+UNUSUAL_CHAR_RX = re.compile(r"[¶§†‡✦✧❖◈❧❦]")
+SHORT_UI_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6", "button", "label", "span", "badge"}
+ZERO_METRIC_RX = re.compile(r"^(?:(?:R\$|\$|€|£)\s*)?0(?:[.,]0+)?%?$")
+METRIC_LEAF_TAGS = {"p", "span", "div", "strong", "h1", "h2", "h3", "h4", "dt", "dd", "label", "cardtitle", "cardcontent"}
 
 EMOJI = "[\U0001F300-\U0001FAFF☀-➿⭐✨]"
 
@@ -76,7 +92,7 @@ RULES = [
     ("B5", "pill/raio grande",
      r"(rounded-full|rounded-(2xl|3xl)|border-radius:\s*(9999px|999px|50px|100px))"),
     ("B6", "gradiente de fundo / glow",
-     r"(bg-gradient-to-|linear-gradient\(|radial-gradient\(|conic-gradient\(|blur-3xl)"),
+     r"(bg-gradient-to-|linear-gradient\(|radial-gradient\(|conic-gradient\(|blur-3xl|box-shadow:\s*0\s+0\s+[1-9]|drop-shadow\(\s*0\s+0\s+[1-9]|shadow-\[0_0_)"),
     ("B7", "animacao de scroll/entrada generica",
      r"(fade-?up|fadeInUp|data-aos|animate-fade|whileInView|animate-marquee)"),
     ("B11", "copy de template",
@@ -106,8 +122,8 @@ def _iter_tags(text):
         pos = text.find("<", i)
         if pos == -1:
             break
-        # Ignora generics de TS (ex.: Array<string>) e comentarios/DOCTYPE
-        if pos > 0 and (text[pos - 1].isalnum() or text[pos - 1] in "_$"):
+        # Ignora generics de TS (ex.: Array<string>) — nunca pula tag de fechamento (</tag>)
+        if pos > 0 and text[pos + 1:pos + 2] != "/" and (text[pos - 1].isalnum() or text[pos - 1] in "_$"):
             i = pos + 1
             continue
         if text.startswith("<!--", pos):
@@ -177,17 +193,38 @@ def _badge_is_conditional(text, tag_start):
     return tail.endswith("&&") or tail.endswith("?")
 
 
+def _extract_font_sizes(attrs):
+    sizes = set(FONT_SIZE_CLS_RX.findall(attrs))
+    sizes.update(FONT_SIZE_STYLE_RX.findall(attrs))
+    return sizes
+
+
 def check_structural(text, lines):
-    """Checagens estruturais de markup: E15, E16, E17, E19."""
+    """Checagens estruturais de markup: E15, E16, E17, E19, E25, E26, E27, E30."""
     findings = []
     stack = []
     closed_els = []
     first_skel_line = None
     monolith_skel_line = None
+    prev_end = 0
 
     for start, end, is_close, name, attrs, self_closing in _iter_tags(text):
         lname = name.lower()
         line_no = text.count("\n", 0, start) + 1
+
+        # E27: caractere incomum/decorativo no texto visivel entre tags
+        if stack and start > prev_end:
+            parent_tag = stack[-1]["lname"]
+            if parent_tag not in {"script", "style"}:
+                seg = text[prev_end:start]
+                m_unusual = UNUSUAL_CHAR_RX.search(seg)
+                if m_unusual:
+                    u_line = text.count("\n", 0, prev_end + m_unusual.start()) + 1
+                    findings.append((u_line, "E27", STRUCTURAL_DESC["E27"], lines[u_line - 1].strip()[:120]))
+                elif "—" in seg and parent_tag in SHORT_UI_TAGS:
+                    u_line = text.count("\n", 0, prev_end + seg.index("—")) + 1
+                    findings.append((u_line, "E27", STRUCTURAL_DESC["E27"], lines[u_line - 1].strip()[:120]))
+        prev_end = end
 
         if is_close:
             for idx in range(len(stack) - 1, -1, -1):
@@ -197,8 +234,60 @@ def check_structural(text, lines):
                     for frame in reversed(popped):
                         frame["end"] = end
                         closed_els.append(frame)
-                        if stack and frame["has_skel"]:
-                            stack[-1]["has_skel"] = True
+                        inner_raw = text[frame["inner_start"]:start]
+                        inner_txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", inner_raw)).strip()
+                        span_lines = line_no - frame["line"] + 1
+
+                        # E25: botao com rotulo generico
+                        if frame["lname"] == "button" and GENERIC_BTN_RX.match(inner_txt):
+                            findings.append((frame["line"], "E25", STRUCTURAL_DESC["E25"], lines[frame["line"] - 1].strip()[:120]))
+
+                        # E30: folha com valor zero ou rotulo dentro de card KPI
+                        if frame["lname"] in METRIC_LEAF_TAGS and inner_txt:
+                            if ZERO_METRIC_RX.match(inner_txt):
+                                frame["has_zero"] = True
+                            elif any(c.isalpha() for c in inner_txt):
+                                frame["has_label"] = True
+
+                        # E26: contagem de font-size por componente/card
+                        is_card_like = (
+                            frame["is_card_like"]
+                            or (not stack and frame["lname"] not in {"html", "body", "main"} and span_lines <= 80)
+                        )
+                        if is_card_like and len(frame["font_sizes"]) >= 5 and not frame["e26_emitted"]:
+                            findings.append((frame["line"], "E26", STRUCTURAL_DESC["E26"], lines[frame["line"] - 1].strip()[:120]))
+                            frame["e26_emitted"] = True
+
+                        # E30: card KPI compacto exibindo metrica zero
+                        in_table = any(a["lname"] in {"table", "tr", "tbody"} for a in stack)
+                        if (
+                            frame["is_card_like"]
+                            and span_lines <= 12
+                            and not in_table
+                            and not frame["has_list_or_table"]
+                            and frame["has_zero"]
+                            and frame["has_label"]
+                            and not frame["e30_emitted"]
+                        ):
+                            findings.append((frame["line"], "E30", STRUCTURAL_DESC["E30"], lines[frame["line"] - 1].strip()[:120]))
+                            frame["e30_emitted"] = True
+
+                        if stack:
+                            parent = stack[-1]
+                            if frame["has_skel"]:
+                                parent["has_skel"] = True
+                            parent["font_sizes"].update(frame["font_sizes"])
+                            if frame["e26_emitted"]:
+                                parent["e26_emitted"] = True
+                            if frame["has_zero"]:
+                                parent["has_zero"] = True
+                            if frame["has_label"]:
+                                parent["has_label"] = True
+                            if frame["e30_emitted"]:
+                                parent["e30_emitted"] = True
+                            if frame["has_list_or_table"] or frame["lname"] in {"table", "ul", "ol"}:
+                                parent["has_list_or_table"] = True
+
                         if frame["is_item"]:
                             for anc in reversed(stack):
                                 if anc["is_list"]:
@@ -248,18 +337,30 @@ def check_structural(text, lines):
         is_list = lname in LIST_TAGS or bool(LIST_ROLE_RX.search(attrs))
         is_item = lname in ITEM_TAGS or bool(ITEM_ROLE_RX.search(attrs))
         grids = set(GRID_COLS_RX.findall(attrs))
+        font_sizes = _extract_font_sizes(attrs)
+        is_card_like = (
+            lname == "article"
+            or "card" in lname
+            or "card" in attrs.lower()
+            or bool(CARD_STYLE_RX.search(attrs))
+        )
 
         if self_closing or lname in VOID_TAGS:
-            if is_skel and stack:
-                stack[-1]["has_skel"] = True
+            if stack:
+                if is_skel:
+                    stack[-1]["has_skel"] = True
+                stack[-1]["font_sizes"].update(font_sizes)
             closed_els.append({
                 "lname": lname, "line": line_no, "has_skel": is_skel, "grids": grids,
             })
         else:
             stack.append({
-                "lname": lname, "line": line_no, "start": start, "end": end,
+                "lname": lname, "line": line_no, "start": start, "inner_start": end, "end": end,
                 "is_modal": is_modal, "is_list": is_list, "is_item": is_item,
-                "has_skel": is_skel, "has_badge": False, "grids": grids,
+                "is_card_like": is_card_like, "has_skel": is_skel, "has_badge": False,
+                "grids": grids, "font_sizes": font_sizes, "e26_emitted": False,
+                "has_zero": False, "has_label": False, "e30_emitted": False,
+                "has_list_or_table": lname in {"table", "ul", "ol"},
                 "items_total": 0, "items_with_badge": 0, "uncond_badge_line": None,
             })
 

@@ -326,6 +326,138 @@ Fonte: vídeo "How to unslop your UI, part 1" (@gkurttech, `x.com/gkurttech/stat
 - **Troca:** use o padrão de app real que o usuário já conhece (lista+detalhe, formulário vertical agrupado, abas de configurações) e invista o capricho em clareza, velocidade e estados reais.
 - **Pode ficar quando:** o fluxo é genuinamente diferente do padrão de mercado e o novo arranjo reduz passos ou erro de forma mensurável (e está previsto no brief).
 
+### Extensão · unslop parte 2 (@gkurttech + `gwevans/skills`)
+
+Fontes: vídeo "How to unslop your UI, part 2" (@gkurttech, `x.com/gkurttech/status/2136422260567314558`) e `gwevans/skills` (`skills/deslop-ui`). Já cobertos acima e não duplicados: glow/gradiente roxo (**A10** + **B6**), emoji como ícone (**A9**), indicador pulsante sem tempo real (**A7**), eyebrow sem informação (**A1**) e métricas inventadas como prova social (**E8** + **B11**).
+
+#### E24 (B). Scrollbar padrão grossa empurrando o layout
+
+- **Como reconhecer:** barra de rolagem nativa larga ocupando largura útil em painéis internos, sidebars ou listas roláveis — e fazendo o conteúdo saltar horizontalmente quando a rolagem aparece ou some.
+- **No código:** revisão manual (contêineres com `overflow-y: auto|scroll` sem `scrollbar-width: thin`, `scrollbar-gutter: stable` ou estilização discreta/overlay).
+- **Por que a IA faz:** aplica `overflow-y-auto` em painéis e drawers sem estilizar a barra nem reservar a calha, herdando o chrome pesado do navegador.
+- **Troca:** use barra fina e discreta (`scrollbar-width: thin`, cores do tema) e `scrollbar-gutter: stable` quando a rolagem alterna com frequência, mantendo o contraste suficiente pra arrastar.
+- **Pode ficar quando:** rolagem principal da página onde o usuário espera o comportamento padrão do SO, ou plataforma que já usa overlay scrollbars nativas e o usuário depende de acessibilidade de barra larga.
+
+#### E25 (A). Botão com rótulo genérico ("OK", "Confirmar", "Enviar")
+
+- **Como reconhecer:** botão de ação ou diálogo rotulado com `OK`, `Confirmar`, `Enviar`, `Submit`, `Sim`, `Continuar` ou `Clique aqui` em vez de nomear o verbo e o objeto reais — inclusive CTAs vagos em cards de produto (@harshildesigner).
+- **No código:** `<button>`/`<Button>` cujo texto inteiro é um rótulo genérico (`OK`, `Confirmar`, `Confirm`, `Submit`, `Enviar`, `Sim`, `Yes`, `Continuar`, `Continue`, `Clique aqui`, `Click here`) (checado pelo `scripts/audit.py`).
+- **Por que a IA faz:** usa rótulos de placeholder que servem pra qualquer formulário ou diálogo sem ler o contexto da ação.
+- **Troca:** nomeie exatamente o que acontece ao clicar ("Criar projeto", "Excluir conta", "Adicionar ao carrinho", "Salvar alterações"), como reforçado em `gwevans/skills` e `reference/clarify.md`.
+- **Pode ficar quando:** aviso informativo puro sem consequência ("Entendi" / "OK" num alerta somente leitura) ou passo trivial cujo verbo já está inequívoco no título imediatamente acima.
+
+#### E26 (B). Tamanhos de fonte demais no mesmo componente
+
+- **Como reconhecer:** um único card, painel ou item de lista mistura 5–7 tamanhos de texto diferentes (micro-label, subtítulo, título, valor, unidade, badge, rodapé), quebrando a escala e gerando ruído visual.
+- **No código:** 5 ou mais `font-size` distintos (`text-xs`..`text-*xl`, `text-[...]`, `font-size:`) dentro de um mesmo card/componente compacto (checado pelo `scripts/audit.py`).
+- **Por que a IA faz:** ajusta cada linha isoladamente (`text-xs`, `text-sm`, `text-base`, `text-lg`, `text-2xl`) em vez de trabalhar com 2–3 degraus de tamanho + peso e cor.
+- **Troca:** reduza para no máximo 3 tamanhos por componente (ex.: valor/título principal, corpo, metadado) e crie hierarquia com peso, cor e espaçamento.
+- **Pode ficar quando:** componente denso de dados (ficha técnica, recibo, placa financeira) cuja tipografia exige níveis distintos e intencionais do design system.
+
+#### E27 (B). Caractere incomum decorativo (¶, §, travessão longo, separadores)
+
+- **Como reconhecer:** símbolos tipográficos raros (`¶`, `§`, `†`, `‡`, `✦`, `❖`), travessões longos (`—`) enfeitando títulos/rótulos de interface, ou palavras coladas com separadores (`word · word`, `a | b` — `gwevans/skills`) no lugar de espaçamento/layout.
+- **No código:** caracteres decorativos (`¶`, `§`, `†`, `‡`, `✦`, `✧`, `❖`, `◈`, `❧`, `❦`) em texto de markup, ou travessão `—` dentro de rótulos curtos (`<h1..h6>`, `<button>`, `<label>`, `<span>`) (checado pelo `scripts/audit.py`).
+- **Por que a IA faz:** imita prosa editorial ou tenta dar "sofisticação tipográfica" com caracteres ornamentais em vez de usar alinhamento e hierarquia.
+- **Troca:** remova o ornamento e deixe o layout separar os elementos (colunas, espaçamento, quebra de linha). Em UI funcional, use pontuação simples e literal.
+- **Pode ficar quando:** texto jurídico/acadêmico onde `§` (parágrafo de lei) ou `¶` tem significado técnico real, ou prosa editorial longa onde o travessão faz parte da redação.
+
+#### E28 (B). Controles diferentes pra mesma decisão
+
+- **Como reconhecer:** na mesma tela ou app, escolhas booleanas equivalentes (ligar/desligar, sim/não) aparecem ora como checkbox, ora como toggle switch, ora como botões segmentados Sim/Não, ora como radio buttons.
+- **No código:** revisão manual (comparar os controles usados para decisões booleanas na mesma superfície).
+- **Por que a IA faz:** gera cada seção ou formulário de forma independente e escolhe um controle diferente por bloco sem padronizar o vocabulário.
+- **Troca:** defina uma regra única por tipo de decisão (ex.: switch para efeito imediato, checkbox para escolha salva no envio) e aplique a mesma convenção em toda a interface.
+- **Pode ficar quando:** a semântica de aplicação muda de fato (switch aplica na hora vs. checkbox dentro de um formulário com botão "Salvar").
+
+### Extensão · unslop de dashboard (@yasirahmadnoori + `gwevans/skills`)
+
+Fonte: "Unslopping a vibecoded dashboard" (@yasirahmadnoori, `x.com/yasirahmadnoori/status/2136318444178198718`), complementado por `gwevans/skills`.
+
+#### E29 (B). Cardificação de métricas relacionadas
+
+- **Como reconhecer:** 4–6 cards separados com borda e sombra própria, cada um guardando um único número da mesma família (ex.: Total, Ativos, Pendentes, Concluídos), picotando a leitura em caixas repetitivas.
+- **No código:** revisão manual (grade de cards individuais de KPI que pertencem ao mesmo domínio).
+- **Por que a IA faz:** encapsula cada métrica num `<Card>` pronto de biblioteca em vez de compor um contêiner único com divisores leves.
+- **Troca:** agrupe métricas da mesma família num único contêiner segmentado (faixa horizontal com divisores sutis ou grid interno sem bordas aninhadas), deixando o olho varrer os números em sequência.
+- **Pode ficar quando:** cada card dispara uma navegação/ação própria ou representa fontes independentes com granularidades diferentes.
+
+#### E30 (B). Métrica vazia ou sem ação exibida (ex. "Cancelled 0")
+
+- **Como reconhecer:** card de KPI exibindo `0` ("Cancelados: 0", "Erros: 0", "Reembolsos: 0") com o mesmo destaque de métricas ativas, ocupando espaço nobre sem oferecer nenhuma ação ao usuário (`gwevans/skills`: remover dados de baixo valor em que o usuário não pode agir).
+- **No código:** card/tile compacto de métrica exibindo valor literal `0` (`0`, `0%`, `$0`, `R$ 0`) ao lado de um rótulo curto (checado pelo `scripts/audit.py`).
+- **Por que a IA faz:** renderiza todos os estados possíveis do enum como KPI tiles fixos pra "preencher" a fileira de 4 colunas.
+- **Troca:** oculte métricas zeradas sem ação ou recolha-as num detalhe secundário; só mantenha um card visível quando o zero for um estado que precisa de confirmação ou tiver CTA claro.
+- **Pode ficar quando:** zero é o próprio objetivo operacional monitorado (ex.: "Incidentes abertos: 0", "Alertas críticos: 0", "Faturas vencidas: 0" em painel de saúde/SLA).
+
+#### E31 (B). Número de KPI sem contexto nem hierarquia
+
+- **Como reconhecer:** métrica solta ("42") sem período, sem comparação/delta ("+3 esta semana", "vs. mês passado") e com o rótulo quase do mesmo tamanho/peso do número.
+- **No código:** revisão manual (conferir se KPIs têm unidade/período, delta comparativo quando útil e contraste claro entre número grande e rótulo pequeno).
+- **Por que a IA faz:** joga `label` + `value` num card mínimo sem modelar o dado de comparação nem calibrar a escala tipográfica.
+- **Troca:** destaque o número (tamanho maior, `tabular-nums`), mantenha o rótulo curto e discreto, e inclua contexto ou variação ("+12% vs. 30d", "3 pendentes hoje") quando ajudar a decidir.
+- **Pode ficar quando:** contagem absoluta autoexplicativa (ex.: "12 membros no time") onde variação temporal não ajuda a decisão.
+
+#### E32 (B). Cor sem função ou monocromia total no dashboard
+
+- **Como reconhecer:** dois extremos opostos — ou cada card/ícone/gráfico ganha uma cor arbitrária (arco-íris, primo de **C2**), ou a tela inteira fica cinza chapado sem sinalizar estado nem destaque.
+- **No código:** revisão manual (avaliar se a cor aparece apenas onde carrega significado: estado, série de gráfico, status, ação primária).
+- **Por que a IA faz:** ou decora cada bloco com uma cor da paleta pra "dar vida", ou remove todas as cores no modo neutro sem restabelecer sinais semânticos.
+- **Troca:** mantenha a base neutra e construa hierarquia primeiro com tamanho e peso (`gwevans/skills`); aplique cor apenas onde significa algo (status, delta positivo/negativo, série de gráfico, ação primária).
+- **Pode ficar quando:** marca explicitamente cromática ou visualização categórica onde cada cor mapeia uma legenda real e estável.
+
+#### E33 (B). Gráfico de leitura indireta (donut de estados) onde barra segmentada lê direto
+
+- **Como reconhecer:** gráfico de rosca/pizza (donut) para 3–5 estados simples, obrigando o olhar a cruzar fatias angulares com uma legenda distante pra descobrir qual proporção domina.
+- **No código:** revisão manual (componentes `PieChart`/`Doughnut` usados para distribuição simples de poucas categorias).
+- **Por que a IA faz:** associa "dashboard" automaticamente a um donut chart como decoração visual.
+- **Troca:** troque por uma barra horizontal segmentada (stacked bar) com porcentagem e legenda direta logo abaixo — leitura instantânea em menos altura vertical.
+- **Pode ficar quando:** a parte-do-todo precisa destacar um único percentual dominante (ex.: progresso único de meta) e o valor central já entrega a leitura sem cruzar legenda.
+
+#### E34 (A). Ação primária com mesmo peso das secundárias (botões concorrendo)
+
+- **Como reconhecer:** dois ou mais botões lado a lado com o mesmo preenchimento, tamanho e contraste (ex.: "Ver detalhes" e "Adicionar" preenchidos iguais, ou dois CTAs vagos competindo no card de produto — @yasirahmadnoori, @harshildesigner e `gwevans/skills`: "Use one filled primary button per view").
+- **No código:** revisão manual (verificar se há mais de um botão primário preenchido competindo na mesma visão ou card).
+- **Por que a IA faz:** aplica o estilo default de `<Button>` em toda ação sem decidir qual é o caminho principal da tela.
+- **Troca:** deixe um único CTA dominante preenchido por visão/card nomeando a ação principal; rebaixe ações secundárias para outline, ghost ou link discreto.
+- **Pode ficar quando:** decisão genuinamente simétrica onde duas escolhas têm exatamente o mesmo peso e nenhuma é recomendada (ex.: escolher entre dois modos equivalentes).
+
+### Extensão · unslop de card de produto (@harshildesigner)
+
+Fonte: "Solving UX issues for the product card" (@harshildesigner, `x.com/harshildesigner/status/2136472564553965929`). Botões vagos e concorrentes foram fundidos em **E25** e **E34**.
+
+#### E35 (B). Foto do produto pequena com espaço morto no card
+
+- **Como reconhecer:** imagem do produto encolhida dentro de uma caixa com padding largo, bordas sobrando e fundo vazio em volta, reduzindo o detalhe do item que o usuário quer avaliar.
+- **No código:** revisão manual (checar se a foto do card está espremida por padding interno desnecessário em vez de ocupar o topo em full-bleed ou proporção generosa).
+- **Por que a IA faz:** aplica o mesmo `p-6` do card de texto ao container inteiro, empurrando a foto pra dentro.
+- **Troca:** coloque a foto full-bleed no topo do card (com `aspect-ratio` reservado, ver **E16**) e aplique o padding apenas na área de texto abaixo.
+- **Pode ficar quando:** produto recortado em fundo transparente sobre superfície padronizada de catálogo (ex.: eletrônicos/calçados em grid técnico) onde respiro uniforme evita colisões entre fotos.
+
+#### E36 (B). Preço sem hierarquia nem transparência
+
+- **Como reconhecer:** preço final, preço antigo e desconto aparecem no mesmo tamanho/cor ou fora de ordem, omitindo quanto o usuário economiza em valor absoluto e se há impostos incluídos.
+- **No código:** revisão manual (conferir ordem, escala tipográfica e clareza do bloco de preço em cards de produto/planos).
+- **Por que a IA faz:** imprime os campos do objeto `product` numa linha genérica (`{oldPrice} {price} {discount}%`) sem priorizar o que decide a compra.
+- **Troca:** mostre o preço final grande primeiro, o antigo menor e riscado ao lado, a economia em valor absoluto além do % quando relevante ("Economize R$ 80 (20%)") e indique no próprio card se impostos estão incluídos.
+- **Pode ficar quando:** catálogo B2B sob consulta ou produto sem desconto/variação fiscal relevante (evite inventar preço riscado ou economia inexistente).
+
+#### E37 (B). Opção escondida em dropdown quando cabe visível
+
+- **Como reconhecer:** seletor `<select>` fechado pra 2–5 variantes óbvias (cores, tamanhos, planos) que caberiam visíveis em linha, escondendo as opções e exigindo cliques extras pra comparar.
+- **No código:** revisão manual (`<select>`/`Dropdown` para listas curtas de variantes como cor ou tamanho).
+- **Por que a IA faz:** trata toda propriedade selecionável como um `<select>` genérico de formulário.
+- **Troca:** exponha variantes curtas diretamente no card — ex.: swatches de cor com nome da cor ativa e estado selecionado claro (borda/anel de foco e acessibilidade de teclado).
+- **Pode ficar quando:** há muitas opções (ex.: >6–8 variantes ou grade longa de numerações) que quebrariam o ritmo visual do card se exibidas todas abertas.
+
+#### E38 (B). Custo ou prazo surpresa só no checkout
+
+- **Como reconhecer:** o card mostra apenas o preço do produto e esconde frete, estimativa de entrega ou taxas obrigatórias até o carrinho/checkout, causando abandono tardio.
+- **No código:** revisão manual (verificar se informação essencial de frete/prazo aparece no card ou resumo do item quando disponível).
+- **Por que a IA faz:** monta o card só com título, foto, preço e botão, ignorando o custo total e o tempo de entrega que decidem a compra.
+- **Troca:** exiba frete (ex.: "Frete grátis" ou estimativa) e prazo de entrega diretamente no card quando conhecidos, reduzindo surpresa no checkout.
+- **Pode ficar quando:** frete ou prazo depende obrigatoriamente de CEP/endereço ainda não informado — nesse caso indique isso de forma curta ("Frete calculado no CEP") em vez de omitir.
+
 ## Trocas que são o mesmo default (não faça)
 
 | Saindo de | Não vá pra | Porque |

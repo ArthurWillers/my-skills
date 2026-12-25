@@ -204,6 +204,89 @@ class TestBadgePerListE19(unittest.TestCase):
         self.assertNotIn("E19", ids_for(code))
 
 
+class TestCssGlowB6(unittest.TestCase):
+    def test_css_zero_offset_glow_flagged(self):
+        self.assertIn("B6", ids_for(".btn { box-shadow: 0 0 32px rgba(139,92,246,.5); }", ".css"))
+        self.assertIn("B6", ids_for('<div className="shadow-[0_0_24px_#7c3aed]" />'))
+        self.assertIn("B6", ids_for(".icon { filter: drop-shadow(0 0 12px cyan); }", ".css"))
+
+    def test_normal_offset_shadow_ok(self):
+        self.assertNotIn("B6", ids_for(".card { box-shadow: 0 4px 12px rgba(0,0,0,.08); }", ".css"))
+
+
+class TestGenericButtonE25(unittest.TestCase):
+    def test_generic_button_labels_flagged(self):
+        self.assertIn("E25", ids_for("<button>OK</button>", ".html"))
+        self.assertIn("E25", ids_for("<Button><Check /> Confirmar</Button>"))
+        self.assertIn("E25", ids_for('<button type="submit">Submit</button>'))
+
+    def test_specific_action_button_ok(self):
+        self.assertNotIn("E25", ids_for("<button>Criar projeto</button>"))
+        self.assertNotIn("E25", ids_for("<Button>Confirmar exclusão</Button>"))
+
+
+class TestFontSizeCountE26(unittest.TestCase):
+    def test_card_with_five_font_sizes_flagged(self):
+        code = """
+        <article className="rounded-xl border p-4">
+          <span className="text-xs">Cat</span>
+          <p className="text-sm">Sub</p>
+          <p className="text-base">Desc</p>
+          <h3 className="text-lg">Titulo</h3>
+          <strong className="text-2xl">R$ 199</strong>
+        </article>
+        """
+        self.assertEqual(ids_for(code).count("E26"), 1)
+
+    def test_card_with_three_font_sizes_ok(self):
+        code = """
+        <article className="rounded-xl border p-4">
+          <span className="text-xs">Cat</span>
+          <h3 className="text-base font-semibold">Titulo</h3>
+          <p className="text-sm">Desc</p>
+          <strong className="text-base">R$ 199</strong>
+        </article>
+        """
+        self.assertNotIn("E26", ids_for(code))
+
+
+class TestUnusualCharsE27(unittest.TestCase):
+    def test_ornamental_chars_and_ui_emdash_flagged(self):
+        self.assertIn("E27", ids_for("<div>✦ Destaque</div>", ".html"))
+        self.assertIn("E27", ids_for("<span>§ Novo</span>", ".html"))
+        self.assertIn("E27", ids_for("<h2>Recursos — Visão geral</h2>", ".html"))
+
+    def test_editorial_paragraph_emdash_ok(self):
+        self.assertNotIn("E27", ids_for("<p>Prosa editorial — com travessão normal.</p>", ".html"))
+        self.assertNotIn("E27", ids_for("## Titulo — em markdown", ".md"))
+
+
+class TestZeroMetricCardE30(unittest.TestCase):
+    def test_kpi_card_zero_flagged(self):
+        code = """
+        <div className="rounded-lg border p-4">
+          <p className="text-sm text-gray-500">Cancelled</p>
+          <p className="text-2xl font-bold">0</p>
+        </div>
+        """
+        self.assertIn("E30", ids_for(code))
+
+    def test_shadcn_card_zero_flagged(self):
+        code = """
+        <Card>
+          <CardTitle>Cancelados</CardTitle>
+          <CardContent>0%</CardContent>
+        </Card>
+        """
+        self.assertIn("E30", ids_for(code))
+
+    def test_nonzero_kpi_and_table_zero_ok(self):
+        kpi = '<div className="rounded-lg border p-4"><p>Ativos</p><p>14</p></div>'
+        tbl = "<table><tr><td>Cancelados</td><td>0</td></tr></table>"
+        self.assertNotIn("E30", ids_for(kpi))
+        self.assertNotIn("E30", ids_for(tbl, ".html"))
+
+
 class TestAuditCLI(unittest.TestCase):
     def test_cli_reports_structural_summary(self):
         sample = (
