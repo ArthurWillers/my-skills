@@ -1,10 +1,10 @@
-# Morph máximo e refinamento medido (padrão do Arthur)
+# Morph máximo e refinamento medido
 
 Referência: x.com/seanaiux/status/2135845652164649394 ("Filters that morph"). Filtrar não só remove linha: conforme sobram menos resultados, cada resultado ganha espaço e morfiza em card mais rico, com detalhe aparecendo; sobreviventes deslizam pra nova posição, removidos colapsam, container anima altura junto. Limpar reverte o morph exato.
 
 ## Tese
 
-Em produto do Arthur, morph é o padrão, não o enfeite. Isso vale também em superfície Operate (app, dashboard): o freio genérico de "movimento contido em ferramenta" não se aplica quando o brief pede continuidade máxima — e o brief do Arthur pede. Elemento que continua na tela nunca teleporta: ele viaja.
+Neste padrão, morph é o padrão, não o enfeite. Isso vale também em superfície Operate (app, dashboard): o freio genérico de "movimento contido em ferramenta" não se aplica quando o brief pede continuidade máxima — e este padrão pede. Elemento que continua na tela nunca teleporta: ele viaja.
 
 ## Onde aplicar
 

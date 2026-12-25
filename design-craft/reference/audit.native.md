@@ -121,13 +121,13 @@ List recommended commands in priority order (P0 first, then P1, then P2):
 1. **[P?] `/design-craft command-name`**: Brief description (specific context from audit findings)
 2. **[P?] `/design-craft command-name`**: Brief description (specific context)
 
-**Rules**: Only recommend commands from: shape, init, document, extract, critique, audit, polish, bolder, quieter, distill, harden, onboard, animate, colorize, typeset, layout, delight, overdrive, clarify, adapt, optimize, live, generate. Map findings to the most appropriate command. End with `/design-craft impeccable polish` as the final step if any fixes were recommended.
+**Rules**: Only recommend commands from: shape, init, document, extract, critique, audit, polish, bolder, quieter, distill, harden, onboard, animate, colorize, typeset, layout, delight, overdrive, clarify, adapt, optimize, live, generate. Map findings to the most appropriate command. End with `/design-craft polish` as the final step if any fixes were recommended.
 
 After presenting the summary, tell the user:
 
 > You can ask me to run these one at a time, all at once, or in any order you prefer.
 >
-> Re-run `/design-craft impeccable audit` after fixes to see your score improve.
+> Re-run `/design-craft audit` after fixes to see your score improve.
 
 Keep P3s few: a long tail of minor issues buries the ones that matter.
 
@@ -147,7 +147,7 @@ After the report is delivered, save a copy so the findings outlive this conversa
 ```
 
 ```bash
-/home/avw/.agents/skills/design-craft/scripts/impeccable audit-storage write '<resolved target, or . for the whole project>' <temp-file> --meta <meta-file>
+~/.agents/skills/design-craft/scripts/impeccable audit-storage write '<resolved target, or . for the whole project>' <temp-file> --meta <meta-file>
 ```
 
 The helper prints the path it wrote, which you mention in one line; `REPORTS OFF:` means the project opted out, and you mention nothing. Saving never replaces delivering: the user reads the report in chat first.

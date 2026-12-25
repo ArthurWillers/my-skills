@@ -4,7 +4,7 @@ description: Reescrever texto com cara de IA pra soar como quem escreveu, sem mu
 license: MIT AND Apache-2.0
 metadata:
   version: "5.0.0-ptbr.2"
-  origin: "Fusão de https://github.com/blader/humanizer (MIT, © 2025 Siqi Chen) com a skill humanizar de https://github.com/fabricioctelles/skills (Apache-2.0), instalada a pedido do Arthur em 2026-12-19. MIT e Apache-2.0 são compatíveis com GPL-3.0 (Apache-2.0 é compatível com GPLv3, não com GPLv2). Categorias de tique de copy destiladas em palavras próprias, sem texto copiado de fonte sem licença."
+  origin: "Fusão de https://github.com/blader/humanizer (MIT, © 2025 Siqi Chen) com a skill humanizar de https://github.com/fabricioctelles/skills (Apache-2.0), adaptada em 2026-12-19. MIT e Apache-2.0 são compatíveis com GPL-3.0 (Apache-2.0 é compatível com GPLv3, não com GPLv2). Categorias de tique de copy destiladas em palavras próprias, sem texto copiado de fonte sem licença."
 ---
 
 # Humanizer (pt-BR)

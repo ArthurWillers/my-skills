@@ -2,7 +2,7 @@
 
 Use motion to explain state, relationship, and hierarchy, or to create one authored moment the surface has earned. Decoration without purpose is animation debt.
 
-Para produto do Arthur, a tese padrão é morph máximo — ver [morph.md](morph.md) nesta pasta, que prevalece sobre o freio genérico de Operate.
+A tese padrão aqui é morph máximo — ver [morph.md](morph.md) nesta pasta, que prevalece sobre o freio genérico de Operate.
 
 ---
 
@@ -87,8 +87,8 @@ Every web animation needs a `prefers-reduced-motion` path with an intentional al
 On the web, capture implemented motion before calling it smooth. Use the skill-internal measuring verb (not a separate user command), once normally and once with reduced motion, with the same URL, interaction, and region:
 
 ```sh
-/home/avw/.agents/skills/design-craft/scripts/impeccable motion-capture '<url>' --click '<selector>' --region '<region-selector>' --out-dir .impeccable/review/motion/normal
-/home/avw/.agents/skills/design-craft/scripts/impeccable motion-capture '<url>' --click '<selector>' --region '<region-selector>' --reduced-motion --out-dir .impeccable/review/motion/reduced
+~/.agents/skills/design-craft/scripts/impeccable motion-capture '<url>' --click '<selector>' --region '<region-selector>' --out-dir .impeccable/review/motion/normal
+~/.agents/skills/design-craft/scripts/impeccable motion-capture '<url>' --click '<selector>' --region '<region-selector>' --reduced-motion --out-dir .impeccable/review/motion/reduced
 ```
 
 For keyboard or multi-step interactions pass `--steps <json-file>` instead of `--click`, such as `[{"click":"#toggle"},{"press":"Enter"}]`; steps are click, hover, press (navigation keys), and wait (milliseconds). Capture each entrance and exit separately: for an exit, `--setup <json-file>` runs the same kind of steps and lets them settle before the first frame, such as opening the panel whose close is under review. The fixed capture points are before, first animated, evenly spaced middle, last animated, and settled frames. Inspect each directory's frame PNGs, `filmstrip.png`, and `report.json` before sending it: blank, wrong-region, stale, or missing evidence requires recapture. The report's limitations are unmeasured checks, not a clean result. Never judge motion by a single element or a single screenshot.
@@ -105,4 +105,4 @@ Act on the disposition. **recapture:** repair the named evidence and request a f
 - Expensive effects stay smooth on the target device.
 - Removing an animation would lose meaning or authored character, not merely decoration.
 
-When motion earns its place, hand off to `/design-craft impeccable polish` for the final pass.
+When motion earns its place, hand off to `/design-craft polish` for the final pass.
