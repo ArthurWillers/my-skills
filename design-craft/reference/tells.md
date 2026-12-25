@@ -250,6 +250,82 @@ A thread não citou estes, mas são a mesma escolha média aparecendo em detalhe
 | E13 (C) | Texto cinza sobre superfície colorida | `bg-*-600 text-gray-400`, cinza neutro sobre painel saturado | tinta clara, ou um tom da própria cor da superfície; confira o contraste | — |
 | E14 (C) | Corpo justificado ou em caixa alta | `text-align: justify` ou `uppercase` em parágrafo | texto alinhado à esquerda, caixa de frase; caixa alta só em rótulo curto | rótulo curto, nunca parágrafo |
 
+### Extensão · unslop de tela funcional (@gkurttech)
+
+Fonte: vídeo "How to unslop your UI, part 1" (@gkurttech, `x.com/gkurttech/status/2136014514784989589`). A borda colorida decorativa em todo item de lista já está coberta em **A5**.
+
+#### E15 (A). Modal dentro de modal
+
+- **Como reconhecer:** abrir um modal, drawer ou dialog a partir de outro modal já aberto (ex.: modal de edição que abre segundo modal pra escolher item, confirmar opção ou selecionar data).
+- **No código:** `<dialog>`, `<Modal>`, `<Dialog>`, `<AlertDialog>` ou `role="dialog"`/`aria-modal="true"` aninhado dentro de outro (checado pelo `scripts/audit.py`).
+- **Por que a IA faz:** resolve cada subfluxo com o componente mais isolado que conhece (`Dialog`), empilhando camadas em vez de projetar o estado inline.
+- **Troca:** use seletor inline, popover/combobox, expansão no próprio modal, ou troque o fluxo para uma página/rota dedicada com passo anterior claro.
+- **Pode ficar quando:** confirmação destrutiva irreversível disparada de dentro de um editor em modal (ex.: "Descartar alterações?" ao fechar com rascunho sujo), e ainda assim com profundidade máxima 2.
+
+#### E16 (A). Layout shift por imagem ou conteúdo tardio sem espaço reservado
+
+- **Como reconhecer:** imagem, avatar, embed ou bloco assíncrono chega depois do primeiro render e empurra o restante da página pra baixo (CLS visível).
+- **No código:** `<img>` sem `width`+`height`, sem `aspect-*`/`aspect-ratio` e sem dimensões fixas (`w-*` + `h-*` ou `size-*`) — inclusive `w-full h-auto` sem aspect-ratio (checado pelo `scripts/audit.py`).
+- **Por que a IA faz:** escreve `<img src={url} className="w-full" />` esperando que o CSS "se ajuste sozinho" quando a imagem carregar.
+- **Troca:** reserve o retângulo antes do carregamento com `width`/`height` intrínsecos, `aspect-ratio` (`aspect-video`, `aspect-square`, `aspect-[4/3]`) ou container de dimensão fixa com `object-cover`.
+- **Pode ficar quando:** mídia cujo tamanho intrínseco é realmente desconhecido e renderizada abaixo da dobra sem conteúdo interativo logo abaixo, ou quando já envolve um container de altura fixa/min-height equivalente.
+
+#### E17 (A). Skeleton que não casa com a geometria do layout final
+
+- **Como reconhecer:** tela de carregamento mostra blocos genéricos (três barras horizontais, um retângulo grande ou 1 coluna) e, ao carregar, troca pra uma tabela, grid de 3 colunas ou cards com outra altura — causando salto visual.
+- **No código:** branch de loading com `<Skeleton>` / `.skeleton` usando `<table>` ausente quando o layout final é tabela, `grid-cols-*` diferente do layout final, ou bloco monolítico (`h-48`–`h-96`) no lugar de lista/grid (checado pelo `scripts/audit.py`).
+- **Por que a IA faz:** cola um placeholder genérico de 3 linhas de `<Skeleton>` sem espelhar o componente real que vai entrar no lugar.
+- **Troca:** espelhe a mesma grade, número de colunas, altura aproximada de linha e hierarquia do conteúdo real (idealmente reutilizando o mesmo wrapper de layout).
+- **Pode ficar quando:** carregamento inicial de tela inteira antes de saber qual tipo de visão será exibido (ex.: roteamento por permissão), mantendo a moldura principal estável.
+
+#### E18 (A). Copy de marketing ou slogan em tela funcional
+
+- **Como reconhecer:** frase de venda, promessa abstrata ou slogan ("Potencialize sua produtividade", "Sua gestão sem complicação", "Bem-vindo ao futuro do seu fluxo") dentro de dashboard, configurações, modal ou empty state de um app onde o usuário já está logado. (Complementa **B11**, que cobre clichês de copy em geral.)
+- **No código:** revisão manual (o `B11` no `scripts/audit.py` já pega parte dos clichês de marketing).
+- **Por que a IA faz:** reutiliza o tom de landing page em qualquer título ou estado vazio pra "preencher" a interface com entusiasmo.
+- **Troca:** nomeie a tela, o estado atual ou a próxima ação concreta ("Nenhum pedido aberto", "Criar fatura", "Configurações de faturamento").
+- **Pode ficar quando:** paywall/upsell explícito de upgrade de plano ou tela única de boas-vindas de onboarding onde o valor do recurso ainda precisa ser apresentado.
+
+#### E19 (B). Badge/pill em todo estado (badge é pra exceção)
+
+- **Como reconhecer:** toda linha de lista ou tabela carrega um badge colorido, inclusive para o estado normal/esperado ("Ativo", "Pago", "Ok", "Padrão"), transformando a lista num arco-íris onde nada chama atenção (viola o efeito Von Restorff).
+- **No código:** lista (`<ul>`, `<ol>`, `<tbody>`) com badge/pill em ≥80% dos itens (mínimo 3) ou `<Badge>` renderizado incondicionalmente dentro de `.map()` (checado pelo `scripts/audit.py`).
+- **Por que a IA faz:** mapeia toda coluna de `status` pra um `<Badge>` colorido por padrão, tratando estado normal e exceção com o mesmo peso visual.
+- **Troca:** deixe o estado padrão em texto simples discreto (ou omita) e reserve badge/cor apenas para exceções que pedem ação ou atenção (atrasado, erro, pendente, bloqueado).
+- **Pode ficar quando:** o status é o dado principal sendo comparado em todas as linhas (ex.: pipeline de pedidos em múltiplos estágios ativos, painel de monitoramento/CI), usando tom neutro para o estado normal.
+
+#### E20 (B). Texto de ajuda explicando campo óbvio
+
+- **Como reconhecer:** linha de helper text sob cada campo repetindo o próprio rótulo ("Digite seu endereço de e-mail", "Informe seu nome completo", "Escolha uma senha").
+- **No código:** revisão manual (`<p>`/`<small>`/`FormDescription` logo após `<label>`/`<input>` que apenas parafraseia o rótulo).
+- **Por que a IA faz:** preenche o slot `FormDescription` dos templates de formulário (shadcn/Radix) em todos os campos pra parecer "completo e amigável".
+- **Troca:** corte. Só escreva helper text quando responder a uma dúvida real que o rótulo não resolve: regra de formato, limite, impacto de privacidade ou consequência da mudança.
+- **Pode ficar quando:** há restrição real não óbvia (ex.: "Usado nas notas fiscais; não pode ser alterado depois", "Mínimo 12 caracteres", fuso horário aplicado).
+
+#### E21 (B). Bloco decorativo acima da lista (boas-vindas, estatística e filtro sem uso)
+
+- **Como reconhecer:** antes de mostrar a lista principal, a tela empilha um banner de boas-vindas ("Olá, Fulano!"), 3–4 cards de KPI óbvios ("Total: 4", "Ativos: 4") e uma barra de filtros/abas pra meia dúzia de itens, empurrando o trabalho real pra baixo da dobra.
+- **No código:** revisão manual (header de boas-vindas + fileira de stat cards + barra de filtros acima de lista curta ou sem volume que justifique).
+- **Por que a IA faz:** aplica o template genérico de "dashboard SaaS" em qualquer tela de listagem pra preencher espaço vertical.
+- **Troca:** comece direto pelo título da lista, ação primária e os próprios itens. Traga métricas ou filtros só quando o volume ou a tarefa pedir — e em linha compacta quando precisarem existir.
+- **Pode ficar quando:** dashboard analítico cujo objetivo principal é resumir grandes volumes antes do drill-down, ou lista com volume real onde filtro/busca é o caminho principal.
+
+#### E22 (B). Alvo de clique pequeno quando a linha inteira pode ser o alvo
+
+- **Como reconhecer:** linha de lista ou tabela onde só um chevron `>`, um ícone pequeno ou a palavra "Abrir" no canto direito é clicável, enquanto clicar no nome ou no corpo da linha não faz nada (viola a Lei de Fitts).
+- **No código:** revisão manual (`<li>`/`<tr>` sem ação de linha, contendo apenas um botão/link pequeno na ponta direita).
+- **Por que a IA faz:** coloca o `<Link>` ou `onClick` só no botão de ação da última coluna sem estender a área clicável pro item.
+- **Troca:** torne a linha inteira clicável (link cobrindo a linha ou `onClick` + teclado/foco acessível) e mantenha ações secundárias pontuais com `stopPropagation` ou menu próprio.
+- **Pode ficar quando:** a linha tem múltiplas ações independentes com mesmo peso, seleção de texto frequente (logs, IDs copiáveis) ou células editáveis inline.
+
+#### E23 (B). Layout inventado pra fluxo comum
+
+- **Como reconhecer:** fluxo padrão de app (configurações, caixa de entrada, lista+detalhe, login, checkout, perfil) montado com arranjo exótico — cards flutuantes em vez de lista, wizard pra 3 campos, navegação em lugares inesperados — obrigando o usuário a reaprender o básico (viola a Lei de Jakob).
+- **No código:** revisão manual (comparar com o padrão estabelecido do tipo de tela em `reference/operate.md`).
+- **Por que a IA faz:** tenta parecer "criativa" ou aplica estética de vitrine (Persuade) numa tela operacional (Operate).
+- **Troca:** use o padrão de app real que o usuário já conhece (lista+detalhe, formulário vertical agrupado, abas de configurações) e invista o capricho em clareza, velocidade e estados reais.
+- **Pode ficar quando:** o fluxo é genuinamente diferente do padrão de mercado e o novo arranjo reduz passos ou erro de forma mensurável (e está previsto no brief).
+
 ## Trocas que são o mesmo default (não faça)
 
 | Saindo de | Não vá pra | Porque |

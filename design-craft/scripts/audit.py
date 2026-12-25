@@ -9,7 +9,41 @@ import sys
 from pathlib import Path
 
 EXTS = {".html", ".htm", ".css", ".scss", ".jsx", ".tsx", ".js", ".ts", ".vue", ".svelte", ".astro", ".md", ".mdx"}
+MARKUP_EXTS = {".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".astro"}
 SKIP_DIRS = {"node_modules", ".git", "dist", "build", ".next", "out", "coverage", ".venv", "vendor"}
+
+VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+MODAL_TAGS = {"dialog", "modal", "alertdialog"}
+LIST_TAGS = {"ul", "ol", "tbody"}
+ITEM_TAGS = {"li", "tr"}
+BADGE_TAGS = {"badge", "chip", "tag", "pill"}
+
+MODAL_ATTR_RX = re.compile(r"""\b(role\s*=\s*["'](alert)?dialog["']|aria-modal\s*=\s*["']?true["']?)""", re.I)
+LIST_ROLE_RX = re.compile(r"""\brole\s*=\s*["'](list|listbox|table)["']""", re.I)
+ITEM_ROLE_RX = re.compile(r"""\brole\s*=\s*["'](listitem|row)["']""", re.I)
+BADGE_CLASS_RX = re.compile(
+    r"""(\b(badge|pill|chip)\b|rounded-full[^"'`]*\btext-(xs|\[1[012]px\])\b|text-(xs|\[1[012]px\])[^"'`]*\brounded-full\b)""",
+    re.I,
+)
+GRID_COLS_RX = re.compile(r"\bgrid-cols-(\d+)\b")
+SKEL_ATTR_RX = re.compile(r"\b(skeleton|animate-pulse)\b", re.I)
+MONOLITH_H_RX = re.compile(r"\bh-(40|48|52|56|60|64|72|80|96|\[[2-9]\d\dpx\])\b")
+IMG_HAS_W_ATTR = re.compile(r"\bwidth\s*=", re.I)
+IMG_HAS_H_ATTR = re.compile(r"\bheight\s*=", re.I)
+IMG_HAS_ASPECT = re.compile(r"(\baspect-(?!auto\b)[a-z0-9\[\]/.-]+|aspect-?ratio\s*:)", re.I)
+IMG_HAS_SIZE = re.compile(r"\bsize-(?!auto\b)[a-z0-9\[\]/.-]+")
+IMG_HAS_W_CLS = re.compile(r"\bw-(?!auto\b)[a-z0-9\[\]/.-]+")
+IMG_HAS_H_CLS = re.compile(r"\bh-(?!auto\b)[a-z0-9\[\]/.-]+")
+IMG_HAS_STYLE_W = re.compile(r"\bwidth\s*:\s*(?!auto\b)[^;,}]+", re.I)
+IMG_HAS_STYLE_H = re.compile(r"\bheight\s*:\s*(?!auto\b)[^;,}]+", re.I)
+
+STRUCTURAL_META = [
+    ("E15", "modal dentro de modal (prefira seletor inline)"),
+    ("E16", "imagem sem dimensao reservada (width/height ou aspect-ratio)"),
+    ("E17", "skeleton divergente da geometria do layout final"),
+    ("E19", "badge/pill em todo item de lista (reserve pra excecao)"),
+]
+STRUCTURAL_DESC = dict(STRUCTURAL_META)
 
 EMOJI = "[\U0001F300-\U0001FAFF☀-➿⭐✨]"
 
@@ -65,6 +99,210 @@ RULES = [
 COMPILED = [(i, d, re.compile(p)) for i, d, p in RULES]
 
 
+def _iter_tags(text):
+    """Yield (start, end, is_close, name, attrs, self_closing) for HTML/JSX tags."""
+    i, n = 0, len(text)
+    while i < n:
+        pos = text.find("<", i)
+        if pos == -1:
+            break
+        # Ignora generics de TS (ex.: Array<string>) e comentarios/DOCTYPE
+        if pos > 0 and (text[pos - 1].isalnum() or text[pos - 1] in "_$"):
+            i = pos + 1
+            continue
+        if text.startswith("<!--", pos):
+            end_c = text.find("-->", pos + 4)
+            i = n if end_c == -1 else end_c + 3
+            continue
+        j = pos + 1
+        is_close = j < n and text[j] == "/"
+        if is_close:
+            j += 1
+        if j >= n or not text[j].isalpha():
+            i = pos + 1
+            continue
+        name_start = j
+        while j < n and (text[j].isalnum() or text[j] in "_.:-"):
+            j += 1
+        name = text[name_start:j]
+        attr_start = j
+        quote = None
+        brace = 0
+        while j < n:
+            ch = text[j]
+            if quote:
+                if ch == "\\" and j + 1 < n:
+                    j += 2
+                    continue
+                if ch == quote:
+                    quote = None
+            else:
+                if ch in "\"'`":
+                    quote = ch
+                elif ch == "{":
+                    brace += 1
+                elif ch == "}" and brace > 0:
+                    brace -= 1
+                elif ch == ">" and brace == 0:
+                    raw_attrs = text[attr_start:j]
+                    self_closing = (not is_close) and raw_attrs.rstrip().endswith("/")
+                    attrs = raw_attrs.rstrip()[:-1] if self_closing else raw_attrs
+                    yield pos, j + 1, is_close, name, attrs, self_closing
+                    i = j + 1
+                    break
+            j += 1
+        else:
+            break
+
+
+def _img_has_reserved_space(attrs):
+    if IMG_HAS_W_ATTR.search(attrs) and IMG_HAS_H_ATTR.search(attrs):
+        return True
+    if IMG_HAS_ASPECT.search(attrs) or IMG_HAS_SIZE.search(attrs):
+        return True
+    if IMG_HAS_W_CLS.search(attrs) and IMG_HAS_H_CLS.search(attrs):
+        return True
+    if IMG_HAS_STYLE_W.search(attrs) and IMG_HAS_STYLE_H.search(attrs):
+        return True
+    if re.search(r"\binset-0\b", attrs):
+        return True
+    return False
+
+
+def _badge_is_conditional(text, tag_start):
+    # Checa se o badge esta imediatamente protegido por `cond && <Badge` ou `cond ? <Badge`
+    prefix = text[max(0, tag_start - 120):tag_start]
+    # Remove quebras de linha/espacos finais e abre-parenteses
+    tail = re.sub(r"[\s(]+$", "", prefix)
+    return tail.endswith("&&") or tail.endswith("?")
+
+
+def check_structural(text, lines):
+    """Checagens estruturais de markup: E15, E16, E17, E19."""
+    findings = []
+    stack = []
+    closed_els = []
+    first_skel_line = None
+    monolith_skel_line = None
+
+    for start, end, is_close, name, attrs, self_closing in _iter_tags(text):
+        lname = name.lower()
+        line_no = text.count("\n", 0, start) + 1
+
+        if is_close:
+            for idx in range(len(stack) - 1, -1, -1):
+                if stack[idx]["lname"] == lname:
+                    popped = stack[idx:]
+                    del stack[idx:]
+                    for frame in reversed(popped):
+                        frame["end"] = end
+                        closed_els.append(frame)
+                        if stack and frame["has_skel"]:
+                            stack[-1]["has_skel"] = True
+                        if frame["is_item"]:
+                            for anc in reversed(stack):
+                                if anc["is_list"]:
+                                    anc["items_total"] += 1
+                                    if frame["has_badge"]:
+                                        anc["items_with_badge"] += 1
+                                    break
+                        if frame["is_list"]:
+                            total = frame["items_total"]
+                            with_b = frame["items_with_badge"]
+                            snippet = lines[frame["line"] - 1].strip()[:120]
+                            if total >= 3 and with_b / total >= 0.8:
+                                findings.append((frame["line"], "E19", STRUCTURAL_DESC["E19"], snippet))
+                            elif total >= 1 and frame["uncond_badge_line"] and ".map(" in text[frame["start"]:end]:
+                                b_line = frame["uncond_badge_line"]
+                                b_snip = lines[b_line - 1].strip()[:120]
+                                findings.append((b_line, "E19", STRUCTURAL_DESC["E19"], b_snip))
+                    break
+            continue
+
+        is_modal = lname in MODAL_TAGS or bool(MODAL_ATTR_RX.search(attrs))
+        if is_modal and any(f["is_modal"] for f in stack):
+            findings.append((line_no, "E15", STRUCTURAL_DESC["E15"], lines[line_no - 1].strip()[:120]))
+
+        if lname == "img" and not _img_has_reserved_space(attrs):
+            findings.append((line_no, "E16", STRUCTURAL_DESC["E16"], lines[line_no - 1].strip()[:120]))
+
+        is_skel = lname == "skeleton" or bool(SKEL_ATTR_RX.search(attrs))
+        if is_skel:
+            if first_skel_line is None:
+                first_skel_line = line_no
+            if monolith_skel_line is None and MONOLITH_H_RX.search(attrs):
+                monolith_skel_line = line_no
+
+        is_badge = lname in BADGE_TAGS or bool(BADGE_CLASS_RX.search(attrs))
+        if is_badge:
+            in_item = False
+            for anc in reversed(stack):
+                if anc["is_item"]:
+                    anc["has_badge"] = True
+                    in_item = True
+                if anc["is_list"]:
+                    if in_item and anc["uncond_badge_line"] is None and not _badge_is_conditional(text, start):
+                        anc["uncond_badge_line"] = line_no
+                    break
+
+        is_list = lname in LIST_TAGS or bool(LIST_ROLE_RX.search(attrs))
+        is_item = lname in ITEM_TAGS or bool(ITEM_ROLE_RX.search(attrs))
+        grids = set(GRID_COLS_RX.findall(attrs))
+
+        if self_closing or lname in VOID_TAGS:
+            if is_skel and stack:
+                stack[-1]["has_skel"] = True
+            closed_els.append({
+                "lname": lname, "line": line_no, "has_skel": is_skel, "grids": grids,
+            })
+        else:
+            stack.append({
+                "lname": lname, "line": line_no, "start": start, "end": end,
+                "is_modal": is_modal, "is_list": is_list, "is_item": is_item,
+                "has_skel": is_skel, "has_badge": False, "grids": grids,
+                "items_total": 0, "items_with_badge": 0, "uncond_badge_line": None,
+            })
+
+    # E17: compara estrutura de skeleton vs layout final no mesmo arquivo
+    if first_skel_line is not None:
+        final_tables = [e for e in closed_els if e["lname"] == "table" and not e["has_skel"]]
+        skel_tables = [e for e in closed_els if e["lname"] in {"table", "tr"} and e["has_skel"]]
+        final_grids = {g for e in closed_els if not e["has_skel"] for g in e["grids"] if g != "1"}
+        skel_grids = {g for e in closed_els if e["has_skel"] for g in e["grids"] if g != "1"}
+        final_lists = [e for e in closed_els if e["lname"] in {"ul", "ol", "table"} and not e["has_skel"]]
+
+        e17_line = None
+        if final_tables and not skel_tables:
+            e17_line = first_skel_line
+        elif final_grids and not (skel_grids & final_grids):
+            e17_line = first_skel_line
+        elif monolith_skel_line and (final_lists or final_grids):
+            e17_line = monolith_skel_line
+
+        if e17_line is not None:
+            findings.append((e17_line, "E17", STRUCTURAL_DESC["E17"], lines[e17_line - 1].strip()[:120]))
+
+    return findings
+
+
+def audit_text(text, suffix=".tsx"):
+    lines = text.splitlines()
+    findings = []
+    for n, line in enumerate(lines, 1):
+        if len(line) > 2000:
+            line = line[:2000]
+        for rid, desc, rx in COMPILED:
+            m = rx.search(line)
+            if m:
+                s = max(0, m.start() - 40)
+                snippet = line[s:m.end() + 40].strip()
+                findings.append((n, rid, desc, snippet))
+    if suffix.lower() in MARKUP_EXTS:
+        findings.extend(check_structural(text, lines))
+    findings.sort(key=lambda x: (x[0], x[1]))
+    return findings
+
+
 def files(paths):
     for p in map(Path, paths):
         if p.is_file():
@@ -82,21 +320,17 @@ def main(argv):
     counts = {}
     for f in files(argv):
         try:
-            lines = f.read_text(errors="ignore").splitlines()
+            text = f.read_text(errors="ignore")
         except OSError:
             continue
-        for n, line in enumerate(lines, 1):
-            if len(line) > 2000:
-                line = line[:2000]
-            for rid, desc, rx in COMPILED:
-                m = rx.search(line)
-                if m:
-                    counts[rid] = counts.get(rid, 0) + 1
-                    s = max(0, m.start() - 40)
-                    snippet = line[s:m.end() + 40].strip()
-                    print(f"{f}:{n}  [{rid}] {desc}  | {snippet}")
+        for n, rid, desc, snippet in audit_text(text, f.suffix):
+            counts[rid] = counts.get(rid, 0) + 1
+            print(f"{f}:{n}  [{rid}] {desc}  | {snippet}")
     print("\nResumo:")
     for rid, desc, _ in COMPILED:
+        if rid in counts:
+            print(f"  {rid:4} {counts[rid]:4}x  {desc}")
+    for rid, desc in STRUCTURAL_META:
         if rid in counts:
             print(f"  {rid:4} {counts[rid]:4}x  {desc}")
     if not counts:
