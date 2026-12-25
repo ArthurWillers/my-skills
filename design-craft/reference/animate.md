@@ -2,6 +2,8 @@
 
 Use motion to explain state, relationship, and hierarchy, or to create one authored moment the surface has earned. Decoration without purpose is animation debt.
 
+Para produto do Arthur, a tese padrão é morph máximo — ver [morph.md](morph.md) nesta pasta, que prevalece sobre o freio genérico de Operate.
+
 ---
 
 ## Visitor mode

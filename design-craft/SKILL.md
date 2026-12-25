@@ -70,6 +70,7 @@ Routing: With no argument, read `reference/routing.md` and present its menu (nev
 ## Additional References & Local Checks
 
 - **Laws of UX (`reference/laws-of-ux.md`):** 21 foundational UX principles + Gestalt and cognitive-load guardrails from [lawsofux.com](https://lawsofux.com/).
+- **Morph máximo e refinamento medido (`reference/morph.md`):** padrão pessoal do Arthur para morph de layout/continuidade (prevalece sobre o freio genérico de Operate) e regras de refinamento medido (unslop).
 - **AI-template tell catalog (`reference/tells.md`) & static detector (`scripts/audit.py`):** optional grep check for generic AI-template signatures (classes A/B/C/E) and their legitimate exceptions:
   ```bash
   python3 -I /home/avw/.agents/skills/design-craft/scripts/audit.py <file-or-dir>
