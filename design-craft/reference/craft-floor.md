@@ -4,13 +4,14 @@ Load this after direction is settled; build without announcing it. A pinned brie
 
 ## Verify
 
-Check these together in each batched look at the render (web: `scripts/impeccable shot <page or url>`). When the app cannot run, start with committed visual-regression goldens or screenshot fixtures; verify target and freshness against current tokens, CSS, components, or assets, resolve conflicts, and compare theme/variant captures.
+Check these together in each batched look at the render (web: `scripts/design-craft shot <page or url>`). When the app cannot run, start with committed visual-regression goldens or screenshot fixtures; verify target and freshness against current tokens, CSS, components, or assets, resolve conflicts, and compare theme/variant captures.
 
 - **Contrast:** body/placeholder ≥4.5:1, large text ≥3:1. On colored surfaces, tint secondary text from that hue or foreground; never gray. <!-- rule:skill-color-verify-contrast -->
 - **Depth:** shadows carry an offset and soft blur; zero-offset colored halos are decoration. <!-- rule:skill-color-no-glow-halo -->
 - **Spacing:** tight groups, generous separation, more space above a heading than below it. Check computed values. <!-- rule:skill-layout-spacing-rhythm -->
 - **Type:** body measure 65-75ch, display max 6rem, tracking floor -0.04em, balanced headings, clear scale/weight steps. Test real copy at every breakpoint and fix overflow. <!-- rule:skill-typo-floor --> <!-- rule:skill-ban-text-overflow -->
-- **Motion:** one authored moment, not scattered effects or identical section fades. Exponential ease-out from a visible default. Reach past transform/opacity: blur, backdrop-filter, clip-path, mask, and shadow belong when smooth. <!-- rule:skill-motion-floor --> <!-- rule:skill-motion-materials-palette --> <!-- rule:skill-motion-no-section-fade -->
+- **Motion:** morph is the default for tracked state/layout changes (250–450 ms, `cubic-bezier(0.16, 1, 0.3, 1)`, see `reference/morph.md`); only brake is motion without function. Verify at normal speed (never static screenshots) + `prefers-reduced-motion`. Reach past transform/opacity when smooth. <!-- rule:skill-motion-floor --> <!-- rule:skill-motion-materials-palette --> <!-- rule:skill-motion-no-section-fade -->
+- **Icons (filled default):** **filled** is standard (Lucide-style thin outline is a tell to avoid unless pinned by brief). One consistent set in weight/grid; never mix filled and outline on the same screen (exception only if recorded). Glyph ≥18 px in lists, ≥22 px in nav; touch target ≥44 px. Distinguish icons by shape, not louder color. Icon-only actions need accessible name + label or tooltip in dense lists. Active = filled + color, inactive = filled neutral — never swap filled↔outline for state. <!-- rule:skill-icons-filled-default -->
 - **States:** hover, disabled, loading, error, empty, plus real content, working controls, responsive layout, keyboard focus. <!-- rule:skill-floor-shipping -->
 - **Browser surfaces:** theme text selection, caret, scrollbars, focus rings, underline offset, and tabular numerals from the palette instead of shipping browser defaults. <!-- rule:skill-craft-browser-surfaces -->
 - **Copy:** the product's own language; controls name their action; errors name problem and recovery. Ask before replacing factual copy or adding claims. <!-- rule:skill-copy-design-material -->
@@ -36,8 +37,8 @@ Surface habits:
 - Hard offset shadows (`box-shadow: 4px 4px 0`) outside a genuinely neobrutalist world. <!-- rule:skill-ban-hard-offset-shadow -->
 - Sparklines, progress rings, and soft-shadowed rounded rectangles standing in for content. <!-- rule:skill-reflex-decorative-chrome -->
 - Monospace as a "technical" costume rather than for code, data, or measurement. <!-- rule:skill-reflex-mono-as-technical -->
-- System display faces (Impact, Arial Black, platform sans) as an own-world display voice. Source and self-host a matching face (Google: `scripts/impeccable font-fetch <Family>`); closest installed font is a failure. <!-- rule:skill-ban-system-display-face -->
-- Unicode glyphs or emoji standing in for icons. Draw icons from a real library or authored SVG in one consistent stroke and weight. <!-- rule:skill-ban-glyph-icons -->
+- System display faces (Impact, Arial Black, platform sans) as an own-world display voice. Source and self-host a matching face (Google: `scripts/design-craft font-fetch <Family>`); closest installed font is a failure. <!-- rule:skill-ban-system-display-face -->
+- Unicode glyphs, emoji, or thin-stroke outline defaults standing in for icons. Use a real **filled** icon library or authored filled SVG in one consistent weight and grid (see Verify → Icons). <!-- rule:skill-ban-glyph-icons -->
 - Geometric masks (circle, polygon, radial-gradient cutout) approximating an organic photographic contour; derive an alpha matte or produce a cut-out asset. <!-- rule:skill-ban-geometric-occlusion-mask -->
 - Loaded symbols as ornament (ban): emblems tied to militarism, supremacy, or hate movements (e.g. Rising Sun rays, Confederate battle flag, Nazi-era insignia or stylised variants); reach for neutral forms instead. Factual documentation stays as is. <!-- rule:skill-loaded-symbols -->
 - Light or dark picked by category instead of the physical use scene (who, where, ambient light). <!-- rule:skill-reflex-theme-by-habit -->

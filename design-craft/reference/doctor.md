@@ -1,13 +1,13 @@
 # /design-craft doctor
 
-Report and repair drift between this project's Impeccable artifacts (PRODUCT.md, DESIGN.md, `.impeccable/design.json`, `.impeccable/config.json`, surface briefs, and the design hook) and what the installed version reads. This is maintenance, not design: redesign nothing, open only files the report names, and run no other command as a side effect.
+Report and repair drift between this project's design-craft artifacts (PRODUCT.md, DESIGN.md, `.impeccable/design.json`, `.impeccable/config.json`, surface briefs, and the design hook) and what the installed version reads. This is maintenance, not design: redesign nothing, open only files the report names, and run no other command as a side effect.
 
-Keep three kinds of drift separate: **tool version** (`UPDATE_AVAILABLE` at boot; fixed by `npx impeccable update` or the plugin manager, not doctor), **schema drift** (old fields, missing expected fields, retired paths; mostly auto-repaired here), and **truth drift** (code outgrew the docs; hand a specific gap to `document` for DESIGN.md or `init` for PRODUCT.md).
+Keep three kinds of drift separate: **tool version** (`UPDATE_AVAILABLE` at boot; fixed by `npx scripts/design-craft update` or the plugin manager, not doctor), **schema drift** (old fields, missing expected fields, retired paths; mostly auto-repaired here), and **truth drift** (code outgrew the docs; hand a specific gap to `document` for DESIGN.md or `init` for PRODUCT.md).
 
 ## Step 1: Run the pass
 
 ```bash
-scripts/impeccable doctor --json
+scripts/design-craft doctor --json
 ```
 
 Pass `--target <path>` for a named monorepo workspace, file, or route so it does not scan the wrong root. Output carries `findings` (`id`, `artifact`, `path`, `severity`, `summary`, `fix`) and monorepo `workspaces`. If `ruleRegistryAvailable: false`, state that ignored rule ids could not be validated. If `findings` is empty, say so in one line and stop.
@@ -15,7 +15,7 @@ Pass `--target <path>` for a named monorepo workspace, file, or route so it does
 ## Step 2: Act by severity
 
 Severity prescribes the action, not urgency; report all three groups in one pass (findings are not errors):
-- **`auto`**: run `scripts/impeccable doctor --fix` once without asking permission, then report what moved in one line.
+- **`auto`**: run `scripts/design-craft doctor --fix` once without asking permission, then report what moved in one line.
 - **`mention`**: state each finding in one sentence with its offered fix (no decision needed now).
 - **`route`**: name the target command and the exact gap it closes; run it only if asked in this turn (`init` and `document` are interactive, never unattended).
 
@@ -24,7 +24,7 @@ Severity prescribes the action, not urgency; report all three groups in one pass
 - **Deprecated fields** (`## Register`): binding, not stylistic. Treat the field as absent for all decisions regardless of its value and offer to delete the section.
 - **Truth drift (`design-md-dead-path`, `design-md-color-drift`)**: report the exact missing file or unmatched color token. Never rewrite DESIGN.md as a side effect (`document` or code fixes own it); evaluate the rest of DESIGN.md against current code only when asked.
 - **Inheritance (`workspace-context-inherited`)**: designed behavior, not a defect; whether one PRODUCT.md covers multiple apps is the user's call.
-- **Compaction (`design-md-sprawl`)**: run `scripts/impeccable design-compact` (with Step 1's `--target`) to show the proposed saving, and pass `--write` only after explicit consent (original moves to `.impeccable/design-full.md`).
+- **Compaction (`design-md-sprawl`)**: run `scripts/design-craft design-compact` (with Step 1's `--target`) to show the proposed saving, and pass `--write` only after explicit consent (original moves to `.impeccable/design-full.md`).
 
 ## Monorepo notes
 
@@ -35,4 +35,4 @@ Severity prescribes the action, not urgency; report all three groups in one pass
 
 ## Opting out of the boot check
 
-`impeccable context` runs a weekly cheap subset at boot. Silence it via `"stalenessCheck": false` in `.impeccable/config.json` or `IMPECCABLE_NO_STALENESS_CHECK=1` (`doctor` still runs on demand). The launcher uses its bundled or once-downloaded binary with no Node runtime needed.
+`scripts/design-craft context` runs a weekly cheap subset at boot. Silence it via `"stalenessCheck": false` in `.impeccable/config.json` or `IMPECCABLE_NO_STALENESS_CHECK=1` (`doctor` still runs on demand). The launcher uses its bundled or once-downloaded binary with no Node runtime needed.

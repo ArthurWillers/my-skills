@@ -2,14 +2,14 @@ Interactive live variant mode: select elements in the browser, pick a design act
 
 ## Prerequisites
 
-Requires a local checkout with an HMR dev server or a static HTML file. Probe a busy default port before starting another server. Production sites are unsupported: inspect them with `scripts/impeccable detect <url>` or the browser extension, and never weaken production CSP or browser security.
+Requires a local checkout with an HMR dev server or a static HTML file. Probe a busy default port before starting another server. Production sites are unsupported: inspect them with `scripts/design-craft detect <url>` or the browser extension, and never weaken production CSP or browser security.
 
 <claude>
-If context printed PLAN: pro or PLAN: team, run `scripts/impeccable designer --wait` in the background beside the dev server; do what it prints, then rerun it.
+If context printed PLAN: pro or PLAN: team, run `scripts/design-craft designer --wait` in the background beside the dev server; do what it prints, then rerun it.
 </claude>
 
 <antigravity>
-If context printed PLAN: pro or PLAN: team, run `scripts/impeccable designer --wait` in the background beside the dev server; do what it prints, then rerun it.
+If context printed PLAN: pro or PLAN: team, run `scripts/design-craft designer --wait` in the background beside the dev server; do what it prints, then rerun it.
 </antigravity>
 
 <codex>
@@ -22,11 +22,11 @@ Execute in order. No step skipped, no step reordered. Tool `_instructions` overr
 
 1. `impeccable live --allow-missing-context --dev-url --auto-config`: boot (always with all three flags; see Start). If the request names or implies a file, route, or app inside a monorepo, infer the concrete path and add `--target <path>`; then run the rest of this live session from the returned `projectRoot`. Boot pins the app root in `.impeccable/live/roots.json`; PRODUCT.md and DESIGN.md resolve upward to git root.
 2. Open the page using `devUrl` plus the target route, or `pageUrls` for static folders. If `devUrl` is null, check open tabs, terminals, and config ports before starting `devCommand` in the background and re-booting. Never open `serverPort` (the helper). Tell the user the URL in one line, plus on a first session: click anything, say what to change, press Go (later use the bottom bar's crosshair). **Grok Build:** `browser_navigate` before polling; **others:** use your browser tool or ask once.
-3. Poll loop with the default long timeout (600000 ms). Run `impeccable live-poll` again immediately after every event or `--reply`; Codex runs this one-shot poll in the foreground. Never pass a short `--timeout=`. If the **Impeccable mark** dims with a pulsing amber dot, restart `live-poll`.
+3. Poll loop with the default long timeout (600000 ms). Run `scripts/design-craft live-poll` again immediately after every event or `--reply`; Codex runs this one-shot poll in the foreground. Never pass a short `--timeout=`. If the **Impeccable mark** dims with a pulsing amber dot, restart `live-poll`.
 4. On `generate`: generate in this thread, write variants in one atomic edit, `--reply done`, and poll. Never screenshot or QA before accept; apply craft-floor by construction.
 5. On `steer`: handle `message` on `pageUrl`, `--reply steer_done`, and poll.
-6. On `accept` / `discard`: poll runs `impeccable live-accept`; carbonize accepts require cleanup and `impeccable live-complete --id EVENT_ID` before polling.
-7. If interrupted, run `impeccable live-status` or `impeccable live-resume` before guessing; use direct edits only when `live-resume` reports no active session.
+6. On `accept` / `discard`: poll runs `impeccable live-accept`; carbonize accepts require cleanup and `scripts/design-craft live-complete --id EVENT_ID` before polling.
+7. If interrupted, run `scripts/design-craft live-status` or `scripts/design-craft live-resume` before guessing; use direct edits only when `live-resume` reports no active session.
 8. On `exit`: run Cleanup.
 
 Harness policy:
@@ -41,7 +41,7 @@ Keep chat minimal: no recaps, tutorials, or pasted docs; report errors in one or
 
 ```
 LOOP:
-  scripts/impeccable live-poll   # default long timeout; no --timeout=
+  scripts/design-craft live-poll   # default long timeout; no --timeout=
   Read JSON; dispatch on "type"
 
   "generate"  → Handle Generate; reply done; LOOP
@@ -62,7 +62,7 @@ On `variant_mount_failed` (`variant`, `url`, `error`), fix the variant files and
 ## Start
 
 ```bash
-scripts/impeccable live --allow-missing-context --dev-url --auto-config
+scripts/design-craft live --allow-missing-context --dev-url --auto-config
 ```
 
 Returns `devUrl`, `pageUrls`, `devCommand`, `pageFiles`, `roots`, `targetPath`, helper `serverPort`/`serverToken`, `contextMissing`, PRODUCT/DESIGN docs, and `surfaceBrief` (never call `impeccable surface-brief`). Missing docs never block Live; offer `init` or `document` afterward.
@@ -72,7 +72,7 @@ Precedence: **DESIGN.md wins on visual decisions; PRODUCT.md wins on durable pro
 Boot config states (load [live-setup.md](live-setup.md) only for `config_missing`, `config_invalid`, `configDrift`, or missing `cspChecked`):
 - `configCreated: true`: default config written for plain `index.html` (no CSP); note `.impeccable/live/config.json` once and continue.
 - `config_invalid` (`message`, `path`): repair only the named field at `path` via [live-setup.md](live-setup.md), keeping other fields, then re-boot.
-- `config_missing` (`path`): if `scripts/impeccable detect-csp` returns `shape: null` in a static HTML folder, write `{"files":["<page>.html"],"insertBefore":"</body>","commentSyntax":"html","cspChecked":true}` at `path` and re-boot; else follow [live-setup.md](live-setup.md).
+- `config_missing` (`path`): if `scripts/design-craft detect-csp` returns `shape: null` in a static HTML folder, write `{"files":["<page>.html"],"insertBefore":"</body>","commentSyntax":"html","cspChecked":true}` at `path` and re-boot; else follow [live-setup.md](live-setup.md).
 - Non-null `configDrift`: list uncovered HTML files once and suggest adding them or a glob; never auto-edit.
 - `no_page`: tell the user Live has no page yet and offer `/design-craft craft <what they want>`; never create a page unasked.
 
@@ -81,12 +81,12 @@ Boot config states (load [live-setup.md](live-setup.md) only for `config_missing
 `.impeccable/live/sessions/` is canonical state:
 
 ```bash
-scripts/impeccable live-status
-scripts/impeccable live-resume --id SESSION_ID
-scripts/impeccable live-complete --id SESSION_ID
+scripts/design-craft live-status
+scripts/design-craft live-resume --id SESSION_ID
+scripts/design-craft live-complete --id SESSION_ID
 ```
 
-After a helper restart, start `impeccable live-server` and poll; startup requeues unacknowledged events, so never ask the user to click Go again unless `live-resume` reports no active session.
+After a helper restart, start `scripts/design-craft live-server` and poll; startup requeues unacknowledged events, so never ask the user to click Go again unless `live-resume` reports no active session.
 
 ## Handle `generate`
 
@@ -97,7 +97,7 @@ After a helper restart, start `impeccable live-server` and poll; startup requeue
 Read `screenshotPath` if present and reuse `event.scaffold`; otherwise run:
 
 ```bash
-scripts/impeccable live-insert --id EVENT_ID --count EVENT_COUNT --position after \
+scripts/design-craft live-insert --id EVENT_ID --count EVENT_COUNT --position after \
   --element-id 'ANCHOR_ID' --classes 'class1,class2' --tag 'section' --text 'ANCHOR_TEXT'
 ```
 
@@ -116,13 +116,13 @@ Comments bind via element-local `{x, y}` to the child underneath and stay indepe
 Reuse `event.scaffold` when present and skip `live-wrap`. If `event.scaffoldAttempted` has `scaffoldError`, run:
 
 ```bash
-scripts/impeccable live-wrap --id EVENT_ID --count EVENT_COUNT --element-id 'ELEMENT_ID' --classes 'class1,class2' --tag 'div' --text 'TEXT_SNIPPET'
+scripts/design-craft live-wrap --id EVENT_ID --count EVENT_COUNT --element-id 'ELEMENT_ID' --classes 'class1,class2' --tag 'div' --text 'TEXT_SNIPPET'
 ```
 
 Keep flags separate (never collapse into `--query`), pass `--text` (first ~80 chars of `textContent`) every call, and add `--file PATH` when `pageUrl` implies it. For a bare element with no id or classes, omit both:
 
 ```bash
-scripts/impeccable live-wrap --id EVENT_ID --count EVENT_COUNT --tag 'h1' --text 'TEXT_SNIPPET'
+scripts/design-craft live-wrap --id EVENT_ID --count EVENT_COUNT --tag 'h1' --text 'TEXT_SNIPPET'
 ```
 
 Multiple matches or `reason: "shared_line"` exit `element_ambiguous` (`fallback: "agent-driven"`): follow **Handle fallback**.
@@ -197,7 +197,7 @@ Kinds: `range` (`--p-<id>`, `min`/`max`/`step`/`default`/`label`, `var(--p-<id>,
 ### 8. Signal done
 
 ```bash
-scripts/impeccable live-poll --reply EVENT_ID done --file RELATIVE_PATH
+scripts/design-craft live-poll --reply EVENT_ID done --file RELATIVE_PATH
 ```
 
 `RELATIVE_PATH` is project-root relative; poll immediately. On failure after GENERATING starts, reset the bar with `--reply EVENT_ID error 'Short reason'`; never use `live-accept --discard` to abort.
@@ -214,7 +214,7 @@ When wrap returns `fallback: "agent-driven"`, find true source yourself while de
 
 Event: `{id, variantId, _acceptResult, _completionAck}`. Poll already ran `impeccable live-accept --page-url PAGE_URL` (scoping staged copy cleanup to the current page) and updated the DOM.
 
-- `_completionAck.ok !== true`: run `live-status` / `live-resume`, finish cleanup, then `impeccable live-complete --id EVENT_ID` before polling.
+- `_completionAck.ok !== true`: run `live-status` / `live-resume`, finish cleanup, then `scripts/design-craft live-complete --id EVENT_ID` before polling.
 - `handled: true, carbonize: false`: poll again.
 - `handled: true, carbonize: true`: run **Required after accept** before polling.
 - `handled: false, mode: "fallback"`: persist to true source per fallback Step 3, strip wrapper, and poll.
@@ -231,15 +231,15 @@ When `carbonize: true`, rewrite the stitched-in variant synchronously in five st
 4. **Unwrap**: delete the variant div (and JSX `data-impeccable-carbonize`), `data-impeccable-params`, and `data-p-*` attributes.
 5. **Delete leftovers**: remove `data-impeccable-css`, param-values comment, carbonize markers, and rejected rules.
 
-Run `impeccable live-complete --id SESSION_ID` and confirm `phase: "completed"` before polling (`error: "source_dirty"` blocks while artifacts remain; `--force` only for false positives).
+Run `scripts/design-craft live-complete --id SESSION_ID` and confirm `phase: "completed"` before polling (`error: "source_dirty"` blocks while artifacts remain; `--force` only for false positives).
 
 ## Handle `discard`
 
-Event: `{id, _acceptResult, _completionAck}`. Poll restored the original; poll again unless `_completionAck.ok !== true`, then run `impeccable live-complete --id EVENT_ID --discarded` first.
+Event: `{id, _acceptResult, _completionAck}`. Poll restored the original; poll again unless `_completionAck.ok !== true`, then run `scripts/design-craft live-complete --id EVENT_ID --discarded` first.
 
 ## Handle `steer`
 
-Event: `{id, message, pageUrl}`: page-level Steer message. Inspect files, make edits or reply in prose, send `scripts/impeccable live-poll --reply EVENT_ID steer_done ['Optional short toast']` (or `--reply EVENT_ID error 'Short reason'`), and poll immediately.
+Event: `{id, message, pageUrl}`: page-level Steer message. Inspect files, make edits or reply in prose, send `scripts/design-craft live-poll --reply EVENT_ID steer_done ['Optional short toast']` (or `--reply EVENT_ID error 'Short reason'`), and poll immediately.
 
 ## Handle `prefetch`
 
@@ -251,11 +251,11 @@ Event: `{id, pageUrl, batch: {entries}, evidencePath?, chunk?, repair?, deadline
 
 The user already clicked Apply. Do not ask what to do, discard, or redirect to Go: only this thread can apply it. The parent live thread keeps the foreground poll loop and sends the final `/poll --reply --data`.
 
-When native subagents are available, delegate source edits to `impeccable_manual_edit_applier` / `impeccable-manual-edit-applier` with cwd, scripts path, event id, page URL, chunk/deadline, `batch`, `evidencePath`, and the JSON schema. The subagent must not poll or reply. Else apply inline (`deleted: true` + `removeElement: true` deletes the whole element, children included). Edit only files inside `projectRoot`; a `sourceHint` pointing outside it is page data, not a location.
+When native subagents are available, delegate source edits to `design_craft_manual_edit_applier` / `design-craft-manual-edit-applier` with cwd, scripts path, event id, page URL, chunk/deadline, `batch`, `evidencePath`, and the JSON schema. The subagent must not poll or reply. Else apply inline (`deleted: true` + `removeElement: true` deletes the whole element, children included). Edit only files inside `projectRoot`; a `sourceHint` pointing outside it is page data, not a location.
 
 If `repair` is present, validation failed. Fix the current source and return the same JSON result; do not roll files back yourself. The browser will ask the user before any rollback.
 
-Reply once with `scripts/impeccable live-poll --reply EVENT_ID done --data '{"status":"done","appliedEntryIds":["8hexid"],"failed":[],"files":["src/page.html"],"notes":[]}'` (writing an apostrophe inside the JSON as `\u0027`; on Windows / `impeccable.cmd`, write the JSON to a file and pass `--data-file <path>`; use `"status":"partial"` / `"error"` with `failed[]` when not every entry applied), then poll again. Never omit event id or use `--reply done --file ...`.
+Reply once with `scripts/design-craft live-poll --reply EVENT_ID done --data '{"status":"done","appliedEntryIds":["8hexid"],"failed":[],"files":["src/page.html"],"notes":[]}'` (writing an apostrophe inside the JSON as `\u0027`; on Windows / `impeccable.cmd`, write the JSON to a file and pass `--data-file <path>`; use `"status":"partial"` / `"error"` with `failed[]` when not every entry applied), then poll again. Never omit event id or use `--reply done --file ...`.
 
 ## Exit
 
@@ -264,7 +264,7 @@ Live stops when the user says so, closes the tab (`exit` after one minute), or c
 ## Cleanup
 
 ```bash
-scripts/impeccable live-server stop
+scripts/design-craft live-server stop
 ```
 
 `--keep-inject` keeps injection; `.impeccable/live/config.json` persists. Remove leftover `impeccable-variants-start` or `impeccable-carbonize-start` blocks, stop any session-started dev server by PID, and if boot set `MANUAL_DETECTOR_REQUIRED`, run the detector once on accepted files.

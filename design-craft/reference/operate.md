@@ -38,9 +38,9 @@ Every interactive component has: default, hover, focus, active, disabled, loadin
 
 ## Motion
 
-- 150–250 ms on most transitions. Users are in flow; don't make them wait for choreography. <!-- rule:product-motion-quick-transitions -->
-- Motion conveys state, not decoration. State change, feedback, loading, reveal: nothing else. <!-- rule:product-motion-state-not-decoration -->
-- No orchestrated page-load sequences. Product loads into a task; users don't want to watch it load. <!-- rule:product-motion-no-page-load-sequence -->
+- Morph is the default for tracked state/layout changes (250–450 ms); see [morph.md](morph.md). <!-- rule:product-motion-quick-transitions -->
+- Only brake is function: cut motion that shows neither origin, destination, nor state change. <!-- rule:product-motion-state-not-decoration -->
+- No decorative page-load choreography on static chrome. <!-- rule:product-motion-no-page-load-sequence -->
 
 ## Product constraints
 

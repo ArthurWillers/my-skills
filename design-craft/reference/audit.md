@@ -11,9 +11,9 @@ Run comprehensive checks across 5 dimensions and score each from 0 to 4 using th
 ### 1. Accessibility (A11y)
 
 **Check for**:
-- **Contrast issues**: Text contrast ratios < 4.5:1, or < 3:1 for large text (or 7:1 for AAA)
-- **Motion sensitivity**: `prefers-reduced-motion` needs an intentional alternative that preserves state change and hierarchy; flag a global `0.01ms` kill that destroys useful feedback, flashing above threshold, and motion that blocks focus, reading, or task completion
-- **Missing ARIA**: Interactive elements without proper roles, labels, or states
+- **Contrast issues**: Text contrast < 4.5:1 (< 3:1 large text), including small metadata (11–13 px) and section headings — never light gray on textured/dotted backgrounds
+- **Motion & reduced motion**: Verify on desktop and mobile by watching at normal speed (static screenshots never approve motion): tracked transitions morph perceptibly (250–450 ms, per [morph.md](morph.md)); `prefers-reduced-motion` preserves state/feedback via short fade or direct swap (flag global `0.01ms` kills, flashing, or blocking motion)
+- **ARIA & control states**: Proper roles, accessible names, and states; off vs. disabled switches visually distinct; icon-only controls have accessible name (+ label/tooltip in dense lists)
 - **Keyboard navigation**: Missing focus indicators, illogical tab order, keyboard traps
 - **Semantic HTML**: Improper heading hierarchy, missing landmarks, divs instead of buttons
 - **Alt text**: Missing or poor image descriptions
@@ -47,9 +47,9 @@ Run comprehensive checks across 5 dimensions and score each from 0 to 4 using th
 
 **Check for**:
 - **Fixed widths**: Hard-coded widths that break on mobile
-- **Touch targets**: Interactive elements < 44x44px. WCAG AA (SC 2.5.8) requires at least 24x24 CSS px unless an exception applies: spacing, an equivalent control, inline text, user-agent styling, or an essential size. Spacing passes when a 24 CSS px circle centered on the target's bounding box overlaps no other target and no other undersized target's circle
+- **Touch targets**: Interactive elements < 44x44px (especially small 12–16 px action icons in tables/cards). WCAG AA (SC 2.5.8) requires at least 24x24 CSS px unless an exception applies: spacing, an equivalent control, inline text, user-agent styling, or an essential size. Spacing passes when a 24 CSS px circle centered on the target's bounding box overlaps no other target and no other undersized target's circle
 - **Broken touch interaction**: Custom sliders, drag surfaces, and scrollable control strips whose primary gesture fails under touch, that swallow page scroll or lose the drag to it, or that stay stuck after an interrupted gesture. Code tells: mouse-only handlers, no `touch-action` on a pointer-event drag surface, drag state that nothing clears on cancel, lost capture, or blur. Exercise the gesture when a browser tool can synthesize touch (a rendered viewport proves layout, not the gesture), then say what produced the evidence (emulated viewport, synthesized touch, which engine, physical device) and what stayed untested
-- **Horizontal scroll**: Content overflow on narrow viewports
+- **Horizontal scroll & clipped tabs**: Content overflow on narrow viewports, or horizontal tab/menu bars clipped at the edge without a scroll affordance (edge fade, arrow, or peeking next item)
 - **Text scaling**: Layouts that break when text size increases
 - **Missing breakpoints**: No mobile/tablet variants
 
@@ -64,9 +64,15 @@ On RTL-declared pages, each of the following is a signal to verify the rendered 
 
 ### 5. Implementation Integrity (CRITICAL)
 
-Run the bundled detector and verify each finding in context. Look for repeated implementation shortcuts, design-system drift, misleading or decorative content, and structure that is interchangeable with an unrelated product. Keep deterministic findings separate from visual judgment and call out false positives.
+Run the bundled detector (`scripts/audit.py` + `scripts/design-craft detect`) and verify each finding in context on **both desktop and mobile**. Look for repeated implementation shortcuts, design-system drift, misleading or decorative content, and structure that is interchangeable with an unrelated product. Keep deterministic findings separate from visual judgment and call out false positives.
 
-**Desktop apps** (Electron, NW.js, CEF, WebView2): launch the app with a local DevTools port (`--remote-debugging-port=9222`, or `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222` for WebView2; keep it on 127.0.0.1, never exposed), seed the state to audit, keep the window on screen (a hidden one skips the pixel contrast reads), then run `scripts/impeccable detect --cdp 9222 --target '<part of the page URL or title>' --json`. It returns the same JSON as a URL scan and leaves the window as found. Take screenshots through the harness's CDP tooling, and leave the window as you found it too. Tauri on macOS (WKWebView) and on Linux (WebKitGTK) expose no CDP: scan the source and say the rendered check did not run.
+Explicitly check on **desktop and mobile** against [tells.md](tells.md), [morph.md](morph.md), and [craft-floor.md](craft-floor.md):
+- **Unslop tells (`A1`–`E46`):** card-per-number, empty zeros, contextless KPIs, gradients/glow, fake live dots, emoji icons, eyebrows, vague buttons, stacked badges, product-card defects.
+- **Filled icons:** per `craft-floor.md` (filled default, single set, ≥18 px list / ≥22 px nav, ≥44 px target, color for active/inactive).
+- **Single active nav state:** one obvious active item across navigation systems; no competing simultaneous actives.
+- **Locale formatting:** consistent locale format for numbers, currency, signs (`-R$` vs `- R$`), and dates across the UI.
+
+**Desktop apps** (Electron, NW.js, CEF, WebView2): launch the app with a local DevTools port (`--remote-debugging-port=9222`, or `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222` for WebView2; keep it on 127.0.0.1, never exposed), seed the state to audit, keep the window on screen (a hidden one skips the pixel contrast reads), then run `scripts/design-craft detect --cdp 9222 --target '<part of the page URL or title>' --json`. It returns the same JSON as a URL scan and leaves the window as found. Take screenshots through the harness's CDP tooling, and leave the window as you found it too. Tauri on macOS (WKWebView) and on Linux (WebKitGTK) expose no CDP: scan the source and say the rendered check did not run.
 
 **Score 0-4**: 0=systemic drift, 1=major repeated failures, 2=several verified issues, 3=minor isolated issues, 4=coherent and intentional
 
@@ -147,14 +153,14 @@ Keep P3s few: a long tail of minor issues buries the ones that matter.
 
 ## Save the Report
 
-After delivering the report in chat, save a copy (from the score table through Recommended Actions) to a temp file and write the scores JSON to a second temp file with your file-writing tool. Never put page text such as the title inside a shell command; with only a shell, use a quoted heredoc (`<<'IMPECCABLE_META'`). Run the write command and delete both temp files:
+After delivering the report in chat, save a copy (from the score table through Recommended Actions) to a temp file and write the scores JSON to a second temp file with your file-writing tool. Never put page text such as the title inside a shell command; with only a shell, use a quoted heredoc (`<<'AUDIT_META'`). Run the write command and delete both temp files:
 
 ```json
 {"target":"<user phrasing, or .>","title":"<page title, or empty>","total_score":<n>,"max_score":20,"p0_count":<n>,"p1_count":<n>,"p2_count":<n>,"p3_count":<n>}
 ```
 
 ```bash
-scripts/impeccable audit-storage write '<resolved target, or . for the whole project>' <temp-file> --meta <meta-file>
+scripts/design-craft audit-storage write '<resolved target, or . for the whole project>' <temp-file> --meta <meta-file>
 ```
 
 Use the observed `<title>` or first h1 for `title`, or leave it empty when unknown. Mention the written path in one line, and pass any `Saved to Impeccable: <url>` or `Not saved to Impeccable: <reason>` line on word for word (`REPORTS OFF:` means the project opted out, so say nothing). Saving never replaces delivering the report in chat first.

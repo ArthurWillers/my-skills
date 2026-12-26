@@ -28,7 +28,7 @@ Create `.impeccable/live/config.json` (or the `path` boot reported):
 | Astro | `[" <root layout .astro>"]` | `</body>` | `html` |
 | Multi-page (separate HTML per route) | `["public/**/*.html"]` glob over the served dir | `</body>` | `html` |
 
-Pick an anchor present in every matched file (`</body>` or `insertAfter`). Prefer globs for multi-page sites. For generated pages, re-run `impeccable live` after rebuilds (accept persists to true source via fallback).
+Pick an anchor present in every matched file (`</body>` or `insertAfter`). Prefer globs for multi-page sites. For generated pages, re-run `/design-craft live` after rebuilds (accept persists to true source via fallback).
 
 **Framework adapters (auto-detected).** Every inject journals into `.impeccable/live/inject-journal.json` so subsequent inject or remove calls heal stale artifacts. For SSR shells (SvelteKit, Nuxt, TanStack Start), `impeccable live-inject` routes automatically to a dev-only adapter (`+layout.svelte` root component, `.client.ts` plugin, or `ImpeccableLiveRoot` in `__root`); `files` stays as a detection and CSP hint. Plain TanStack Router SPAs use the standard Vite path.
 
@@ -41,7 +41,7 @@ Every boot scans common page roots (`public/`, `src/`, `app/`, `pages/`) for unc
 Keep every CSP allowance development-only; never alter a deployed production CSP for localhost (see [live.md](live.md) for production inspection). Skip this section when `config.cspChecked === true`.
 
 ```bash
-scripts/impeccable detect-csp
+scripts/design-craft detect-csp
 ```
 
 Output `{ shape, signals }` names the patch mechanism:
@@ -94,4 +94,4 @@ Targets: Next.js inline `headers()` in `next.config.*`, and Nuxt `routeRules['/*
 
 If the user declined the CSP patch and later reports live failing, delete `cspChecked` from `.impeccable/live/config.json` and re-run `impeccable live` to prompt again.
 
-After setup, re-run `impeccable live`.
+After setup, re-run `/design-craft live`.
