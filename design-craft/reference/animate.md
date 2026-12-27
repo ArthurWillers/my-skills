@@ -26,12 +26,18 @@ Ask only when a material constraint cannot be inferred. Do not animate a static 
 
 ## Set the motion thesis
 
-Write a short plan before implementation:
+Write a short plan before implementation. Complete this sentence before choosing an easing curve:
+
+> When the person ___, the ___ moves from ___ to ___ because ___, leaving ___ visible.
 
 - **Focal moment:** the one sequence or interaction that deserves authorship, if any.
+- **Anchor:** what stays still while the rest changes (title, avatar, selected item, or control).
 - **Continuity:** the state, layout, or navigation changes that need explanation.
 - **Feedback:** the controls and outcomes that need acknowledgment.
+- **Exit:** how the person reverses, dismisses, corrects, or repeats the action.
 - **Budget:** which effects may be expensive and how often they run.
+
+Use one main movement per beat; add supporting motion only when it explains direction, contact, hierarchy, or completion, and let the result settle before starting the next action. Run the **Swap test** and **Freeze test** (`0%`, `35%`, `70%`, `100%`) from [shape.md](shape.md#phase-2-resolve-the-design-direction) before coding.
 
 The focal moment must come from this product and surface concept. A generic fade-and-rise, hover lift, parallax layer, or scroll reveal is not a thesis.
 

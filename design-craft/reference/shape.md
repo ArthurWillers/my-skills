@@ -38,6 +38,11 @@ Never ask for CSS values or canned aesthetic lanes. New-work owns visual-world a
 
 For new surfaces, brand expansion, or replacement, follow [new-work.md](new-work.md) through visual authority, any world workshop, and concept choice. Reuse discovery, then return before its contract, persistence, or implementation. Inside an established world, use its concept process only when composition or interaction remains materially open.
 
+Before coding a candidate concept, run two quick checks:
+
+- **Swap test:** replace the nouns and icons with those of another industry. If the layout and choreography still fit unchanged, redesign the hierarchy or interaction — another accent color will not solve it.
+- **Freeze test:** stop the key flow or transition at `0%`, `35%`, `70%`, and `100%`. Each frame must have a clear subject; fix unreadable overlaps and empty intervals before adding effects.
+
 ## Phase 3: Write the brief
 
 Write the smallest useful brief:
