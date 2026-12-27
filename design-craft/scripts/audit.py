@@ -46,8 +46,29 @@ STRUCTURAL_META = [
     ("E26", "muitos tamanhos de fonte no mesmo componente (5+; 3 dao conta)"),
     ("E27", "caractere incomum/decorativo em rotulo de UI"),
     ("E30", "card de KPI exibindo metrica zero sem acao"),
+    ("E49", "overshoot aplicado diretamente em glifo de texto (use no carrier)"),
 ]
 STRUCTURAL_DESC = dict(STRUCTURAL_META)
+
+EXTRA_META = [
+    ("E47", "transicao linear em UI interativa (use ease-out / cubic-bezier de morph.md)"),
+    ("E48", "duracao de transicao fora da tabela de morph.md (<60 ms ou >800 ms)"),
+]
+EXTRA_DESC = dict(EXTRA_META)
+
+OVERSHOOT_PATTERN = (
+    r"(easeOutBack|easeInBack|\belastic\b|backOut"
+    r"|cubic-bezier\(\s*[^,)]+,\s*(?:-[0-9.]|(?:1\.0*[1-9]|[2-9])\d*)"
+    r"|cubic-bezier\(\s*[^,)]+,\s*[^,)]+,\s*[^,)]+,\s*(?:-[0-9.]|(?:1\.0*[1-9]|[2-9])\d*))"
+)
+OVERSHOOT_RX = re.compile(OVERSHOOT_PATTERN)
+TEXT_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6", "p", "span", "label", "strong", "em"}
+CSS_TRANS_LINEAR_RX = re.compile(r"\btransition(?:-timing-function)?\s*:[^;{}\n]*\blinear\b(?!-gradient)", re.I)
+TW_LINEAR_RX = re.compile(r"\bease-linear\b")
+TW_SPINNER_RX = re.compile(r"\banimate-(spin|pulse)\b")
+CSS_TRANS_DUR_RX = re.compile(r"\btransition(?:-duration)?\s*:([^;{}\n]+)", re.I)
+CSS_TIME_RX = re.compile(r"(?<![a-zA-Z0-9-])(\d+(?:\.\d+)?)(ms|s)\b", re.I)
+TW_DUR_RX = re.compile(r"(?<![a-zA-Z0-9_:-])(motion-reduce:)?duration-(?:\[(\d+(?:\.\d+)?)(ms|s)\]|(\d+)\b)")
 
 GENERIC_BTN_RX = re.compile(
     r"^(ok|confirmar|confirm|submit|enviar|sim|yes|no|n[aã]o|continuar|continue|clique aqui|click here)$",
@@ -105,8 +126,7 @@ RULES = [
      r"(?i)>\s*(beta|early access|invite[- ]only|v0?\.\d|coming soon)\s*<"),
     ("E6", "fundo de grade/bolinha decorativo",
      r"(repeating-linear-gradient|mask-image:[^;]*radial-gradient|bg-\[radial-gradient|bg-grid|\[background-size:[^\]]*px_[^\]]*px\])"),
-    ("E9", "easing de mola/salto",
-     r"(easeOutBack|easeInBack|\belastic\b|backOut|cubic-bezier\([^)]*,\s*-[0-9.])"),
+    ("E9", "easing de mola/salto", OVERSHOOT_PATTERN),
     ("E13", "texto cinza sobre superficie colorida",
      r"(?i)bg-(indigo|violet|purple|blue|emerald|rose|teal|sky|cyan)-(500|600|700|800)[^\"'`]*text-(gray|zinc|slate|neutral|stone)-(300|400|500)"),
     ("E14", "corpo justificado ou caixa alta",
@@ -312,6 +332,9 @@ def check_structural(text, lines):
         if is_modal and any(f["is_modal"] for f in stack):
             findings.append((line_no, "E15", STRUCTURAL_DESC["E15"], lines[line_no - 1].strip()[:120]))
 
+        if lname in TEXT_TAGS and (OVERSHOOT_RX.search(attrs) or re.search(r"\banimate-bounce\b", attrs)):
+            findings.append((line_no, "E49", STRUCTURAL_DESC["E49"], lines[line_no - 1].strip()[:120]))
+
         if lname == "img" and not _img_has_reserved_space(attrs):
             findings.append((line_no, "E16", STRUCTURAL_DESC["E16"], lines[line_no - 1].strip()[:120]))
 
@@ -386,6 +409,48 @@ def check_structural(text, lines):
     return findings
 
 
+def _to_ms(value_str, unit):
+    val = float(value_str)
+    return val * 1000.0 if unit.lower() == "s" else val
+
+
+def check_motion_line(line, line_no):
+    """Checagens E47 (transicao linear) e E48 (duracao fora de 60..800 ms)."""
+    findings = []
+    # E47: transition linear em UI (ignora linear-gradient e animate-spin/pulse)
+    if CSS_TRANS_LINEAR_RX.search(line) or (TW_LINEAR_RX.search(line) and not TW_SPINNER_RX.search(line)):
+        m = CSS_TRANS_LINEAR_RX.search(line) or TW_LINEAR_RX.search(line)
+        s = max(0, m.start() - 40)
+        findings.append((line_no, "E47", EXTRA_DESC["E47"], line[s:m.end() + 40].strip()))
+
+    # E48: duracao de transition / duration-* fora de 60..800 ms (ignora motion-reduce: e 0)
+    e48_hit = None
+    for m in CSS_TRANS_DUR_RX.finditer(line):
+        for tm in CSS_TIME_RX.finditer(m.group(1)):
+            ms = _to_ms(tm.group(1), tm.group(2))
+            if (0 < ms < 60) or ms > 800:
+                e48_hit = m
+                break
+        if e48_hit:
+            break
+    if e48_hit is None:
+        for m in TW_DUR_RX.finditer(line):
+            if m.group(1):  # motion-reduce:
+                continue
+            if m.group(2):
+                ms = _to_ms(m.group(2), m.group(3))
+            else:
+                ms = float(m.group(4))
+            if (0 < ms < 60) or ms > 800:
+                e48_hit = m
+                break
+    if e48_hit is not None:
+        s = max(0, e48_hit.start() - 40)
+        findings.append((line_no, "E48", EXTRA_DESC["E48"], line[s:e48_hit.end() + 40].strip()))
+
+    return findings
+
+
 def audit_text(text, suffix=".tsx"):
     lines = text.splitlines()
     findings = []
@@ -398,6 +463,7 @@ def audit_text(text, suffix=".tsx"):
                 s = max(0, m.start() - 40)
                 snippet = line[s:m.end() + 40].strip()
                 findings.append((n, rid, desc, snippet))
+        findings.extend(check_motion_line(line, n))
     if suffix.lower() in MARKUP_EXTS:
         findings.extend(check_structural(text, lines))
     findings.sort(key=lambda x: (x[0], x[1]))
@@ -431,7 +497,7 @@ def main(argv):
     for rid, desc, _ in COMPILED:
         if rid in counts:
             print(f"  {rid:4} {counts[rid]:4}x  {desc}")
-    for rid, desc in STRUCTURAL_META:
+    for rid, desc in STRUCTURAL_META + EXTRA_META:
         if rid in counts:
             print(f"  {rid:4} {counts[rid]:4}x  {desc}")
     if not counts:

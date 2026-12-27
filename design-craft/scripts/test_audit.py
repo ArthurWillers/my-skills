@@ -287,6 +287,39 @@ class TestZeroMetricCardE30(unittest.TestCase):
         self.assertNotIn("E30", ids_for(tbl, ".html"))
 
 
+class TestMotionChecks(unittest.TestCase):
+    def test_overshoot_e9_positive_y(self):
+        self.assertIn("E9", ids_for(".box { transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1); }", ".css"))
+        self.assertNotIn("E9", ids_for(".box { transition: transform 300ms cubic-bezier(0.22, 0.8, 0.2, 1); }", ".css"))
+        self.assertNotIn("E9", ids_for(".box { transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1); }", ".css"))
+
+    def test_linear_transition_e47(self):
+        self.assertIn("E47", ids_for(".btn { transition: transform 250ms linear; }", ".css"))
+        self.assertIn("E47", ids_for('<button className="transition ease-linear">Salvar</button>'))
+        self.assertNotIn("E47", ids_for(".bg { background: linear-gradient(red, blue); }", ".css"))
+        self.assertNotIn("E47", ids_for('<svg className="animate-spin ease-linear" />'))
+
+    def test_duration_out_of_table_e48(self):
+        self.assertIn("E48", ids_for(".panel { transition-duration: 1200ms; }", ".css"))
+        self.assertIn("E48", ids_for(".panel { transition: opacity 1.5s ease; }", ".css"))
+        self.assertIn("E48", ids_for('<div className="transition duration-1000" />'))
+        self.assertIn("E48", ids_for('<div className="transition duration-[20ms]" />'))
+        self.assertNotIn("E48", ids_for('<div className="transition duration-300" />'))
+        self.assertNotIn("E48", ids_for('<div className="transition duration-300 motion-reduce:duration-0" />'))
+        self.assertNotIn("E48", ids_for(".skel { animation: shimmer 1.6s linear infinite; }", ".css"))
+
+    def test_overshoot_on_text_e49(self):
+        self.assertIn("E49", ids_for('<span className="animate-bounce">Novo</span>'))
+        self.assertIn(
+            "E49",
+            ids_for('<h2 style={{ transitionTimingFunction: "cubic-bezier(0.34, 1.56, 0.64, 1)" }}>Titulo</h2>'),
+        )
+        card_ids = ids_for('<div className="transition" style={{ transitionTimingFunction: "cubic-bezier(0.34, 1.56, 0.64, 1)" }}>Card</div>')
+        self.assertNotIn("E49", card_ids)
+        self.assertIn("E9", card_ids)
+        self.assertNotIn("E49", ids_for('<span className="transition duration-250">Ok</span>'))
+
+
 class TestAuditCLI(unittest.TestCase):
     def test_cli_reports_structural_summary(self):
         sample = (

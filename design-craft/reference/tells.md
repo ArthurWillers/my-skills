@@ -69,7 +69,7 @@ IDs match `scripts/audit.py` output (`A*`, `B*`, `C*`, `E*`).
 | E6 (B) | Decorative grid/dot background | Graph paper or `radial-gradient` dots fading with `mask-image` behind non-canvas UI. | Solid surface, real image, or whitespace. | Measuring/canvas tool with crisp grid. |
 | E7 (B) | Decorative section numbers | `01`, `02`, `03` on non-sequential sections. | Number only ordered steps. | Real sequential steps. |
 | E8 (B) | Unsourced stat row | 3+ huge numbers (`99%`, `2.4M`, `150+`) with tiny labels below hero. | One real attributed metric with context, or cut. | Real attributed metric. |
-| E9 (B) | Spring/bounce in routine UI | `animate-bounce`, `easeOutBack`, overshoot `cubic-bezier` in dialogs/menus/chips. | Clean ease-out settle once. | Explicitly playful brand (never dialogs). |
+| E9 (B) | Spring/bounce in routine UI | `animate-bounce`, `easeOutBack`, overshoot `cubic-bezier` (`y1`/`y2` <0 or >1) in dialogs/menus/chips. | Clean ease-out settle once; if earned, apply overshoot only to the carrier, never the text glyph (**E49**). | Explicitly playful brand (never dialogs). |
 | E10 (B) | Mid-page theme flip | Light page suddenly drops into dark band (or vice versa) without reason. | Pick light/dark/system once; contrast band only for one real CTA/media. | Single deliberate CTA/media break. |
 | E11 (C) | Double border treatment | 1px border **and** wide shadow on same card; `border-t` + `border-b` on every row. | Pick border **or** shadow; single divider between rows. | Alongside B2/B9. |
 | E12 (C) | Extreme radius on small card | Small card with `rounded-3xl` squeezing content. | Match radius to role; reserve huge radius for pills/media. | Alongside B5. |
@@ -105,7 +105,7 @@ IDs match `scripts/audit.py` output (`A*`, `B*`, `C*`, `E*`).
 | E37 (B) | Variants hidden in dropdown | Closed `<select>` for 2–5 obvious options (color, size, plan). | Treats every variant as a generic form select. | Expose short variants inline (color swatches/chips with accessible selected state). | >6–8 options that would break card rhythm. |
 | E38 (B) | Surprise fees/shipping at checkout | Card hides shipping cost, delivery window, or mandatory fees until final step. | Builds card with only title, photo, price, button. | Show shipping/fees and delivery estimate directly on card/summary. | Address-dependent shipping: state "Shipping calculated at ZIP" instead of hiding. |
 
-### Interface Contrast, Navigation, Locale & Icons (E39–E46)
+### Interface Contrast, Navigation, Locale, Icons & Motion (E39–E49)
 
 | ID | Tell | Signal / code | Why it gives AI away | Fix | Exception |
 |---|---|---|---|---|---|
@@ -117,6 +117,9 @@ IDs match `scripts/audit.py` output (`A*`, `B*`, `C*`, `E*`).
 | E44 (A) | Tiny light-gray action icon | 12–16 px low-contrast icon button without label/tooltip and <44 px touch target. | Shrinks secondary actions until invisible. | Glyph ≥18 px list / ≥22 px nav, ≥44 px touch target, real contrast, `aria-label` + label/tooltip. | Never without accessible target and contrast. |
 | E45 (A) | Off switch looks disabled | `aria-checked="false"` rendered washed-out like `disabled`, or missing accessible name. | Reuses `opacity-50` for off state. | Crisp track/thumb for off (≥3:1); reserve dimmed opacity for `disabled`; accessible name required. | Never — off and disabled must always read distinct. |
 | E46 (B) | Thin outline icons (Lucide) or mixed set | Thin-stroke outline icons as default, mixing filled+outline on one screen, or swapping filled↔outline for active state. | `lucide-react` is the default codegen import. | **Filled** icons from one consistent set; active = filled + color, inactive = filled neutral (`craft-floor.md`). | Brief explicitly pins an outline system (record exception; never mix). |
+| E47 (B) | Linear transition in interactive UI | `transition: ... linear`, `transition-timing-function: linear`, `ease-linear` (`audit.py`). | Mechanical, lifeless UI motion. | Use ease-out settle (`cubic-bezier(0.22, 0.8, 0.2, 1)`) or local swap (`cubic-bezier(0.4, 0, 0.2, 1)`) per `morph.md`. | Continuous progress/hold-to-delete fill bar, spinner, or shimmer `@keyframes`. |
+| E48 (B) | UI transition duration out of table | `transition-duration` / `transition` / `duration-*` > 800 ms or 1–59 ms (`audit.py`). | Either feels like latency (>800 ms) or instant jump (<60 ms). | Use `morph.md` table (90–780 ms by role; 250–450 ms core morph); cut dead time before speeding up. | `motion-reduce:duration-0`, continuous `@keyframes` (shimmer 1.4–1.8 s, hold 2 s). |
+| E49 (B) | Overshoot applied to text glyph | `animate-bounce`, `easeOutBack`, `backOut`, or overshoot `cubic-bezier` directly on text tags `h1`–`h6`, `p`, `span`, `label`, `strong`, `em` (`audit.py`). | Warps/jitters typography and looks rubbery. | Keep text crisp; if overshoot is earned, apply only to the carrier/container. | Never on text glyphs. |
 
 ## Swaps That Are the Same Default (Avoid)
 
