@@ -57,20 +57,13 @@ Sibling stagger is appropriate when a list appears as a list. Cap the total dela
 
 ## Timing and easing
 
-Timing should express distance and consequence:
+Use the single unified timing and easing table in [morph.md](morph.md#timing--easing) (core perceptible morph `250–450 ms`, press `90–150 ms`, icon/color `160–240 ms`, label roll `240–280 ms`, hover follower `200–320 ms`, tab/panel `350–550 ms`, object unfold `480–780 ms`, reading hold `0.8–2.5 s`).
 
-| Duration | Typical use |
-|---|---|
-| <100 ms | immediate press/click feedback (`:active`) |
-| 120–200 ms | hover reveal, focus ring, small exit |
-| 250–450 ms | perceptible morph, tabs, filter reflow, collapse, number roll, shared element |
-| 450–700 ms | deliberately authored focal entrance or full-view morph |
-
-Transitions the user tracks must be watchable (250–450 ms by distance): reaching the right end state instantaneously is a bug, not a pass. Exit faster than entrance. Use natural deceleration such as `cubic-bezier(0.16, 1, 0.3, 1)` for confident arrivals; do not use bounce or elastic curves by reflex. Long feedback feels like latency.
+Start with `cubic-bezier(0.22, 0.8, 0.2, 1)` (or `cubic-bezier(0.16, 1, 0.3, 1)`) for confident settle and `cubic-bezier(0.4, 0, 0.2, 1)` for local swaps. Keep overshoot rare and only on the carrier (never the text glyph); if it feels rubbery, remove overshoot first. If motion feels slow, cut dead time before speeding it up. Exit faster than entrance. Stagger `25–45 ms` per list item (cap `~200–250 ms`) and `45–85 ms` between related structural layers. Long feedback feels like latency.
 
 ## Hover
 
-Hover motion never moves a neighbor or takes its pointer target. Keep the hovered element still and let a child carry the motion (`.card:hover .card-surface { transform: translateY(-2px) }`). An element that moves itself slides out from under a pointer near its edge and flickers. Optional previews wait for the pointer to settle: for a CSS reveal, set `transition-delay` on the hover state only, so leaving is not delayed.
+Hover motion never moves a neighbor or takes its pointer target. Keep the hovered element still and let a child carry the motion (`.card:hover .card-surface { transform: translateY(-2px) }`). An element that moves itself slides out from under a pointer near its edge and flickers. For row/list previews, let a single rounded highlight follow the pointed row by interpolating position and size from its current bounds, updating foreground contrast as it passes and restoring the selected row on leave. Optional previews wait for the pointer to settle: for a CSS reveal, set `transition-delay` on the hover state only, so leaving is not delayed.
 
 ## Implement to the runtime
 
@@ -86,9 +79,11 @@ Keep content visible in the default state so failed scripts do not hide the page
 
 Respect autoplay and sound preferences. Any nonessential loop must stop when offscreen or hidden.
 
-Every web animation needs a `prefers-reduced-motion` path with an intentional alternative. Remove or reduce spatial movement while preserving opacity, color, and state transitions that carry meaning. Reduced motion means fewer and gentler animations, not disabling all motion; feedback that confirms an action should remain legible.
+Every web animation needs a `prefers-reduced-motion` path with a static, legible view and manual navigation. Remove or reduce spatial movement while preserving opacity, color, and state transitions that carry meaning. Autoplay or nonessential loops must never fight manual exploration. Reduced motion means fewer and gentler animations, not disabling all motion; feedback that confirms an action should remain legible.
 
 ## Verify
+
+Watch implemented motion **without sound, at shipped size** — screenshots alone never approve motion. Inspect **rest, contact, midpoint, settled, expanded, dismissed, and loop-boundary** frames; overlap, accidental clipping, and visible resets are failures.
 
 On the web, capture implemented motion before calling it smooth. Use the skill-internal measuring verb (not a separate user command), once normally and once with reduced motion, with the same URL, interaction, and region:
 
@@ -105,9 +100,11 @@ Act on the disposition. **recapture:** repair the named evidence and request a f
 
 - The focal motion is specific to the selected world and surface.
 - Every supporting animation explains feedback, state, or relationship.
-- Interruption and repeated use behave correctly.
+- Interruption and rapid repeat clicks start from the current visible state and cancel stale timers/callbacks; pointer cancellation works cleanly.
+- Closing panels/pickers returns focus to the trigger with no layout jump, stray selection, or accidental reopen.
+- In dashboards, the filter/control animates before the chart/data updates.
 - Desktop, mobile, and keyboard paths remain usable.
-- The `prefers-reduced-motion` path reduces movement without erasing meaningful feedback or state changes.
+- The `prefers-reduced-motion` path delivers a static, legible view with manual navigation without erasing meaningful feedback or state changes.
 - Expensive effects stay smooth on the target device.
 - Removing an animation would lose meaning or authored character, not merely decoration.
 
