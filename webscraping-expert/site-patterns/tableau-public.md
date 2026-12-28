@@ -1,27 +1,27 @@
-# Tableau Public / Tableau Server dashboards
+# Dashboards Tableau Public / Tableau Server
 
-Public Tableau vizzes render as a canvas with no scrapeable DOM, but the data is delivered as JSON over a well-defined internal protocol. The trick is a **two-phase handoff**: bootstrap a real session in a browser to get the config + session id, then drive the data API with a lightweight client. The `tableauscraper` library wraps the protocol; you supply the session.
+Visualizações públicas do Tableau renderizam como um canvas sem DOM raspável, mas os dados são entregues como JSON sobre um protocolo interno bem definido. O truque é uma **passagem de bastão em duas fases**: inicialize uma sessão real em um navegador para obter a configuração + session id, e então acione a API de dados com um cliente leve. A biblioteca `tableauscraper` encapsula o protocolo; você fornece a sessão.
 
-## When you see this
+## Quando você vê isso
 
-- URL under `public.tableau.com/views/<workbook>/<sheet>` or an `<iframe>`/`<tableau-viz>` embed pointing there.
-- Network shows `…/bootstrapSession/sessions/<id>` and `…/sessions/<id>/commands/tabsrv/…` requests.
-- A `tsConfigContainer` script/element in the page holding a JSON config blob.
-- The visible chart is a `<canvas>` — no table elements to select.
-
----
-
-## How it works
-
-1. The embed loads and POSTs to **`/bootstrapSession/sessions/<sessionId>`**.
-2. The response is **two concatenated JSON documents** prefixed by byte lengths: `<len>;{...info...}<len>;{...data...}`. The second doc holds the initial worksheet data (the "dataDictionary" + "presModel").
-3. Further interactions (change a filter, select a mark) POST to `/sessions/<id>/commands/tabsrv/...` and return updated data.
-
-`tableauscraper` speaks all of this — but it needs a **live session id + config**, which you bootstrap with a real browser.
+- URL em `public.tableau.com/views/<workbook>/<sheet>` ou um embed `<iframe>`/`<tableau-viz>` apontando para lá.
+- A aba Network mostra requisições `…/bootstrapSession/sessions/<id>` e `…/sessions/<id>/commands/tabsrv/…`.
+- Um script/elemento `tsConfigContainer` na página contendo um bloco JSON de configuração.
+- O gráfico visível é um `<canvas>` — sem elementos de tabela para selecionar.
 
 ---
 
-## Pattern — bootstrap in browser, then hand off to tableauscraper
+## Como funciona
+
+1. O embed carrega e envia POST para **`/bootstrapSession/sessions/<sessionId>`**.
+2. A resposta são **dois documentos JSON concatenados** prefixados por comprimentos em bytes: `<len>;{...info...}<len>;{...data...}`. O segundo documento guarda os dados iniciais da planilha (o "dataDictionary" + "presModel").
+3. Interações adicionais (mudar um filtro, selecionar uma marca) enviam POST para `/sessions/<id>/commands/tabsrv/...` e retornam dados atualizados.
+
+O `tableauscraper` fala tudo isso — mas precisa de um **session id + configuração ativos**, que você inicializa com um navegador real.
+
+---
+
+## Padrão — inicializar no navegador e passar o bastão ao tableauscraper
 
 ```python
 import re, json
@@ -80,9 +80,9 @@ def _split_bootstrap(text: str):
     return json.loads(first), json.loads(second)
 ```
 
-## Iterating filters (enumerate every value)
+## Iterando filtros (enumerar cada valor)
 
-The whole reason to keep the session live: change a filter and re-read. `tableauscraper` exposes this directly:
+Toda a razão para manter a sessão ativa: mudar um filtro e reler. O `tableauscraper` expõe isso diretamente:
 
 ```python
 ws = workbook.getWorksheet("Sheet 1")
@@ -93,23 +93,23 @@ for value in filters[0]["values"]:                 # e.g. each store / category 
     # ... collect df per filter value
 ```
 
-This is how you enumerate every value of a dashboard filter (e.g. one region, store, or category at a time): bootstrap once, then loop the filter reading each worksheet's data.
+É assim que você enumera cada valor de um filtro de dashboard (ex.: uma região, loja ou categoria por vez): inicialize uma vez, depois percorra o filtro lendo os dados de cada planilha.
 
 ---
 
-## Gotchas
+## Pegadinhas
 
-- **Session ids expire** — bootstrap fresh each run; don't cache the session across runs.
-- **The bootstrap payload is dual-JSON with byte-length prefixes**, not a single object. Parse by reading the length, not by regex-splitting on `{`.
-- **`X-Tsi-Active-Tab` / api-version headers** may be needed on command requests — `tableauscraper` sets them, but if you hand-roll, copy them from the config blob (`tsConfigContainer`).
-- **Filter values can be paginated/virtualized** in huge dashboards — read the filter's full domain from the data model, don't assume the first response lists them all.
-- **Tableau Server (non-public)** behind auth: bootstrap after logging in with the browser, then carry cookies — same handoff.
+- **Session IDs expiram** — inicialize uma sessão nova a cada execução; não faça cache da sessão entre execuções.
+- **O payload de bootstrap é um JSON duplo com prefixos de comprimento em bytes**, não um único objeto. Faça o parse lendo o comprimento, não dividindo por regex em `{`.
+- **Headers `X-Tsi-Active-Tab` / api-version** podem ser necessários em requisições de comando — o `tableauscraper` os define, mas se você implementar manualmente, copie-os do bloco de configuração (`tsConfigContainer`).
+- **Valores de filtro podem ser paginados/virtualizados** em dashboards enormes — leia o domínio completo do filtro no modelo de dados, não assuma que a primeira resposta lista todos.
+- **Tableau Server (não público)** atrás de autenticação: inicialize após fazer login com o navegador e depois leve os cookies — mesma passagem de bastão.
 
 ---
 
-## Related
+## Relacionados
 
-- `site-patterns/embedded-bi-dashboard.md` — Power BI / Looker / Metabase (sibling BI stacks)
-- `browser-automation/browser-techniques.md` — network-listener + cookie handoff mechanics
-- `browser-automation/session-cache.md` — persisting the harvested session
-- `discovery/har-driven-workflow.md` — capturing the bootstrap + command requests
+- `site-patterns/embedded-bi-dashboard.md` — Power BI / Looker / Metabase (stacks de BI irmãs)
+- `browser-automation/browser-techniques.md` — mecânica de listener de rede + transferência de cookies
+- `browser-automation/session-cache.md` — persistir a sessão coletada
+- `discovery/har-driven-workflow.md` — capturar as requisições de bootstrap + comando

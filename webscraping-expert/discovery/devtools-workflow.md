@@ -1,97 +1,97 @@
-# DevTools Inspection Workflow
+# Fluxo de Inspeção no DevTools
 
-How to find the right API request when a website's data loads via XHR/fetch.
+Como encontrar a requisição de API certa quando os dados de um site carregam via XHR/Fetch.
 
-## Core principle
+## Princípio central
 
-**Start from a visible value, not from the request list.** Trying to guess which of the 80 XHRs has your data is a waste of time. Instead, search for a text you can see on the page — it will point you to the exact response.
+**Comece por um valor visível, não pela lista de requisições.** Tentar adivinhar qual das 80 XHRs tem seus dados é perda de tempo. Em vez disso, busque por um texto que você consegue ver na página — ele vai apontar para a resposta exata.
 
-## Step by step
+## Passo a passo
 
-### 1. Pick a unique anchor text
+### 1. Escolha um texto âncora único
 
-Something visible on the page that is:
-- **Unique** (won't match other requests by accident)
-- **Specific to the data you want** (if you want country scores, pick a country + score; not a UI label)
-- **Unlikely to be rendered client-side** (raw numbers are better than formatted text, because formatting may happen in JS)
+Algo visível na página que seja:
+- **Único** (não vai bater com outras requisições por acidente)
+- **Específico para os dados que você quer** (se quer pontuações de países, escolha um país + pontuação; não um rótulo de interface)
+- **Improvável de ser renderizado no client-side** (números brutos são melhores que texto formatado, porque a formatação pode acontecer em JS)
 
-Good anchors:
-- A country name + a specific value: `Netherlands 2.05`
-- A timestamp that appears on screen: `2024-11-15 14:30`
-- A specific price or count: `131.87 EUR/MWh`
-- A unique article ID
+Boas âncoras:
+- Nome de um país + um valor específico: `Netherlands 2.05`
+- Um timestamp que aparece na tela: `2024-11-15 14:30`
+- Um preço ou contagem específica: `131.87 EUR/MWh`
+- Um ID de artigo único
 
-Bad anchors:
-- "Download" (button label, appears everywhere)
-- "Results" (page section title)
-- Currency symbol alone (`€`)
+Âncoras ruins:
+- "Download" (rótulo de botão, aparece em todo lugar)
+- "Results" (título de seção da página)
+- Símbolo de moeda sozinho (`€`)
 
-### 2. Open DevTools Network with persistence
+### 2. Abra o DevTools Network com persistência
 
-1. F12 (or Cmd+Opt+I on Mac)
-2. Go to **Network** tab
-3. Check ☑ **Preserve log** (so it survives page reload/navigation)
-4. Click 🚫 to clear existing requests
-5. Reload the page (Cmd+R / Ctrl+R)
+1. F12 (ou Cmd+Opt+I no Mac)
+2. Vá para a **Network tab**
+3. Marque ☑ **Preserve log** (para sobreviver a recarregamentos/navegação de página)
+4. Clique em 🚫 para limpar as requisições existentes
+5. Recarregue a página (Cmd+R / Ctrl+R)
 
-### 3. Filter to XHR/Fetch
+### 3. Filtre para XHR/Fetch
 
-In the Network tab toolbar:
-- Click **Fetch/XHR** filter chip (hides static assets)
-- Or type `is:xhr` in the filter box
+Na barra de ferramentas da Network tab:
+- Clique no chip de filtro **Fetch/XHR** (oculta assets estáticos)
+- Ou digite `is:xhr` na caixa de filtro
 
-### 4. Search by anchor text
+### 4. Busque pelo texto âncora
 
-- Click the 🔍 **Search** icon in the top-left of DevTools (NOT the filter box)
-- Or press Ctrl+F / Cmd+F inside the Network panel
-- Paste your anchor text
-- Press Enter
+- Clique no ícone 🔍 **Search** no canto superior esquerdo do DevTools (NÃO na caixa de filtro)
+- Ou pressione Ctrl+F / Cmd+F dentro do painel Network
+- Cole seu texto âncora
+- Pressione Enter
 
-DevTools will search **response bodies** and highlight matches. Each match takes you to the exact request and the response line.
+O DevTools vai buscar nos **corpos das respostas (response bodies)** e destacar correspondências. Cada correspondência leva você à requisição exata e à linha da resposta.
 
-### 5. Choose the best request
+### 5. Escolha a melhor requisição
 
-If multiple requests match, prefer in this order:
-1. **Clean JSON API** — `application/json` response, small, structured
-2. **GraphQL** — usually POST to `/graphql`, JSON body with `query` field
-3. **HTML fragment with your data** — workable if structured
-4. **Rendered HTML page** — parse with BeautifulSoup (last resort)
+Se múltiplas requisições corresponderem, prefira nesta ordem:
+1. **API JSON limpa** — resposta `application/json`, pequena, estruturada
+2. **GraphQL** — geralmente POST para `/graphql`, body JSON com campo `query`
+3. **Fragmento HTML com seus dados** — viável se estruturado
+4. **Página HTML renderizada** — faça parse com BeautifulSoup (último recurso)
 
-Avoid requests that:
-- Have a massive response that's mostly analytics or tracking data
-- Are WebSocket upgrades
-- Return the same data in multiple formats (pick the JSON one)
+Evite requisições que:
+- Tenham uma resposta enorme composta majoritariamente de analytics ou dados de rastreamento
+- Sejam upgrades de WebSocket
+- Retornem os mesmos dados em múltiplos formatos (escolha a de JSON)
 
 ### 6. Copy as cURL
 
-Right-click the request → **Copy** → **Copy as cURL (bash)** (on Windows use "cmd" variant only if needed)
+Clique com o botão direito na requisição → **Copy** → **Copy as cURL (bash)** (no Windows use a variante "cmd" apenas se necessário)
 
-### 7. Clean up the curl
+### 7. Limpe o curl
 
-Before running:
-- Remove auth headers you don't need (trackers, A/B test cookies)
-- Keep required: `Authorization`, `Cookie` (auth), `Referer`, `Origin`, `X-Requested-With`
-- Convert to Python:
+Antes de executar:
+- Remova headers de autenticação de que você não precisa (rastreadores, cookies de teste A/B)
+- Mantenha os obrigatórios: `Authorization`, `Cookie` (auth), `Referer`, `Origin`, `X-Requested-With`
+- Converta para Python:
   ```python
   # curl --data-raw '{"a":1}' -H 'Content-Type: application/json' ...
   import requests
   r = requests.post(URL, json={"a": 1}, headers=HEADERS, cookies=COOKIES)
   ```
 
-## Special cases
+## Casos especiais
 
 ### Single-page app (Next.js, React, Vue)
 
-Check:
-- `/api/v1/*` — common internal API pattern
-- `/_next/data/{buildId}/{path}.json` — Next.js SSG/SSR data
-- `__NEXT_DATA__` in page HTML (`view-source:`) — initial payload embedded
+Verifique:
+- `/api/v1/*` — padrão comum de API interna
+- `/_next/data/{buildId}/{path}.json` — dados SSG/SSR do Next.js
+- `__NEXT_DATA__` no HTML da página (`view-source:`) — payload inicial embutido
 
-### Requires login
+### Exige login
 
-The curl from DevTools includes your session cookie. Two options:
-1. **Short-lived:** use the curl directly (valid while session is active)
-2. **Long-lived:** replicate the login flow programmatically (login endpoint → store cookies → use session)
+O curl do DevTools inclui seu cookie de sessão. Duas opções:
+1. **Curta duração:** use o curl diretamente (válido enquanto a sessão estiver ativa)
+2. **Longa duração:** replique o fluxo de login programaticamente (endpoint de login → armazene cookies → use a sessão)
 
 ```python
 s = requests.Session()
@@ -100,15 +100,15 @@ s.post(LOGIN_URL, data={"user": U, "pass": P})
 r = s.get(API_URL)
 ```
 
-### Pagination
+### Paginação
 
-Look for query params on the matching request:
+Procure por query params na requisição correspondente:
 - `?page=2&limit=50`
 - `?offset=100&limit=50`
-- `?cursor=eyJ...` (opaque cursor, usually in a response field like `next_cursor`)
-- `Link` header with `rel="next"` (GitHub-style)
+- `?cursor=eyJ...` (cursor opaco, normalmente em um campo da resposta como `next_cursor`)
+- header `Link` com `rel="next"` (estilo GitHub)
 
-Implement:
+Implemente:
 ```python
 page = 1
 while True:
@@ -121,7 +121,7 @@ while True:
 
 ### GraphQL
 
-Response shows the `query` and `variables`:
+A resposta mostra a `query` e as `variables`:
 ```python
 r = requests.post(
     "https://site.com/graphql",
@@ -130,9 +130,9 @@ r = requests.post(
 )
 ```
 
-### Download buttons
+### Botões de download
 
-The file download usually triggers a GET that returns binary (often `application/octet-stream` or `application/pdf`). DevTools shows it the same way — copy as cURL, use:
+O download de arquivo geralmente dispara um GET que retorna binário (frequentemente `application/octet-stream` ou `application/pdf`). O DevTools mostra da mesma forma — faça Copy as cURL, use:
 ```python
 r = requests.get(URL, stream=True)
 with open("file.pdf", "wb") as f:
@@ -140,16 +140,16 @@ with open("file.pdf", "wb") as f:
         f.write(chunk)
 ```
 
-## What to send back
+## O que enviar de volta
 
-When asking the user for help, be specific:
+Ao pedir ajuda ao usuário, seja específico:
 
-> "On the page you can see `2.05` next to Germany for water stress.
-> Please:
-> 1. Open DevTools → Network tab → ☑ Preserve log
-> 2. Reload the page
-> 3. Filter to Fetch/XHR
-> 4. Click 🔍 Search → paste `2.05`
-> 5. It will highlight the matching requests
-> 6. Right-click the JSON response with that value → Copy → Copy as cURL
-> 7. Paste it here"
+> "Na página você consegue ver `2.05` ao lado de Germany para water stress.
+> Por favor:
+> 1. Abra o DevTools → Network tab → ☑ Preserve log
+> 2. Recarregue a página
+> 3. Filtre para Fetch/XHR
+> 4. Clique em 🔍 Search → cole `2.05`
+> 5. Ele vai destacar as requisições correspondentes
+> 6. Clique com o botão direito na resposta JSON com esse valor → Copy → Copy as cURL
+> 7. Cole aqui"

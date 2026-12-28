@@ -1,22 +1,22 @@
-# AI / LLM-driven extraction & adaptive scraping
+# Extração orientada por IA / LLM e scraping adaptativo
 
-The biggest shift since 2024: a wave of tools that either (a) turn pages into **LLM-ready markdown** for downstream models, (b) use an **LLM inside the extraction step** to pull typed data from messy HTML, or (c) **self-heal** when a site's markup changes. These don't replace the extraction ladder — you still want the cheapest path to structured data — but they change what "last resort" looks like, and they're excellent when markup is chaotic, one-off, or constantly drifting.
+A maior mudança desde 2024: uma onda de ferramentas que (a) transformam páginas em **markdown pronto para LLM** para modelos downstream, (b) usam um **LLM na etapa de extração** para puxar dados tipados de HTML bagunçado, ou (c) **se autorreparam** quando a marcação de um site muda. Elas não substituem a escada de extração — você ainda quer o caminho mais barato até dados estruturados — mas mudam o que significa "último recurso" e são excelentes quando a marcação é caótica, pontual ou muda constantemente.
 
-**When to reach for AI extraction:**
-- Markup is inconsistent across pages or **drifts frequently** (selectors keep breaking).
-- You need data from *many differently-structured* sites and can't hand-write a parser per site.
-- One-off / low-volume where engineering a precise parser costs more than an LLM pass.
-- You're feeding a **RAG / LLM pipeline** and want clean markdown, not raw HTML.
+**Quando recorrer à extração com IA:**
+- A marcação é inconsistente entre páginas ou **muda com frequência** (os seletores vivem quebrando).
+- Você precisa de dados de *muitos sites com estruturas diferentes* e não consegue escrever um parser manual por site.
+- Extração pontual / baixo volume em que engenhar um parser preciso custa mais do que uma passagem por LLM.
+- Você está alimentando um **pipeline de RAG / LLM** e quer markdown limpo, não HTML bruto.
 
-**When NOT to:** high-volume, stable, structured sources (a documented API or a clean JSON endpoint). An LLM pass there just adds cost, latency, and a hallucination surface. Bronze-first still applies — **persist the raw HTML/markdown before the LLM touches it**, so extraction is re-runnable and auditable.
+**Quando NÃO usar:** fontes de alto volume, estáveis e estruturadas (uma API documentada ou um endpoint JSON limpo). Passar por um LLM nesse caso só adiciona custo, latência e superfície de alucinação. Bronze-first continua valendo — **persista o HTML/markdown bruto antes de o LLM tocar nele**, para que a extração seja reexecutável e auditável.
 
 ---
 
-## The tools (2026)
+## As ferramentas (2026)
 
-### crawl4ai — open-source, LLM-ready crawler
-- **What:** self-hosted Python library. Renders (Playwright under the hood), emits clean **markdown** tuned for LLMs, supports CSS/XPath *and* LLM-based extraction strategies, chunking, and schema output. One of the fastest-growing scraping repos (~66k★).
-- **Use when:** you want full control + no per-request vendor cost, and you're OK running/scaling browsers yourself.
+### crawl4ai — crawler open-source pronto para LLM
+- **O que é:** biblioteca Python self-hosted. Renderiza (Playwright por baixo dos panos), gera **markdown** limpo ajustado para LLMs, suporta estratégias de extração por CSS/XPath *e* baseadas em LLM, chunking e saída com schema. Um dos repositórios de scraping que mais crescem (~66k★).
+- **Use quando:** você quiser controle total + zero custo por requisição de fornecedor, e tudo bem rodar/escalar navegadores por conta própria.
 ```python
 import asyncio
 from crawl4ai import AsyncWebCrawler
@@ -29,19 +29,19 @@ async def main():
 asyncio.run(main())
 ```
 
-### firecrawl — managed API, zero infra
-- **What:** hosted API (also self-hostable). Endpoints: **`/scrape`** (one page → markdown/JSON), **`/crawl`** (whole site), **`/extract`** (schema-driven, LLM-backed). Handles proxies, JS, and anti-bot for you.
-- **Use when:** you want reliability without running browsers/proxies; low-to-mid volume where managed credits beat owning infra. Past high volume, self-hosted crawl4ai is usually cheaper.
+### firecrawl — API gerenciada, zero infraestrutura
+- **O que é:** API hospedada (também self-hostable). Endpoints: **`/scrape`** (uma página → markdown/JSON), **`/crawl`** (site inteiro), **`/extract`** (orientado a schema, com LLM por trás). Lida com proxies, JS e anti-bot para você.
+- **Use quando:** você quiser confiabilidade sem manter navegadores/proxies; volume baixo a médio em que créditos gerenciados vencem manter infraestrutura própria. Acima de alto volume, `crawl4ai` self-hosted costuma sair mais barato.
 ```python
 from firecrawl import FirecrawlApp
 app = FirecrawlApp(api_key="...")
 doc = app.scrape_url("https://example.com", params={"formats": ["markdown", "json"]})
 ```
 
-### scrapling — adaptive, stealth-first, all-in-one (Python)
-- **What (v0.4.x, ~67k★):** a single framework spanning one request → full crawl. Three fetcher tiers (`Fetcher` = HTTP+TLS impersonation, `StealthyFetcher` = Camoufox stealth with `solve_cloudflare=True`, `DynamicFetcher` = full Playwright), **adaptive selectors** that relocate elements after a redesign (`auto_save=True` → `adaptive=True`), a Scrapy-style spider with pause/resume + multi-session routing, a CLI, and a built-in **MCP server** that pre-extracts content before the LLM (fewer tokens).
-- **Use when:** you want stealth + adaptivity + parsing in one dependency, and selectors keep breaking — reach for it via `scrapling.fetchers.Fetcher`.
-- **Full playbook: `reference/scrapling.md`** — fetcher-to-ladder mapping, adaptive API, spider, CLI, MCP, gotchas.
+### scrapling — adaptativo, stealth-first, tudo-em-um (Python)
+- **O que é (v0.4.x, ~67k★):** um único framework que vai de uma requisição → crawl completo. Três camadas de fetcher (`Fetcher` = HTTP+TLS impersonation, `StealthyFetcher` = Camoufox stealth com `solve_cloudflare=True`, `DynamicFetcher` = Playwright completo), **seletores adaptativos** que relocalizam elementos após um redesign (`auto_save=True` → `adaptive=True`), um spider no estilo Scrapy com pausa/retomada + roteamento multi-sessão, uma CLI e um **servidor MCP** embutido que pré-extrai conteúdo antes do LLM (menos tokens).
+- **Use quando:** você quiser stealth + adaptatividade + parse em uma única dependência, e os seletores viverem quebrando — use via `scrapling.fetchers.Fetcher`.
+- **Playbook completo: `reference/scrapling.md`** — mapeamento de fetcher para a escada de extração, API adaptativa, spider, CLI, MCP e pegadinhas.
 ```python
 from scrapling.fetchers import Fetcher, StealthyFetcher
 page = Fetcher.get("https://example.com", stealthy_headers=True)
@@ -49,32 +49,32 @@ rows = page.css(".product")                     # parsel-like, but adaptive-capa
 hard = StealthyFetcher.fetch("https://cf-protected.com")   # Camoufox stealth path
 ```
 
-### ScrapeGraphAI — LLM *during* extraction
-- **What:** you give a natural-language prompt + a URL (or HTML); it uses an LLM (via a graph pipeline) to return **typed, schema-validated JSON** directly. No selectors.
-- **Use when:** structure varies wildly and you'd rather describe the target ("get the product name, price, and rating") than write a parser.
+### ScrapeGraphAI — LLM *durante* a extração
+- **O que é:** você passa um prompt em linguagem natural + uma URL (ou HTML); ele usa um LLM (via pipeline em grafo) para retornar **JSON tipado e validado por schema** diretamente. Sem seletores.
+- **Use quando:** a estrutura variar drasticamente e você preferir descrever o alvo ("pegue o nome do produto, preço e avaliação") em vez de escrever um parser.
 
-### browser-use / stagehand / skyvern — LLM agent drives the browser
-- **What:** an LLM plans and executes browser actions (click, type, navigate) to reach and read data. `browser-use` (Python) is the popular open one; `stagehand` (Browserbase) and `skyvern` are siblings.
-- **Use when:** the path to data needs *reasoning over the UI* (multi-step flows, unpredictable layouts). Slowest and most expensive — genuine last resort, above headful automation.
+### browser-use / stagehand / skyvern — agente LLM conduz o navegador
+- **O que é:** um LLM planeja e executa ações no navegador (clicar, digitar, navegar) para alcançar e ler os dados. `browser-use` (Python) é a opção aberta mais popular; `stagehand` (Browserbase) e `skyvern` são irmãos.
+- **Use quando:** o caminho até os dados exigir *raciocínio sobre a UI* (fluxos em várias etapas, layouts imprevisíveis). Mais lento e mais caro — último recurso de verdade, acima da automação headful.
 
 ---
 
-## Choosing between them
+## Como escolher entre elas
 
-| Need | Reach for |
+| Necessidade | Use |
 |---|---|
-| Clean markdown for a RAG/LLM pipeline, self-hosted | **crawl4ai** |
-| Same, but zero infra / managed anti-bot | **firecrawl** |
-| Stealth + adaptive parsing + crawl in one lib | **scrapling** |
-| Describe the data in English, get typed JSON | **ScrapeGraphAI** (or firecrawl `/extract`) |
-| Multi-step UI navigation that needs reasoning | **browser-use / stagehand / skyvern** |
-| High-volume, stable, structured source | **none of the above** — use the API / hidden endpoint (SKILL.md ladder) |
+| Markdown limpo para pipeline de RAG/LLM, self-hosted | **crawl4ai** |
+| O mesmo, mas zero infra / anti-bot gerenciado | **firecrawl** |
+| Stealth + parse adaptativo + crawl em uma única lib | **scrapling** |
+| Descrever os dados em inglês, receber JSON tipado | **ScrapeGraphAI** (ou firecrawl `/extract`) |
+| Navegação de UI em várias etapas que exige raciocínio | **browser-use / stagehand / skyvern** |
+| Fonte de alto volume, estável e estruturada | **nenhuma das acima** — use a API / endpoint oculto (escada em `SKILL.md`) |
 
 ---
 
-## The generic LLM-extraction pattern (roll-your-own)
+## O padrão genérico de extração com LLM (faça você mesmo)
 
-You don't always need a framework. The durable pattern: **fetch cheaply → reduce to markdown → LLM with a strict schema → validate.**
+Você nem sempre precisa de um framework. O padrão durável: **busque barato → reduza para markdown → passe no LLM com schema estrito → valide.**
 
 ```python
 import curl_cffi.requests as cffi
@@ -88,24 +88,24 @@ md = markdownify(html)                         # shrink tokens; keep structure
 # against the schema; on mismatch, retry. Store the LLM output as SILVER, never as bronze.
 ```
 
-- **Cut tokens before the model:** `trafilatura`/`markdownify`/`selectolax` to strip nav/boilerplate. scrapling's MCP does this for you.
-- **Force structured output** (JSON schema / tool-call), then **validate** — never trust free-form LLM text as data.
-- **Cost & hallucination are real.** Log token spend; spot-check LLM extractions against the raw bronze.
+- **Corte tokens antes do modelo:** use `trafilatura`/`markdownify`/`selectolax` para remover navegação/boilerplate. O MCP do `scrapling` faz isso por você.
+- **Force saída estruturada** (JSON schema / tool-call) e depois **valide** — nunca confie em texto livre de LLM como dado.
+- **Custo e alucinação são reais.** Registre o gasto de tokens; faça auditoria por amostragem das extrações de LLM contra o bronze bruto.
 
 ---
 
-## Gotchas
+## Pegadinhas
 
-- **Bronze-first is non-negotiable here.** The LLM/markdown output is *silver*. Persist the raw response first so a prompt change or model swap doesn't force a re-crawl.
-- **LLMs hallucinate fields.** Schema-validate; sample-audit against source; prefer deterministic parsing when the structure is stable.
-- **Anti-bot still applies.** crawl4ai/scrapling render real browsers (so they inherit the stealth story in `anti-bot/modern-stealth-browsers.md`); firecrawl handles it server-side; ScrapeGraphAI needs *you* to fetch past the wall unless you feed it HTML.
-- **Managed vs self-host cost crossover:** managed (firecrawl) wins at low/mid volume; self-host (crawl4ai/scrapling) wins at scale but you own proxies + uptime.
+- **Bronze-first é inegociável aqui.** A saída do LLM/markdown é *silver*. Persista a resposta bruta primeiro para que uma mudança de prompt ou troca de modelo não force um novo crawl.
+- **LLMs alucinam campos.** Valide contra schema; audite amostras contra a fonte; prefira parse determinístico quando a estrutura for estável.
+- **Anti-bot continua valendo.** `crawl4ai`/`scrapling` renderizam navegadores reais (então herdam a história de stealth em `anti-bot/modern-stealth-browsers.md`); `firecrawl` resolve isso no servidor; `ScrapeGraphAI` precisa que *você* passe pelo bloqueio, a menos que você já entregue o HTML pronto.
+- **Ponto de virada de custo entre gerenciado e self-host:** gerenciado (`firecrawl`) vence em volume baixo/médio; self-host (`crawl4ai`/`scrapling`) vence em escala, mas você assume proxies + disponibilidade.
 
 ---
 
-## Related
+## Relacionados
 
-- `reference/libraries.md` — where these sit among HTTP/parse/browser libs
-- `anti-bot/modern-stealth-browsers.md` — the browser engines crawl4ai/scrapling drive
-- `reference/medallion-architecture.md` — raw HTML = bronze, LLM output = silver
-- `parsing/document-extraction.md` — non-HTML sources (PDF/XLSX) into LLM pipelines
+- `reference/libraries.md` — onde essas ferramentas ficam entre as bibliotecas de HTTP/parse/navegador
+- `anti-bot/modern-stealth-browsers.md` — os motores de navegador que `crawl4ai`/`scrapling` controlam
+- `reference/medallion-architecture.md` — HTML bruto = bronze, saída de LLM = silver
+- `parsing/document-extraction.md` — fontes não-HTML (PDF/XLSX) em pipelines de LLM

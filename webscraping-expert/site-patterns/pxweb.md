@@ -1,20 +1,20 @@
-# PX-Web API (statistics offices)
+# API PX-Web (institutos de estatística)
 
-PX-Web is the query engine behind many national statistics bureaus — Statistics Finland (StatFi), Statistics Sweden (SCB), Norway (SSB), Denmark, and others. Data is organized as a **navigable table tree**; each leaf table is queried by **POSTing a variable selection** and getting back JSON-stat (or CSV/px). Once you know the shape, it's a clean, documented API.
+PX-Web é o motor de consultas por trás de muitos institutos nacionais de estatística — Statistics Finland (StatFi), Statistics Sweden (SCB), Noruega (SSB), Dinamarca e outros. Os dados são organizados como uma **árvore navegável de tabelas**; cada tabela folha é consultada enviando um **POST com uma seleção de variáveis** e recebendo JSON-stat (ou CSV/px) de volta. Depois que você conhece o formato, é uma API limpa e documentada.
 
-## When you see this
+## Quando você vê isso
 
-- URL path contains `/api/v1/<lang>/...` under a statistics-bureau domain.
-- GET on a node returns a **list of sub-nodes or table ids**; GET on a table returns its **variable metadata**.
-- Data is retrieved by **POST** with a `{"query": [...], "response": {"format": "json-stat2"}}` body.
+- O caminho da URL contém `/api/v1/<lang>/...` sob o domínio de um instituto de estatística.
+- Um GET em um nó retorna uma **lista de subnós ou IDs de tabela**; um GET em uma tabela retorna seus **metadados de variáveis**.
+- Os dados são obtidos via **POST** com um corpo `{"query": [...], "response": {"format": "json-stat2"}}`.
 
 ---
 
-## How it works
+## Como funciona
 
-1. **Navigate the tree** (GET) from the database root down to a table id.
-2. **GET the table** → metadata: the list of `variables`, each with `code`, `text`, `values` (codes), `valueTexts` (labels).
-3. **POST a selection** → the data for the chosen slice, in your requested format.
+1. **Navegue pela árvore** (GET) da raiz do banco até um ID de tabela.
+2. **Faça GET na tabela** → metadados: a lista de `variables`, cada uma com `code`, `text`, `values` (códigos), `valueTexts` (rótulos).
+3. **Envie POST com uma seleção** → os dados da fatia escolhida, no formato solicitado.
 
 ```python
 import httpx
@@ -48,9 +48,9 @@ selection = {
 data = px_fetch(TABLE_PATH, selection)
 ```
 
-## Parsing the response (JSON-stat2)
+## Parseando a resposta (JSON-stat2)
 
-JSON-stat is a dense cube: a flat `value` array indexed by the cross-product of dimension sizes. Use `pyjstat` to explode it to tidy rows:
+JSON-stat é um cubo denso: um array plano `value` indexado pelo produto cartesiano dos tamanhos das dimensões. Use `pyjstat` para explodi-lo em linhas tabulares (tidy):
 
 ```python
 from pyjstat import pyjstat
@@ -59,19 +59,19 @@ df = pyjstat.from_json_stat(data)[0]     # → tidy DataFrame, one row per cell,
 
 ---
 
-## Gotchas
+## Pegadinhas
 
-- **Per-query cell cap.** PX-Web rejects requests exceeding a cell limit (often ~100k–1M cells). If `['*'] × ['*'] × ['*']` is too big, **slice by one variable** (usually year or region) and loop — accumulate to bronze.
-- **`filter: "item"`** selects explicit value codes; `"all"` selects everything; `"top"`/`"agg"` exist for top-N and aggregations. Start with `"item"` + `["*"]` and narrow if capped.
-- **Rate limits are real** and modest (e.g. ~30 requests/10s on some instances). Add `time.sleep()` between slices; respect any documented cap.
-- **`json-stat2` vs `json-stat`** — request v2 (`json-stat2`); `pyjstat` reads both but v2 is cleaner.
-- **Codes vs labels** — the cube carries dimension codes; keep both `values` and `valueTexts` from the metadata so silver can map codes → human labels.
-- **Bronze rule**: persist the raw JSON-stat response per slice. Explode to rows in silver.
+- **Limite de células por consulta.** O PX-Web rejeita requisições que excedam um limite de células (geralmente ~100k–1M de células). Se `['*'] × ['*'] × ['*']` for grande demais, **fatie por uma variável** (normalmente ano ou região) e faça um loop — acumule no bronze.
+- **`filter: "item"`** seleciona códigos de valor explícitos; `"all"` seleciona tudo; `"top"`/`"agg"` existem para top-N e agregações. Comece com `"item"` + `["*"]` e restrinja se bater no limite.
+- **Rate limits são reais** e modestos (ex.: ~30 requisições/10s em algumas instâncias). Adicione `time.sleep()` entre fatias; respeite qualquer limite documentado.
+- **`json-stat2` vs `json-stat`** — peça a v2 (`json-stat2`); o `pyjstat` lê ambas, mas a v2 é mais limpa.
+- **Códigos vs rótulos** — o cubo carrega códigos de dimensão; guarde tanto `values` quanto `valueTexts` dos metadados para a camada silver mapear códigos → rótulos legíveis.
+- **Regra do bronze**: persista a resposta JSON-stat bruta por fatia. Exploda em linhas na camada silver.
 
 ---
 
-## Related
+## Relacionados
 
-- `site-patterns/sdmx-jsonstat.md` — SDMX-JSON / JSON-stat from OECD/Eurostat/ECB (sibling format)
-- `site-patterns/odata.md` — OData statistics APIs (e.g. CBS Netherlands)
-- `reference/libraries.md` — `pyjstat` for JSON-stat, `sdmx1` for SDMX
+- `site-patterns/sdmx-jsonstat.md` — SDMX-JSON / JSON-stat da OCDE/Eurostat/ECB (formato irmão)
+- `site-patterns/odata.md` — APIs estatísticas OData (ex.: CBS Holanda)
+- `reference/libraries.md` — `pyjstat` para JSON-stat, `sdmx1` para SDMX

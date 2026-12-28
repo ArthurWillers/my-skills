@@ -1,23 +1,23 @@
-# SPA frameworks — React / Next / Vue / Svelte
+# Frameworks SPA — React / Next / Vue / Svelte
 
-Modern web apps render almost entirely client-side. The initial HTML response is a near-empty shell; everything you see in the browser arrives later via JS execution and JSON API calls. Scraping an SPA naively (GET the URL, parse HTML) returns nothing — the data isn't in the document yet.
+Aplicações web modernas renderizam quase inteiramente no lado do cliente. A resposta HTML inicial é uma casca quase vazia; tudo o que você vê no navegador chega depois via execução de JS e chamadas a APIs JSON. Fazer scraping de uma SPA ingenuamente (dar GET na URL e parsear o HTML) não retorna nada — os dados ainda não estão no documento.
 
-The good news: SPAs are usually **easier** to scrape than server-rendered sites once you find the right entry point. There's almost always a JSON payload either embedded in the initial HTML (hydration data) or fetched from a clean internal API. The job is finding it.
+A boa notícia: SPAs costumam ser **mais fáceis** de fazer scraping do que sites renderizados no servidor depois que você encontra o ponto de entrada certo. Quase sempre existe um payload JSON embutido no HTML inicial (dados de hydration) ou buscado em uma API interna limpa. O trabalho é encontrá-lo.
 
-## When you see this
+## Quando você vê isso
 
-- View-source shows a near-empty `<body>` with a single mount point: `<div id="root">` (React/CRA), `<div id="__next">` (Next.js), `<div id="app">` (Vue/Nuxt), `<div id="svelte">` (Svelte), or similar
-- The HTML response contains a large `<script>` block setting one of: `__NEXT_DATA__`, `__NUXT__`, `__INITIAL_STATE__`, `__APOLLO_STATE__`, `__REDUX_STATE__`, `window.__data = ...`
-- DevTools Network shows requests to `/api/...`, `/_next/data/<buildId>/...json`, `/graphql`, or similar after the initial document loads
-- Bundle filenames in `<script src>` include hashes (`main.a1b2c3.chunk.js`) — typical SPA build output
+- O view-source mostra um `<body>` quase vazio com um único ponto de montagem: `<div id="root">` (React/CRA), `<div id="__next">` (Next.js), `<div id="app">` (Vue/Nuxt), `<div id="svelte">` (Svelte) ou similar
+- A resposta HTML contém um bloco `<script>` grande definindo um destes: `__NEXT_DATA__`, `__NUXT__`, `__INITIAL_STATE__`, `__APOLLO_STATE__`, `__REDUX_STATE__`, `window.__data = ...`
+- A aba Network do DevTools mostra requisições para `/api/...`, `/_next/data/<buildId>/...json`, `/graphql` ou similar após o carregamento do documento inicial
+- Nomes de arquivos de bundle em `<script src>` incluem hashes (`main.a1b2c3.chunk.js`) — saída típica de build de SPA
 
-## Three paths to the data, in order of cost
+## Três caminhos até os dados, em ordem de custo
 
-Try them in this order — the cheapest one that works wins.
+Tente nesta ordem — vence o mais barato que funcionar.
 
-### (a) Hydration payload embedded in the HTML — single GET
+### (a) Payload de hydration embutido no HTML — um único GET
 
-The fastest path. The initial document often carries the full state needed to render the first view, serialized as JSON inside a `<script>` tag. Recover it with a single GET and a regex/HTML parser:
+O caminho mais rápido. O documento inicial frequentemente traz todo o estado necessário para renderizar a primeira tela, serializado como JSON dentro de uma tag `<script>`. Recupere-o com um único GET e um parser regex/HTML:
 
 ```python
 import re, json, httpx
@@ -41,30 +41,30 @@ if m:
 m = re.search(r"__APOLLO_STATE__\s*=\s*(\{.*?\});?</script>", html, re.DOTALL)
 ```
 
-When this works it's a single request, no API replay, no auth, no rate limiting. Always try it first.
+Quando isso funciona, é uma única requisição, sem replay de API, sem auth, sem rate limiting. Tente sempre primeiro.
 
-### (b) Internal JSON API discovered via HAR — clean replay
+### (b) API JSON interna descoberta via HAR — replay limpo
 
-When the initial HTML doesn't have what you need (e.g. infinite-scroll feeds, search results, anything that takes a user action to load), the SPA fetches it from a JSON endpoint after hydration. Capture a HAR of the real user flow and look for:
+Quando o HTML inicial não tem o que você precisa (ex.: feeds de scroll infinito, resultados de busca, qualquer coisa que exija ação do usuário para carregar), a SPA busca os dados em um endpoint JSON após a hydration. Capture um HAR do fluxo real do usuário e procure por:
 
-- `/api/v1/...`, `/api/v2/...`, `/graphql`, `/rpc/<method>` — the typical paths
-- `/_next/data/<BUILD_ID>/<page-path>.json` — Next.js's SSG/SSR data endpoint; the response is `{"pageProps": {...}, "__N_SSG": true}`
-- `/trpc/<procedure>` — tRPC apps
-- `/api/edge/<path>` — Vercel/Cloudflare edge functions
+- `/api/v1/...`, `/api/v2/...`, `/graphql`, `/rpc/<method>` — os caminhos típicos
+- `/_next/data/<BUILD_ID>/<page-path>.json` — endpoint de dados SSG/SSR do Next.js; a resposta é `{"pageProps": {...}, "__N_SSG": true}`
+- `/trpc/<procedure>` — apps tRPC
+- `/api/edge/<path>` — edge functions da Vercel/Cloudflare
 
-Replay with httpx/curl_cffi using just the cookies and `Authorization` header from the HAR. If the endpoint is `GET` and the response has the shape you want, you're done. For POST + JSON body, copy the structure literally and parametrize what changes.
+Reproduza com httpx/curl_cffi usando apenas os cookies e o header `Authorization` do HAR. Se o endpoint for `GET` e a resposta tiver o formato desejado, está resolvido. Para POST + corpo JSON, copie a estrutura literalmente e parametrize o que muda.
 
-### (c) Headless browser — last resort
+### (c) Navegador headless — último recurso
 
-When (a) and (b) both fail — usually because the data is computed in client JS (e.g. decrypting a payload, computing client-side derived state) or because authentication is too complex to replicate without running the login JS — fall back to a real browser via Playwright/patchright. See `../browser-automation/browser-techniques.md`. This is the slow, fragile, expensive path; use it only when forced.
+Quando (a) e (b) falham — normalmente porque os dados são computados no JS do cliente (ex.: descriptografando um payload, calculando estado derivado no cliente) ou porque a autenticação é complexa demais para replicar sem rodar o JS de login — recorra a um navegador real via Playwright/patchright. Veja `../browser-automation/browser-techniques.md`. Esse é o caminho lento, frágil e caro; use apenas quando forçado.
 
-## Next.js specifics
+## Particularidades do Next.js
 
-Next.js apps are the most common SPA target and have one important quirk: the data-API path includes a **build ID** that changes every deploy.
+Apps Next.js são o alvo SPA mais comum e têm uma peculiaridade importante: o caminho da API de dados inclui um **build ID** que muda a cada deploy.
 
-- Path shape: `/_next/data/<BUILD_ID>/<route>.json?<query-params>`
-- The build ID is in the initial HTML's `__NEXT_DATA__`: `data["buildId"]`
-- After every deploy, your hardcoded path returns 404
+- Formato do caminho: `/_next/data/<BUILD_ID>/<route>.json?<query-params>`
+- O build ID fica no `__NEXT_DATA__` do HTML inicial: `data["buildId"]`
+- Após cada deploy, seu caminho hardcoded retorna 404
 
 ```python
 def extract_build_id(html: str) -> str:
@@ -73,15 +73,15 @@ def extract_build_id(html: str) -> str:
     return json.loads(tag.string)["buildId"]
 ```
 
-In a long-running scraper, **re-extract the build ID** from a fresh home-page GET at the start of each run (or whenever you get a 404 from the data endpoint).
+Em um scraper de longa duração, **extraia novamente o build ID** de um GET fresco na página inicial no começo de cada execução (ou sempre que receber 404 do endpoint de dados).
 
-> **`__NEXT_DATA__` and `/_next/data/` are the *Pages Router* (older Next.js).** Modern Next.js defaults to the **App Router**, which streams React Server Component "flight" data via `self.__next_f.push([...])` inline scripts and a `text/x-component` RSC endpoint — a completely different extraction. If you don't see `__NEXT_DATA__` but do see `self.__next_f.push`, go to **`nextjs-app-router-rsc.md`**.
+> **`__NEXT_DATA__` e `/_next/data/` são do *Pages Router* (Next.js mais antigo).** O Next.js moderno usa o **App Router** por padrão, que faz streaming de dados "flight" de React Server Components via scripts inline `self.__next_f.push([...])` e um endpoint RSC `text/x-component` — uma extração completamente diferente. Se você não vir `__NEXT_DATA__` mas vir `self.__next_f.push`, vá para **`nextjs-app-router-rsc.md`**.
 
-## Authentication in SPAs
+## Autenticação em SPAs
 
-SPAs almost never use cookie-based auth. Instead the token sits in `localStorage` (or `sessionStorage`) and the app's fetch interceptor attaches it as `Authorization: Bearer <token>` on every API call.
+SPAs quase nunca usam autenticação baseada em cookie. Em vez disso, o token fica no `localStorage` (ou `sessionStorage`) e o interceptor de fetch da aplicação o anexa como `Authorization: Bearer <token>` em toda chamada de API.
 
-For scraping you do not need to replicate the login flow — capture the `Authorization` header out of a HAR and use it directly. The token typically lives 1–24 hours; refresh by re-running the login when scraping breaks with 401s.
+Para scraping você não precisa replicar o fluxo de login — capture o header `Authorization` de um HAR e use-o diretamente. O token normalmente dura de 1 a 24 horas; renove rodando o login novamente quando o scraping quebrar com 401.
 
 ```python
 headers = {
@@ -91,41 +91,41 @@ headers = {
 }
 ```
 
-Some SPAs also send a CSRF or signed-request header (`X-CSRF-Token`, `X-Requested-With: XMLHttpRequest`) — copy these from the HAR too.
+Algumas SPAs também enviam um header CSRF ou de requisição assinada (`X-CSRF-Token`, `X-Requested-With: XMLHttpRequest`) — copie esses do HAR também.
 
-## Pagination in SPA APIs
+## Pagination em APIs de SPA
 
-The three common shapes:
+Os três formatos comuns:
 
-- **Cursor (most common in modern stacks):** `?cursor=<opaque>&limit=20` → response has `nextCursor` or `next_token` field
-- **Offset/limit:** `?offset=20&limit=20` → response has `total` count
-- **Page number:** `?page=2&per_page=20` → response has `total_pages` or `has_next`
+- **Cursor (mais comum em stacks modernas):** `?cursor=<opaque>&limit=20` → a resposta tem o campo `nextCursor` ou `next_token`
+- **Offset/limit:** `?offset=20&limit=20` → a resposta tem uma contagem `total`
+- **Número de página:** `?page=2&per_page=20` → a resposta tem `total_pages` ou `has_next`
 
-If the API is GraphQL, see `graphql.md` — Relay-style cursor connections dominate.
+Se a API for GraphQL, veja `graphql.md` — conexões com cursor no estilo Relay dominam.
 
-## Routing in SPAs and what it means for scraping
+## Roteamento em SPAs e o que isso significa para scraping
 
-SPA routes don't trigger full page loads — they just swap components and pull new JSON. **You cannot "crawl URLs"** the same way you would on a server-rendered site. Two options:
+Rotas de SPA não disparam recarregamentos completos de página — elas apenas trocam componentes e puxam um novo JSON. **Você não pode "rastrear URLs"** do mesmo jeito que faria em um site renderizado no servidor. Duas opções:
 
-1. **Identify the API endpoint** behind each route and call it directly (preferred — see path (b) above)
-2. **Drive a browser to each route** and read the rendered DOM (slow, see path (c))
+1. **Identifique o endpoint de API** por trás de cada rota e chame-o diretamente (preferível — veja o caminho (b) acima)
+2. **Conduza um navegador até cada rota** e leia o DOM renderizado (lento — veja o caminho (c))
 
-Trying to GET an SPA's deep route URL with httpx will return the same nearly-empty shell as the home page — the route is interpreted on the client.
+Tentar dar GET na URL de uma rota interna de SPA com httpx vai retornar a mesma casca quase vazia da página inicial — a rota é interpretada no cliente.
 
-## Gotchas
+## Pegadinhas
 
-- **Skeleton loaders fool "wait until loaded" heuristics.** A page that renders gray placeholder boxes during fetch will look "loaded" to `page.wait_for_load_state("networkidle")` but the real data isn't there yet. Wait for a specific selector that only appears once data populates, not a generic timeout.
-- **Hydration mismatch warnings ≠ scraping signal.** Modern frameworks print console warnings about hydration mismatches even on healthy pages. Don't gate on console output.
-- **`__NEXT_DATA__` can be huge.** The hydration payload for a complex page can be 1–5 MB of JSON. Parse it incrementally if memory matters; the actual data you want is usually a small slice of `props.pageProps.<something>`.
-- **Service workers cache aggressively.** A scraper opening a real browser may hit a stale cached response served by the SPA's service worker. Disable service workers in the browser context (Playwright: `context.set_offline(False)` is not enough; use `context.add_init_script` to neutralize `navigator.serviceWorker`).
-- **Don't grep view-source for a string you see in the rendered DOM.** If the string was added by JS after hydration, it's not in the HTML. Use the rendered DOM (Playwright `page.content()`) or trace it back to the API call that produced it.
-- **Hash-routing (`/#/route`).** Older SPAs use hash routes; the fragment never reaches the server, so server-side logs and HAR filtering by URL look wrong. The data API still uses normal paths — focus on the XHR/fetch entries.
+- **Skeleton loaders enganam heurísticas de "esperar carregar".** Uma página que renderiza caixas cinzas de placeholder durante o fetch vai parecer "carregada" para `page.wait_for_load_state("networkidle")`, mas os dados reais ainda não estão lá. Espere por um seletor específico que só aparece quando os dados populam, não por um timeout genérico.
+- **Avisos de mismatch de hydration ≠ sinal de scraping.** Frameworks modernos imprimem avisos no console sobre mismatches de hydration mesmo em páginas saudáveis. Não use a saída do console como critério de falha.
+- **`__NEXT_DATA__` pode ser enorme.** O payload de hydration de uma página complexa pode ter 1–5 MB de JSON. Parseie de forma incremental se memória importar; os dados que você realmente quer costumam ser uma pequena fatia de `props.pageProps.<something>`.
+- **Service workers fazem cache agressivo.** Um scraper abrindo um navegador real pode cair em uma resposta em cache desatualizada servida pelo service worker da SPA. Desative service workers no contexto do navegador (no Playwright: `context.set_offline(False)` não basta; use `context.add_init_script` para neutralizar `navigator.serviceWorker`).
+- **Não dê grep no view-source por uma string que você vê no DOM renderizado.** Se a string foi adicionada por JS após a hydration, ela não está no HTML. Use o DOM renderizado (`page.content()` do Playwright) ou rastreie até a chamada de API que a produziu.
+- **Hash-routing (`/#/route`).** SPAs mais antigas usam rotas com hash; o fragmento nunca chega ao servidor, então logs server-side e filtros por URL no HAR parecem errados. A API de dados ainda usa caminhos normais — foque nas entradas XHR/fetch.
 
-## Related
+## Relacionados
 
-- `graphql.md` — modern SPAs commonly use GraphQL as their internal API
-- `../discovery/har-driven-workflow.md` — capturing the actual API calls behind an SPA UI
-- `../discovery/devtools-workflow.md` — finding hydration payloads and API endpoints from a live session
-- `../browser-automation/browser-techniques.md` — when you genuinely need to drive a real browser
-- `nextjs-app-router-rsc.md` — App Router / RSC flight-data extraction (the modern Next.js shape)
-- `embedded-bi-dashboard.md` — a subspecies of SPA (embedded analytics)
+- `graphql.md` — SPAs modernas frequentemente usam GraphQL como API interna
+- `../discovery/har-driven-workflow.md` — capturar as chamadas de API reais por trás de uma UI SPA
+- `../discovery/devtools-workflow.md` — encontrar payloads de hydration e endpoints de API em uma sessão ao vivo
+- `../browser-automation/browser-techniques.md` — quando você realmente precisa conduzir um navegador real
+- `nextjs-app-router-rsc.md` — extração de dados flight do App Router / RSC (o formato moderno do Next.js)
+- `embedded-bi-dashboard.md` — uma subespécie de SPA (analytics embutido)

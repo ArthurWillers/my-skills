@@ -1,39 +1,39 @@
-# Proxy Networks — Setup, Geo-targeting, Rotation
+# Redes de Proxy — Configuração, Geo-targeting, Rotação
 
-## When you need proxies
+## Quando você precisa de proxies
 
-- **IP rate limit:** Site returns 429 after N requests from your IP
-- **IP ban:** Site blocks your IP (datacenter IP ranges are well-known)
-- **Geo-restriction:** Content differs by country, or site blocks non-local IPs
-- **High concurrency:** Multiple workers all hitting from the same IP → instant detection
+- **Rate limit por IP:** O site retorna 429 após N requisições do seu IP
+- **Banimento de IP:** O site bloqueia seu IP (faixas de IP de datacenter são bem conhecidas)
+- **Restrição geográfica:** O conteúdo varia por país ou o site bloqueia IPs não locais
+- **Alta concorrência:** Múltiplos workers batendo todos a partir do mesmo IP → detecção instantânea
 
-## Proxy types compared
+## Comparação de tipos de proxy
 
-| Type | How it works | Detection risk | Speed | Cost | Best for |
+| Tipo | Como funciona | Risco de detecção | Velocidade | Custo | Melhor para |
 |------|-------------|---------------|-------|------|----------|
-| **Datacenter** | Hosted server IPs | High — IP ranges known to sites | Fast | $2–5/GB | Low-security sites, bulk downloads |
-| **Residential** | Real consumer ISP IPs | Low — looks like a real user | Medium | $7–15/GB | High-security sites |
-| **ISP (static residential)** | Fixed residential IP | Low | Fast | $2–5/IP/mo | Sessions needing stable IP |
-| **Mobile (4G/5G)** | Carrier IPs | Very low | Varies | $15–25/GB | Maximum stealth |
-| **Rotating (per-request)** | New IP each request | Depends on type | Medium | Per GB | Bulk extraction |
-| **Session sticky** | Same IP for N minutes | Depends on type | Medium | Per GB | Cookie-based flows |
+| **Datacenter** | IPs de servidores hospedados | Alto — faixas de IP conhecidas pelos sites | Rápido | $2–5/GB | Sites de baixa segurança, downloads em massa |
+| **Residential** | IPs reais de ISP doméstico | Baixo — parece um usuário real | Médio | $7–15/GB | Sites de alta segurança |
+| **ISP (static residential)** | IP residential fixo | Baixo | Rápido | $2–5/IP/mo | Sessões que precisam de IP estável |
+| **Mobile (4G/5G)** | IPs de operadora móvel | Muito baixo | Varia | $15–25/GB | Máximo stealth |
+| **Rotativo (por requisição)** | Novo IP a cada requisição | Depende do tipo | Médio | Por GB | Extração em massa |
+| **Sticky session** | Mesmo IP por N minutos | Depende do tipo | Médio | Por GB | Fluxos baseados em cookies |
 
-## Provider comparison
+## Comparação de provedores
 
-| Provider | Type | Price | Geo | Notes |
+| Provedor | Tipo | Preço | Geo | Notas |
 |----------|------|-------|-----|-------|
-| **Webshare** | Datacenter rotating | $2/GB or $15/mo (2GB) | Limited | Good starting point, easy setup |
-| **Bright Data** | Residential / mobile | $8–15/GB | 195 countries, city-level | Best coverage, complex dashboard |
-| **Oxylabs** | Residential | $8–15/GB | 195 countries | Reliable, good support |
-| **IPRoyal** | Residential | $7/GB | 190 countries | Mid-tier, good uptime |
-| **PacketStream** | Residential | $1/GB | Limited | Budget, lower quality |
-| **Smartproxy** | Residential | $7/GB | 195 countries | Good price/quality ratio |
-| **ScrapingBee** | Managed (browser) | $0.0025/req | Yes | No proxy config — just an API |
-| **ZenRows** | Managed (browser) | $0.004/req | Yes | Cloudflare-heavy sites |
+| **Webshare** | Datacenter rotativo | $2/GB ou $15/mo (2GB) | Limitado | Bom ponto de partida, configuração fácil |
+| **Bright Data** | Residential / mobile | $8–15/GB | 195 países, nível de cidade | Melhor cobertura, painel complexo |
+| **Oxylabs** | Residential | $8–15/GB | 195 países | Confiável, bom suporte |
+| **IPRoyal** | Residential | $7/GB | 190 países | Faixa intermediária, bom uptime |
+| **PacketStream** | Residential | $1/GB | Limitado | Econômico, qualidade inferior |
+| **Smartproxy** | Residential | $7/GB | 195 países | Boa relação preço/qualidade |
+| **ScrapingBee** | Gerenciado (navegador) | $0.0025/req | Sim | Sem configuração de proxy — apenas uma API |
+| **ZenRows** | Gerenciado (navegador) | $0.004/req | Sim | Sites pesados em Cloudflare |
 
-**For most use cases:** Start with Webshare datacenter. If blocked → upgrade to IPRoyal residential. If geo needed → Bright Data or Oxylabs.
+**Para a maioria dos casos de uso:** Comece com Webshare datacenter. Se for bloqueado → suba para IPRoyal residential. Se precisar de geo → Bright Data ou Oxylabs.
 
-## Basic setup in requests
+## Configuração básica no requests
 
 ```python
 import requests
@@ -48,9 +48,9 @@ session.proxies = {"http": PROXY, "https": PROXY}
 r = session.get("https://target.com/api")
 ```
 
-## Geo-targeted proxy (country-specific exit IP)
+## Proxy com geo-targeting (IP de saída específico por país)
 
-Each provider uses a slightly different format for selecting the exit country:
+Cada provedor usa um formato ligeiramente diferente para selecionar o país de saída:
 
 ```python
 # Bright Data — embed country in username
@@ -82,9 +82,9 @@ for country in ["DE", "FR", "NL", "PL"]:
     )
 ```
 
-## Sticky sessions (same IP for full flow)
+## Sticky sessions (mesmo IP durante todo o fluxo)
 
-For cookie-based flows (login → browse → extract), you need the same IP throughout:
+Para fluxos baseados em cookies (login → navegação → extração), você precisa do mesmo IP do início ao fim:
 
 ```python
 import random, string
@@ -103,9 +103,9 @@ session.post("https://site.com/login", data={"user": "u", "pass": "p"})
 data = session.get("https://site.com/api/protected").json()
 ```
 
-## Rotating proxy pool (manual)
+## Pool rotativo de proxies (manual)
 
-When using free or paid proxy lists:
+Ao usar listas de proxies gratuitas ou pagas:
 
 ```python
 import random, time, requests
@@ -186,30 +186,30 @@ with sync_playwright() as p:
     page.goto("https://target.com")
 ```
 
-## Cost estimation guide
+## Guia de estimativa de custo
 
-Give this to the user when discussing multi-threading + proxies:
+Entregue isto ao usuário ao discutir multi-threading + proxies:
 
 ```
-Estimate your proxy cost:
-  - Pages to scrape: N
-  - Average response size: ~50KB (typical API JSON)
-  - Total data: N × 50KB = X MB = X/1000 GB
+Estime seu custo de proxy:
+  - Páginas a coletar: N
+  - Tamanho médio da resposta: ~50KB (JSON típico de API)
+  - Total de dados: N × 50KB = X MB = X/1000 GB
 
-Datacenter proxy (Webshare): X/1000 × $2 = ~$Y
-Residential proxy (IPRoyal): X/1000 × $7 = ~$Y
+Proxy datacenter (Webshare): X/1000 × $2 = ~$Y
+Proxy residential (IPRoyal): X/1000 × $7 = ~$Y
 
-Example: 10,000 pages × 50KB = 500MB = 0.5GB
+Exemplo: 10,000 páginas × 50KB = 500MB = 0.5GB
   → Datacenter: ~$1
   → Residential: ~$3.50
 ```
 
-## Detecting if you need proxies
+## Detectando se você precisa de proxies
 
-| Signal | Means |
+| Sinal | Significado |
 |--------|-------|
-| 429 after N requests | Rate limit — try backoff first, then proxy rotation |
-| 403 from first request | IP block (likely datacenter range) → residential proxy |
-| 200 but wrong data (different country) | Geo-restriction → geo-targeted proxy |
-| Connection timeout | Firewall blocking your IP range → proxy |
-| `curl_cffi` still 403 | Not a TLS issue — IP block → proxy |
+| 429 após N requisições | Rate limit — tente backoff primeiro, depois rotação de proxy |
+| 403 desde a primeira requisição | Bloqueio de IP (provavelmente faixa de datacenter) → proxy residential |
+| 200 mas dados errados (país diferente) | Restrição geográfica → proxy com geo-targeting |
+| Timeout de conexão | Firewall bloqueando sua faixa de IP → proxy |
+| `curl_cffi` ainda dá 403 | Não é problema de TLS — bloqueio de IP → proxy |

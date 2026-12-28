@@ -1,16 +1,16 @@
-# Reference
+# Referência
 
-**Scope:** Quick lookup material — libraries, copy-paste patterns, glossary, skill-wide contracts (medallion architecture), anti-patterns, the self-critique discipline, and the final HTML report spec. Not narrative; just look up what you need.
+**Escopo:** Material de consulta rápida — bibliotecas, padrões prontos para copiar e colar, glossário, contratos válidos para toda a skill (arquitetura medalhão), anti-patterns, a disciplina de autocrítica e a especificação do relatório final em HTML. Sem narrativa; apenas consulte o que precisa.
 
-## Files
+## Arquivos
 
-| File | Contents |
+| Arquivo | Conteúdo |
 |---|---|
-| `libraries.md` | Full library catalogue — install, when to use, examples. `curl_cffi`/`primp`/`rnet`, `playwright`/`patchright`/`camoufox`/`nodriver`, `scrapling`/`crawl4ai`/`firecrawl`, `beautifulsoup4`, `lxml`, `pdfplumber`, etc. |
-| `ai-extraction.md` | LLM-driven & adaptive scraping: `crawl4ai`, `firecrawl`, `scrapling`, `ScrapeGraphAI`, `browser-use`; the roll-your-own markdown→LLM→schema pattern; when NOT to use AI. |
-| `scrapling.md` | Deep dive on Scrapling (~67k★): fetcher-tiers→ladder mapping, adaptive selectors, `solve_cloudflare`, HTTP/3, spider (pause/resume, multi-session), CLI, MCP server. |
-| `common-patterns.md` | Copy-paste working snippets for the most common needs (session setup, JSON paginated fetch, table parsing, fallback/mirror sources, fixture-fallback). |
-| `medallion-architecture.md` | Bronze-first delivery contract. Defines bronze / silver / gold, when silver/gold are opt-in by user level, and minimum bronze schema. |
-| `anti-patterns.md` | "What NOT to do" — bad/good code pairs covering process, stack choice, site-pattern gotchas, validation, hygiene. |
-| `self-critique.md` | Five-category checklist (Gaps / Unvalidated / Assumptions / Staleness / Recommendations) to run before declaring done. Calibrated per user level. |
-| `recon-report.md` | Final HTML deliverable spec — neutral monochrome report the agent generates at end of every scrape. Section structure, style rules, full boilerplate. |
+| `libraries.md` | Catálogo completo de bibliotecas — instalação, quando usar, exemplos. `curl_cffi`/`primp`/`rnet`, `playwright`/`patchright`/`camoufox`/`nodriver`, `scrapling`/`crawl4ai`/`firecrawl`, `beautifulsoup4`, `lxml`, `pdfplumber`, etc. |
+| `ai-extraction.md` | Scraping adaptativo e orientado por LLM: `crawl4ai`, `firecrawl`, `scrapling`, `ScrapeGraphAI`, `browser-use`; o padrão faça-você-mesmo markdown→LLM→schema; quando NÃO usar IA. |
+| `scrapling.md` | Guia aprofundado de Scrapling (~67k★): mapeamento das camadas de fetcher→escada de extração, seletores adaptativos, `solve_cloudflare`, HTTP/3, spider (pausa/retomada, multi-sessão), CLI, servidor MCP. |
+| `common-patterns.md` | Trechos funcionais para copiar e colar para as necessidades mais comuns (configuração de sessão, fetch JSON paginado, parse de tabelas, fontes de fallback/mirror, fallback por fixture). |
+| `medallion-architecture.md` | Contrato bronze-first de entrega. Define bronze / silver / gold, quando silver/gold são opt-in conforme o nível do usuário e o schema mínimo de bronze. |
+| `anti-patterns.md` | "O que NÃO fazer" — pares de código ruim/bom cobrindo processo, escolha de stack, pegadinhas de site-patterns, validação e higiene. |
+| `self-critique.md` | Checklist de cinco categorias (Lacunas / Não validado / Premissas / Desatualização / Recomendações) para rodar antes de declarar concluído. Calibrado por nível de usuário. |
+| `recon-report.md` | Especificação do entregável final em HTML — relatório monocromático neutro que o agente gera ao final de todo scrape. Estrutura de seções, regras de estilo e boilerplate completo. |

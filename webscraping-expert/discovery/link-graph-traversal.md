@@ -1,33 +1,33 @@
-# Link-graph traversal — finding data within a site
+# Travessia do grafo de links — encontrando dados dentro de um site
 
-When the user gives you a starting URL but **the data isn't on that page directly** (e.g. they hand you a retailer's homepage and the full product catalog is buried three clicks deep, or an event site where the schedule sits behind several menus), you have to find the data page yourself. This file is the recipe.
+Quando o usuário fornece uma URL inicial, mas **os dados não estão diretamente nessa página** (ex.: ele passa a homepage de uma loja e o catálogo completo de produtos está três cliques abaixo, ou um site de eventos cuja programação fica atrás de vários menus), você precisa encontrar a página de dados por conta própria. Este arquivo é a receita.
 
-A useful mental model is a "binary tree" — recursive descent through links, narrowing as you go. The actual technique is graph traversal of the site's internal link structure, scored by signals that indicate "this page probably has the data".
+Um modelo mental útil é o de "árvore binária" — descida recursiva pelos links, afunilando conforme avança. A técnica real é travessia de grafo da estrutura interna de links do site, pontuada por sinais que indicam "esta página provavelmente tem os dados".
 
-## When to use this
+## Quando usar isso
 
-- User answered Q1 with "(b) I have a URL to a site, and I think the data is somewhere inside it"
-- Autonomous discovery's quick checklist (`autonomous-discovery.md`) ran clean — no obvious sitemap entry or API path — but the data still has to be in there somewhere
-- Site has hundreds or thousands of pages and you need to find the one with the right table / register / list
+- O usuário respondeu à Q1 com "(b) Tenho a URL de um site e acho que os dados estão em algum lugar lá dentro"
+- O checklist rápido de descoberta autônoma (`autonomous-discovery.md`) rodou sem achar nada — nenhuma entrada óbvia no sitemap nem caminho de API —, mas os dados ainda devem estar lá em algum lugar
+- O site tem centenas ou milhares de páginas e você precisa encontrar aquela com a tabela / registro / lista certa
 
-If you already have the exact data URL, skip this file and go to `har-driven-workflow.md`.
+Se você já tem a URL exata dos dados, pule este arquivo e vá para `har-driven-workflow.md`.
 
-## The four phases
+## As quatro fases
 
 ```
-Phase 1 — Cheap shortcuts first    (sitemap, robots.txt, search box)
-Phase 2 — Seed the frontier        (collect candidate pages from the entry URL)
-Phase 3 — Scored traversal         (BFS with relevance heuristics; prune aggressively)
-Phase 4 — Identify data pages      (signals that a page actually contains the target data)
+Fase 1 — Atalhos baratos primeiro  (sitemap, robots.txt, caixa de busca)
+Fase 2 — Semear a fronteira        (coletar páginas candidatas da URL de entrada)
+Fase 3 — Travessia pontuada        (BFS com heurísticas de relevância; podar agressivamente)
+Fase 4 — Identificar páginas de dados (sinais de que uma página contém os dados alvo)
 ```
 
-Try Phase 1 first — it solves ~60% of cases in seconds and avoids the whole traversal. Only fall through to Phase 2+ when shortcuts fail.
+Tente a Fase 1 primeiro — ela resolve ~60% dos casos em segundos e evita toda a travessia. Só avance para a Fase 2+ quando os atalhos falharem.
 
 ---
 
-## Phase 1 — Cheap shortcuts (try these first, in order)
+## Fase 1 — Atalhos baratos (tente estes primeiro, nesta ordem)
 
-### Shortcut A — robots.txt + sitemap
+### Atalho A — robots.txt + sitemap
 
 ```python
 import httpx
@@ -61,11 +61,11 @@ def quick_sitemap_check(base_url: str) -> list[str]:
     return urls
 ```
 
-Now filter the URL list with keyword matches from the user's data description. If the user said "product catalog" you're looking for paths containing `product`, `catalog`, `shop`, `inventory`, `category`; if they said "a public register", paths like `register`, `search`, `data`, `export`. A single grep usually surfaces the right page.
+Agora filtre a lista de URLs buscando correspondências com palavras-chave da descrição dos dados feita pelo usuário. Se o usuário disse "catálogo de produtos", procure caminhos contendo `product`, `catalog`, `shop`, `inventory`, `category`; se disse "um registro público", caminhos como `register`, `search`, `data`, `export`. Um único grep costuma revelar a página certa.
 
-### Shortcut B — Site's own search box
+### Atalho B — Caixa de busca do próprio site
 
-If the site has a search box visible on the homepage, **try using it before traversing**. Search forms usually POST to a `/search?q=...` endpoint that returns ranked results — the site does the discovery work for you.
+Se o site tiver uma caixa de busca visível na homepage, **tente usá-la antes de percorrer o grafo**. Formulários de busca costumam enviar POST ou GET para um endpoint `/search?q=...` que retorna resultados ranqueados — o próprio site faz o trabalho de descoberta para você.
 
 ```python
 # Inspect the homepage HTML for a search form
@@ -75,11 +75,11 @@ search_forms = soup.find_all("form", attrs={"role": "search"}) + \
                soup.find_all("form", action=lambda a: a and "search" in a.lower())
 ```
 
-If found, replicate the GET/POST with the user's keywords as `q=`. Top hits are very likely the data page.
+Se encontrar, replique o GET/POST com as palavras-chave do usuário em `q=`. Os primeiros resultados têm grande chance de ser a página de dados.
 
-### Shortcut C — Google `site:` query (when shortcuts A & B fail)
+### Atalho C — Consulta Google `site:` (quando os atalhos A e B falham)
 
-Falls back to the Google deep-research workflow but narrowed to the site:
+Recorre ao fluxo de pesquisa profunda no Google, mas restrito ao site:
 
 ```
 site:example.com "product catalog export"
@@ -87,13 +87,13 @@ site:example.com inurl:inventory
 site:example.com filetype:xlsx
 ```
 
-See `google-deep-research.md` Phase 3 templates. With `site:` applied, you usually only need 10–30 queries to surface the data page, not 300.
+Veja os templates da Fase 3 em `google-deep-research.md`. Com `site:` aplicado, você normalmente precisa de apenas 10–30 consultas para encontrar a página de dados, não 300.
 
 ---
 
-## Phase 2 — Seed the frontier
+## Fase 2 — Semeie a fronteira
 
-If shortcuts didn't surface the data page, start traversing. The "frontier" is the queue of URLs to visit; seed it from the entry URL's outbound links plus a few obvious candidates.
+Se os atalhos não revelaram a página de dados, inicie a travessia. A "fronteira" é a fila de URLs a visitar; semeie-a com os links de saída da URL inicial mais alguns candidatos óbvios.
 
 ```python
 import httpx
@@ -118,9 +118,9 @@ def seed_frontier(entry_url: str) -> set[str]:
     return extract_internal_links(entry_url, r.text)
 ```
 
-A typical homepage yields 50–200 internal links. That's the starting set for Phase 3.
+Uma homepage típica gera 50–200 links internos. Esse é o conjunto inicial para a Fase 3.
 
-**Common "obvious candidate" paths to inject into the frontier manually** if not already linked:
+**Caminhos "candidatos óbvios" comuns para injetar manualmente na fronteira** caso ainda não estejam linkados:
 
 ```
 /sitemap, /sitemap.html
@@ -137,30 +137,30 @@ A typical homepage yields 50–200 internal links. That's the starting set for P
 
 ---
 
-## Phase 3 — Scored traversal
+## Fase 3 — Travessia pontuada
 
-Do a breadth-first walk, but **score each link before queueing it** and only visit links above a threshold. Without scoring, a large site has 10 000+ pages and you'd walk forever.
+Faça uma busca em largura (BFS), mas **pontue cada link antes de enfileirá-lo** e visite apenas links acima de um limiar. Sem pontuação, um site grande tem 10 000+ páginas e você percorreria para sempre.
 
-### Scoring heuristics
+### Heurísticas de pontuação
 
-For each link `<a href="X">anchor text</a>` discovered:
+Para cada link `<a href="X">texto âncora</a>` descoberto:
 
-| Signal | Score | Detection |
+| Sinal | Pontuação | Detecção |
 |---|---|---|
-| Anchor text contains a user keyword | +5 | substring match |
-| URL path contains a user keyword | +3 | substring in `path` |
-| URL path contains data-pattern terms (`register`, `data`, `download`, `search`, `list`, `export`) | +2 | static list |
-| URL ends in `.csv` / `.xlsx` / `.json` / `.xml` | +10 | extension check |
-| URL contains a year (`2024`, `2025`) | +1 | regex |
-| Link is in `<nav>` or `<header>` (likely menu item, often the right path) | +1 | DOM context |
-| Anchor text is generic (`click here`, `more`, `details`) | -1 | static list |
-| URL contains `/contact`, `/about`, `/careers`, `/news`, `/blog`, `/login` | -3 | static list |
-| URL contains a fragment that increments (`?p=1`, `?date=2024-01-15`) — calendar / pagination trap | -5 | regex on query |
-| Depth > 5 from entry | -1 per extra level | track depth |
+| Texto âncora contém uma palavra-chave do usuário | +5 | correspondência de substring |
+| Caminho da URL contém uma palavra-chave do usuário | +3 | substring em `path` |
+| Caminho da URL contém termos de padrão de dados (`register`, `data`, `download`, `search`, `list`, `export`) | +2 | lista estática |
+| URL termina em `.csv` / `.xlsx` / `.json` / `.xml` | +10 | verificação de extensão |
+| URL contém um ano (`2024`, `2025`) | +1 | regex |
+| Link está em `<nav>` ou `<header>` (provável item de menu, frequentemente o caminho certo) | +1 | contexto no DOM |
+| Texto âncora é genérico (`click here`, `more`, `details`) | -1 | lista estática |
+| URL contém `/contact`, `/about`, `/careers`, `/news`, `/blog`, `/login` | -3 | lista estática |
+| URL contém um fragmento que incrementa (`?p=1`, `?date=2024-01-15`) — armadilha de calendário / paginação | -5 | regex na query |
+| Profundidade > 5 a partir da entrada | -1 por nível extra | rastrear profundidade |
 
-Sum the signals; queue only links with **score ≥ 3**. Adjust threshold based on result count — too few candidates → lower threshold; too many → raise it.
+Some os sinais; enfileire apenas links com **pontuação ≥ 3**. Ajuste o limiar conforme a quantidade de resultados — poucos candidatos → baixe o limiar; candidatos demais → suba o limiar.
 
-### The traversal loop
+### O loop de travessia
 
 ```python
 import heapq
@@ -201,69 +201,69 @@ def traverse(entry_url: str, keywords: list[str], max_pages: int = 200):
     return candidates[:20]
 ```
 
-This is a sketch — production code should add per-host rate limiting, dedup of near-identical URLs (e.g. session IDs in query string), and respect `robots.txt`.
+Isto é um esboço — código de produção deve adicionar rate limit por host, deduplicação de URLs quase idênticas (ex.: IDs de sessão na query string) e respeitar o `robots.txt`.
 
 ---
 
-## Phase 4 — Identify data pages
+## Fase 4 — Identifique páginas de dados
 
-While traversing, score each fetched page on signals that suggest "this page actually has the target data":
+Durante a travessia, pontue cada página baixada com sinais que sugerem "esta página realmente contém os dados alvo":
 
-| Signal | Score | Detection |
+| Sinal | Pontuação | Detecção |
 |---|---|---|
-| Page contains a `<table>` with >5 rows of consistent structure | +5 | `len(soup.find_all("tr")) > 5` + uniform `<td>` count per row |
-| Page has pagination controls | +3 | links/buttons with `page=`, `next`, "Page 2", `<nav class="pagination">` |
-| Page has a date column header (`Date`, `Published`, `Updated`, etc.) | +3 | text match in `<th>` |
-| Page has a search/filter form | +2 | `<form>` with text inputs, date pickers, dropdowns |
-| Page contains keyword-density of user keywords > 1% | +2 | count keyword hits / word count |
-| Page is a list of downloadable files (`.csv`, `.xlsx`, `.pdf`) | +5 | href extensions in anchor list |
-| Page is GIS / map embed (Leaflet, MapboxGL, ArcGIS) | +4 | look for `leaflet.js`, `mapboxgl`, `arcgis` in script srcs — see `site-patterns/geojson-bbox-map-portal.md` |
-| Page has SPA shell signals (`__NEXT_DATA__`, `__INITIAL_STATE__`) | +3 | see `site-patterns/spa-frameworks.md` |
-| Page is a generic landing / "Welcome to..." (low text, lots of nav) | -3 | text/HTML ratio < 5% |
+| Página contém uma `<table>` com >5 linhas de estrutura consistente | +5 | `len(soup.find_all("tr")) > 5` + contagem uniforme de `<td>` por linha |
+| Página tem controles de paginação | +3 | links/botões com `page=`, `next`, "Page 2", `<nav class="pagination">` |
+| Página tem cabeçalho de coluna de data (`Date`, `Published`, `Updated`, etc.) | +3 | correspondência de texto em `<th>` |
+| Página tem formulário de busca/filtro | +2 | `<form>` com inputs de texto, seletores de data, dropdowns |
+| Página tem densidade das palavras-chave do usuário > 1% | +2 | contagem de ocorrências / total de palavras |
+| Página é uma lista de arquivos para download (`.csv`, `.xlsx`, `.pdf`) | +5 | extensões de href na lista de âncoras |
+| Página é um mapa / GIS embutido (Leaflet, MapboxGL, ArcGIS) | +4 | procure `leaflet.js`, `mapboxgl`, `arcgis` nos `src` de scripts — veja `site-patterns/geojson-bbox-map-portal.md` |
+| Página tem sinais de shell SPA (`__NEXT_DATA__`, `__INITIAL_STATE__`) | +3 | veja `site-patterns/spa-frameworks.md` |
+| Página é uma landing genérica / "Welcome to..." (pouco texto, muita navegação) | -3 | razão texto/HTML < 5% |
 
-Pages scoring ≥ 5 are likely candidates. Surface the top 5–10 to the user and let them confirm before scraping.
+Páginas com pontuação ≥ 5 são boas candidatas. Apresente as 5–10 melhores ao usuário e deixe que ele confirme antes de fazer o scraping.
 
 ---
 
-## Output to the user
+## Saída para o usuário
 
-After traversal:
+Após a travessia:
 
 ```
-Walked 137 pages from the entry URL. Found 4 candidate data pages:
+Percorri 137 páginas a partir da URL inicial. Encontrei 4 páginas candidatas de dados:
 
-1. https://example.com/catalog/products (score 12)
-   - Has a table with 50 rows + pagination, columns visible
-2. https://example.com/data/inventory-export.xlsx (score 10)
-   - Direct XLSX download
-3. https://example.com/online/search (score 8)
-   - Search form with filters
-4. https://example.com/api/v1/products (score 6)
-   - JSON endpoint, returns paginated list
+1. https://example.com/catalog/products (pontuação 12)
+   - Tem uma tabela com 50 linhas + paginação, colunas visíveis
+2. https://example.com/data/inventory-export.xlsx (pontuação 10)
+   - Download direto de XLSX
+3. https://example.com/online/search (pontuação 8)
+   - Formulário de busca com filtros
+4. https://example.com/api/v1/products (pontuação 6)
+   - Endpoint JSON, retorna lista paginada
 
-Which one matches what you described? If multiple, I can scrape all of them.
+Qual delas corresponde ao que você descreveu? Se forem várias, posso extrair todas.
 ```
 
-Let the user pick. Don't auto-start on all four.
+Deixe o usuário escolher. Não comece automaticamente nas quatro.
 
 ---
 
-## Gotchas
+## Pegadinhas
 
-- **Calendar pages and infinite loops** — a `<a href="?date=2024-01-16">` link generator can produce a million URLs. Detect by URLs that differ only in a query param value pattern and either dedup or blacklist the path.
-- **`robots.txt` should be respected.** Even though you're traversing for discovery (not bulk scraping), repeatedly hitting `Disallow:` paths from one IP risks an IP-level block that affects the actual data fetch later.
-- **Login walls don't 404.** A page behind auth often returns HTTP 200 with a login form HTML — the page text won't contain your keywords. The scoring will deprioritize it naturally, but if all candidates score low, suspect a login wall and ask the user about auth.
-- **JavaScript-rendered navigation** — for SPA sites, `<a href>` links may be empty (`href="#"`) with JS-attached click handlers. The link extractor sees nothing. Fall back to running the entry URL in a headless browser (`../browser-automation/browser-bootstrap-handoff.md`) and capturing the DOM after hydration.
-- **Same-host check is fragile.** `example.gov` and `data.example.gov` are different hosts but the same organisation. Either widen the host check to "same eTLD+1" (use the `tldextract` library) or maintain an allow-list of known subdomains.
-- **Anchor text != intent.** "Click here for the full list" might link to a static PDF instead of a database. Score on URL signals AND anchor text, weighted equally.
-- **Crawl politeness.** 1 request per second per host is a safe default. Faster gets you rate-limited; slower wastes time. Add jitter (0.5–1.5s) to avoid looking like a bot.
+- **Páginas de calendário e loops infinitos** — um gerador de links `<a href="?date=2024-01-16">` pode produzir um milhão de URLs. Detecte URLs que diferem apenas pelo padrão de valor de um parâmetro de query e deduplicue ou coloque o caminho na blacklist.
+- **`robots.txt` deve ser respeitado.** Mesmo estando em travessia de descoberta (não scraping em massa), acessar repetidamente caminhos em `Disallow:` a partir de um único IP traz risco de bloqueio por IP que afeta a coleta real depois.
+- **Telas de login não retornam 404.** Uma página atrás de autenticação costuma retornar HTTP 200 com HTML de formulário de login — o texto da página não vai conter suas palavras-chave. A pontuação vai rebaixá-la naturalmente, mas se todas as candidatas tiverem pontuação baixa, suspeite de barreira de login e pergunte ao usuário sobre autenticação.
+- **Navegação renderizada por JavaScript** — em sites SPA, links `<a href>` podem estar vazios (`href="#"`) com handlers de clique anexados via JS. O extrator de links não vê nada. Recorra a rodar a URL inicial em um navegador headless (`../browser-automation/browser-bootstrap-handoff.md`) e capturar o DOM após a hidratação.
+- **Checagem de mesmo host é frágil.** `example.gov` e `data.example.gov` são hosts diferentes, mas da mesma organização. Amplie a checagem de host para "mesmo eTLD+1" (use a biblioteca `tldextract`) ou mantenha uma allow-list de subdomínios conhecidos.
+- **Texto âncora != intenção.** "Click here for the full list" pode apontar para um PDF estático em vez de um banco de dados. Pontue tanto por sinais de URL quanto por texto âncora, com pesos iguais.
+- **Polidez no crawl.** 1 requisição por segundo por host é um padrão seguro. Mais rápido causa rate limit; mais lento desperdiça tempo. Adicione jitter (0.5–1.5s) para evitar parecer um bot.
 
 ---
 
-## Related
+## Relacionados
 
-- `google-deep-research.md` — when you don't have any URL at all, find candidate sites first
-- `autonomous-discovery.md` — the 5-minute pre-traversal checklist (try this BEFORE link traversal)
-- `har-driven-workflow.md` — once the data page is found, capture how the browser actually fetches it
-- `../site-patterns/spa-frameworks.md` — when the candidate page is an SPA and traversal needs a browser
-- `../browser-automation/browser-bootstrap-handoff.md` — when JS-rendered links require a real browser
+- `google-deep-research.md` — quando você não tem nenhuma URL, encontre sites candidatos primeiro
+- `autonomous-discovery.md` — o checklist de 5 minutos pré-travessia (tente ANTES da travessia de links)
+- `har-driven-workflow.md` — uma vez encontrada a página de dados, capture como o navegador realmente busca os dados
+- `../site-patterns/spa-frameworks.md` — quando a página candidata é uma SPA e a travessia precisa de um navegador
+- `../browser-automation/browser-bootstrap-handoff.md` — quando links renderizados via JS exigem um navegador real

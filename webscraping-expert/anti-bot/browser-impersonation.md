@@ -1,30 +1,30 @@
-# Browser Fingerprint Impersonation (curl_cffi)
+# Impersonação de Fingerprint de Navegador (curl_cffi)
 
-## Why plain requests gets blocked
+## Por que o requests puro é bloqueado
 
-Python's `requests` library uses the system's SSL stack (OpenSSL) which produces a distinctive TLS ClientHello — a fingerprint called **JA3** (or the newer **JA4**). Bot detection services (Cloudflare, Akamai, PerimeterX, DataDome) maintain databases of known JA3 signatures and immediately flag `requests` and `httpx` as bots.
+A biblioteca `requests` do Python usa a pilha SSL do sistema (OpenSSL), o que produz um TLS ClientHello característico — um fingerprint chamado **JA3** (ou o mais recente **JA4**). Serviços de detecção de bots (Cloudflare, Akamai, PerimeterX, DataDome) mantêm bases de assinaturas JA3 conhecidas e marcam imediatamente `requests` e `httpx` como bots.
 
-The fix: use `curl_cffi`, which compiles against a patched version of libcurl that reproduces the exact TLS ClientHello of real browsers.
+A solução: use `curl_cffi`, que compila contra uma versão modificada do libcurl capaz de reproduzir exatamente o TLS ClientHello de navegadores reais.
 
-## What the fingerprint includes
+## O que o fingerprint inclui
 
-- **Cipher suites** — which encryption algorithms are proposed, in what order
-- **TLS extensions** — what extensions the client supports (ALPN, SNI, etc.)
-- **GREASE values** — random-looking bytes that real Chrome inserts for forward-compatibility
-- **HTTP/2 settings frames** — real browsers use specific initial window sizes and HPACK table settings
-- **Header order** — browsers send headers in a consistent order that differs from requests
+- **Cipher suites** — quais algoritmos de criptografia são propostos e em qual ordem
+- **Extensões TLS** — quais extensões o cliente suporta (ALPN, SNI, etc.)
+- **Valores GREASE** — bytes de aparência aleatória que o Chrome real insere para compatibilidade futura
+- **Frames de configuração HTTP/2** — navegadores reais usam tamanhos iniciais de janela e configurações de tabela HPACK específicos
+- **Ordem dos headers** — navegadores enviam headers em uma ordem consistente que difere do `requests`
 
-All of these together create a fingerprint that's almost impossible to fake without using libcurl.
+Tudo isso somado cria um fingerprint quase impossível de falsificar sem usar libcurl.
 
-## Installation
+## Instalação
 
 ```bash
 pip install curl-cffi
 ```
 
-No system dependencies needed — ships as a wheel with libcurl built in.
+Nenhuma dependência de sistema necessária — distribuído como wheel com libcurl embutido.
 
-## Basic usage
+## Uso básico
 
 ```python
 from curl_cffi import requests
@@ -39,9 +39,9 @@ session.impersonate = "chrome"
 r = session.get("https://site.com/data")
 ```
 
-## Available impersonation profiles
+## Perfis de impersonação disponíveis
 
-**Don't hardcode an old Chrome number** — fingerprints go stale as real browsers advance, and an old `chrome124` starts looking anomalous. Prefer the **generic aliases**, which auto-select the newest profile your installed version ships:
+**Não fixe um número antigo de Chrome no código** — fingerprints ficam defasados conforme os navegadores reais avançam, e um `chrome124` antigo passa a parecer anômalo. Prefira os **aliases genéricos**, que selecionam automaticamente o perfil mais recente incluído na sua versão instalada:
 
 ```python
 requests.get(url, impersonate="chrome")          # newest Chrome
@@ -51,7 +51,7 @@ requests.get(url, impersonate="chrome_android")   # newest Chrome / Android
 requests.get(url, impersonate="safari_ios")       # newest Safari / iOS
 ```
 
-Profiles in the current (0.11.x) line — pin a specific one only when a site fingerprints a known-good older build:
+Perfis na linha atual (0.11.x) — fixe um específico apenas quando um site fizer fingerprint de uma build antiga sabidamente funcional:
 ```
 chrome:   chrome110 … chrome124, chrome131, chrome133a, chrome136, chrome142, chrome145, chrome146
 safari:   safari153, safari155, safari170, safari180, safari184, safari260, safari2601
@@ -60,17 +60,17 @@ firefox:  firefox133, firefox135, firefox144, firefox147
 mobile:   chrome99_android, chrome131_android
 other:    edge99, edge101, tor145
 ```
-The **`a` suffix** (e.g. `chrome133a`) is an *alternative* fingerprint observed from Chrome A/B testing — try it when the plain number is blocked. Keep `curl_cffi` itself updated (`uv pip install -U curl_cffi`) — new browser targets ship in new releases.
+O **sufixo `a`** (ex.: `chrome133a`) é um fingerprint *alternativo* observado em testes A/B do Chrome — tente-o quando o número puro for bloqueado. Mantenha o próprio `curl_cffi` atualizado (`uv pip install -U curl_cffi`) — novos alvos de navegador chegam em novas versões.
 
-**Recommendation order:**
-1. `impersonate="chrome"` — newest Chrome, matches the majority of users
-2. `impersonate="safari"` — good for Apple-targeted sites or Apple-specific detection
-3. `impersonate="firefox"` — some sites allowlist Firefox but not unknown clients
-4. Pin an older specific build only if a site bans the newest (rare)
+**Ordem recomendada:**
+1. `impersonate="chrome"` — Chrome mais recente, corresponde à maioria dos usuários
+2. `impersonate="safari"` — bom para sites voltados a Apple ou detecção específica de Apple
+3. `impersonate="firefox"` — alguns sites colocam Firefox em allowlist, mas não clientes desconhecidos
+4. Fixe uma build antiga específica apenas se o site banir a mais recente (raro)
 
-**Faster alternatives:** for high-throughput or async-native work, `primp` and `rnet` (Rust-backed) match curl_cffi's fingerprinting and benchmark faster. See `anti-bot/tls-http-clients.md`.
+**Alternativas mais rápidas:** para alto throughput ou uso assíncrono nativo, `primp` e `rnet` (em Rust) igualam o fingerprinting do `curl_cffi` e pontuam mais rápido em benchmarks. Veja `anti-bot/tls-http-clients.md`.
 
-## Advanced: Session with proxy + impersonation
+## Avançado: Session com proxy + impersonação
 
 ```python
 from curl_cffi import requests
@@ -97,7 +97,7 @@ session.headers.update({
 r = session.get("https://blocked-site.com/api")
 ```
 
-## Async usage
+## Uso assíncrono
 
 ```python
 import asyncio
@@ -112,40 +112,40 @@ async def fetch_all(urls: list[str]) -> list[dict]:
 results = asyncio.run(fetch_all(["https://api.site.com/1", "https://api.site.com/2"]))
 ```
 
-## Detecting what's blocking you
+## Detectando o que está bloqueando você
 
-| Symptom | Likely cause | Fix |
+| Sintoma | Causa provável | Correção |
 |---------|--------------|-----|
-| `requests` → 403, `curl_cffi` → 200 | JA3/JA4 fingerprint block | Use curl_cffi, you're done |
-| Both → 403 | IP block or cookie required | Add proxy + get cookie from browser |
-| `curl_cffi` → 200 but wrong data | Geo block | Add geo-targeted proxy |
-| All → 403 after N requests | Rate limit + IP ban | Proxy rotation + backoff |
-| JS challenge page | Cloudflare JS verification | Real browser (`patchright`) → harvest `cf_clearance`, or managed unblocker (Zyte API) |
-| CAPTCHA | Active bot protection | 2captcha / CapSolver API |
+| `requests` → 403, `curl_cffi` → 200 | Bloqueio de fingerprint JA3/JA4 | Use `curl_cffi`, problema resolvido |
+| Ambos → 403 | Bloqueio de IP ou cookie obrigatório | Adicione proxy + obtenha o cookie pelo navegador |
+| `curl_cffi` → 200 mas dados errados | Bloqueio geográfico (geo block) | Adicione proxy com geo-targeting |
+| Todos → 403 após N requisições | Rate limit + ban de IP | Rotação de proxy + backoff |
+| Página de JS challenge | Verificação JS da Cloudflare | Navegador real (`patchright`) → colete `cf_clearance`, ou managed unblocker (Zyte API) |
+| CAPTCHA | Proteção anti-bot ativa | API 2captcha / CapSolver |
 
-## When curl_cffi is not enough
+## Quando curl_cffi não basta
 
-1. **Site checks behavioral signals** — The site loads JS and checks for mouse movement, scroll events, interaction timing. `curl_cffi` sends no such signals.
-   → Real stealth browser: `patchright` (Cloudflare) or `camoufox` (DataDome/behavioral). See `anti-bot/modern-stealth-browsers.md`. (`playwright-stealth` is largely superseded.)
+1. **O site verifica sinais comportamentais** — o site carrega JS e verifica movimento do mouse, eventos de scroll e tempo de interação. `curl_cffi` não envia esses sinais.
+   → Navegador stealth real: `patchright` (Cloudflare) ou `camoufox` (DataDome/comportamental). Veja `anti-bot/modern-stealth-browsers.md`. (`playwright-stealth` está em grande parte superado.)
 
-2. **Login-gated content** — The session cookie can only be obtained after a real browser login.
-   → Use browser injection (Level 4 in SKILL.md)
+2. **Conteúdo atrás de login** — o cookie de sessão só pode ser obtido após um login real no navegador.
+   → Use injeção via navegador (Nível 4 em `SKILL.md`)
 
-3. **Cloudflare managed challenge / Turnstile** — Needs actual JS execution, not just a JA3 match.
-   → Managed challenge: real browser (`patchright`) → harvest `cf_clearance`, or a managed unblocker (Zyte API / Web Unlocker). Turnstile widget: solver (CapSolver/2Captcha). See `anti-bot/anti-bot-vendors.md`. (`cloudscraper`/FlareSolverr lag current Cloudflare — don't lead with them.)
+3. **Cloudflare managed challenge / Turnstile** — exige execução real de JS, não apenas correspondência JA3.
+   → Managed challenge: navegador real (`patchright`) → colete `cf_clearance`, ou um managed unblocker (Zyte API / Web Unlocker). Widget Turnstile: solver (CapSolver/2Captcha). Veja `anti-bot/anti-bot-vendors.md`. (`cloudscraper`/FlareSolverr ficam atrás da Cloudflare atual — não comece por eles.)
 
-## Alternatives to curl_cffi
+## Alternativas ao curl_cffi
 
-The impersonation-client field has grown. Full comparison in `anti-bot/tls-http-clients.md`; the short version:
+O ecossistema de clientes de impersonação cresceu. Comparação completa em `anti-bot/tls-http-clients.md`; a versão curta:
 
-- **`primp`** (Rust `rquest`) — fastest; `requests`-like API; `impersonate="chrome_131"`. Formerly `pyreqwest-impersonate`.
-- **`rnet`** (Rust `wreq`/reqwest-impersonate) — async-native, rich HTTP/2 emulation; best for high-concurrency async crawlers.
-- **`tls-client`** (Go, bogdanfinn) — low-level knobs when you must hand-tune:
+- **`primp`** (Rust `rquest`) — mais rápido; API parecida com `requests`; `impersonate="chrome_131"`. Anteriormente `pyreqwest-impersonate`.
+- **`rnet`** (Rust `wreq`/reqwest-impersonate) — assíncrono nativo, emulação HTTP/2 rica; melhor para crawlers assíncronos de alta concorrência.
+- **`tls-client`** (Go, bogdanfinn) — controles de baixo nível quando você precisa ajustar manualmente:
   ```python
   import tls_client
   session = tls_client.Session(client_identifier="chrome_133", random_tls_extension_order=True)
   r = session.get("https://site.com/api")
   ```
-  Use only when curl_cffi's canned profile isn't granular enough.
+  Use apenas quando o perfil pronto do `curl_cffi` não for granular o suficiente.
 
-Prefer `curl_cffi` by default (broadest profiles, easiest). Switch to primp/rnet when the HTTP client is your measured bottleneck.
+Prefira `curl_cffi` por padrão (perfis mais amplos, mais fácil). Migre para `primp`/`rnet` quando o cliente HTTP for o seu gargalo medido.

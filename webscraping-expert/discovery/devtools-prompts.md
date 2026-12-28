@@ -1,105 +1,105 @@
-# DevTools Prompt Templates
+# Templates de Prompt para DevTools
 
-Copy-paste templates for asking the user to inspect DevTools. Fill in the anchor text.
+Templates prontos para copiar e colar ao pedir ao usuário que inspecione o DevTools. Preencha o texto âncora.
 
-## Template: single value on page
-
-```
-I can see `<ANCHOR>` on the page.
-
-Please:
-1. Open DevTools (F12) → Network tab → ☑ Preserve log
-2. Reload the page (Cmd+R / Ctrl+R)
-3. Click the 🔍 Search icon (top-left of Network panel, NOT the filter box)
-4. Paste `<ANCHOR>` and press Enter
-5. DevTools will show which response contains that value
-6. Right-click that request → Copy → Copy as cURL
-7. Paste it here
-
-If multiple requests match, prefer the one returning JSON (not HTML).
-```
-
-## Template: map / chart / visualization
+## Template: valor único na página
 
 ```
-The data is rendered in a chart/map. To find where it comes from:
+Consigo ver `<ANCHOR>` na página.
 
-1. Open DevTools → Network → ☑ Preserve log + filter by Fetch/XHR
-2. Reload the page
-3. Wait for the chart to fully load
-4. Interact with it: hover over the specific data point I need, e.g. `<point>`
-5. If a new network request fires on hover, copy that
-6. Otherwise, search (🔍) for a value visible on the chart, like `<value>`
-7. Copy the matching request as cURL and send it to me
+Por favor:
+1. Abra o DevTools (F12) → Network tab → ☑ Preserve log
+2. Recarregue a página (Cmd+R / Ctrl+R)
+3. Clique no ícone de 🔍 Search (canto superior esquerdo do painel Network, NÃO na caixa de filtro)
+4. Cole `<ANCHOR>` e pressione Enter
+5. O DevTools vai mostrar qual resposta contém esse valor
+6. Clique com o botão direito nessa requisição → Copy → Copy as cURL
+7. Cole aqui
 
-Bonus: right-click the chart → Inspect → look at the DOM. Sometimes the values are in `data-*` attributes we can scrape from HTML directly.
+Se múltiplas requisições corresponderem, prefira a que retorna JSON (não HTML).
 ```
 
-## Template: download button
+## Template: mapa / gráfico / visualização
 
 ```
-This triggers a file download. To replicate:
+Os dados são renderizados em um gráfico/mapa. Para descobrir de onde eles vêm:
 
-1. Open DevTools → Network → ☑ Preserve log
-2. Click the Download button
-3. A new request appears at the bottom of Network — typically with Content-Type `application/octet-stream`, `application/pdf`, or `text/csv`
-4. Right-click → Copy → Copy as cURL
-5. Paste here
+1. Abra o DevTools → Network → ☑ Preserve log + filtre por Fetch/XHR
+2. Recarregue a página
+3. Espere o gráfico carregar completamente
+4. Interaja com ele: passe o mouse sobre o ponto de dado específico de que preciso, ex.: `<point>`
+5. Se uma nova requisição de rede disparar ao passar o mouse, copie essa
+6. Caso contrário, busque (🔍) por um valor visível no gráfico, como `<value>`
+7. Copie a requisição correspondente como cURL e me envie
 
-The URL often contains a token or signed URL — if so, it expires and we'll need the login flow instead.
+Bônus: clique com o botão direito no gráfico → Inspect → olhe o DOM. Às vezes os valores estão em atributos `data-*` que podemos extrair direto do HTML.
+```
+
+## Template: botão de download
+
+```
+Isso dispara um download de arquivo. Para replicar:
+
+1. Abra o DevTools → Network → ☑ Preserve log
+2. Clique no botão de Download
+3. Uma nova requisição aparece no final do Network — normalmente com Content-Type `application/octet-stream`, `application/pdf` ou `text/csv`
+4. Clique com o botão direito → Copy → Copy as cURL
+5. Cole aqui
+
+A URL frequentemente contém um token ou uma URL assinada — se for o caso, ela expira e vamos precisar do fluxo de login em vez disso.
 ```
 
 ## Template: GraphQL
 
 ```
-The site uses GraphQL. To find the right query:
+O site usa GraphQL. Para encontrar a query certa:
 
-1. DevTools → Network → filter by `graphql` (usually one endpoint at /graphql)
-2. Reload or trigger the action that loads the data
-3. Click each POST to /graphql → look at the Request Payload tab
-4. Find the one whose `query` field matches the data you want
-5. Right-click → Copy → Copy as cURL
+1. DevTools → Network → filtre por `graphql` (normalmente um único endpoint em /graphql)
+2. Recarregue ou dispare a ação que carrega os dados
+3. Clique em cada POST para /graphql → olhe a aba Request Payload
+4. Encontre a que tem o campo `query` correspondente aos dados que você quer
+5. Clique com o botão direito → Copy → Copy as cURL
 
-Send me the full curl — I need both the query string and any `x-api-key` headers.
+Me envie o curl completo — preciso tanto da string da query quanto de quaisquer headers `x-api-key`.
 ```
 
-## Template: login required
+## Template: login obrigatório
 
 ```
-This page needs authentication. To capture the right headers:
+Esta página precisa de autenticação. Para capturar os headers certos:
 
-1. Log in normally in the browser
-2. Open DevTools → Network → ☑ Preserve log
-3. Navigate to the data page while logged in
-4. Search (🔍) for `<ANCHOR>`
-5. Copy the matching request as cURL
+1. Faça login normalmente no navegador
+2. Abra o DevTools → Network → ☑ Preserve log
+3. Navegue até a página de dados estando logado
+4. Busque (🔍) por `<ANCHOR>`
+5. Copie a requisição correspondente como cURL
 
-IMPORTANT: the curl will contain your session cookie — don't share it publicly. It'll work for this scraping run but will expire eventually.
+IMPORTANTE: o curl vai conter seu cookie de sessão — não o compartilhe publicamente. Ele vai funcionar para esta execução de scraping, mas vai expirar em algum momento.
 ```
 
-## Template: pagination
+## Template: paginação
 
 ```
-I got the first page but need to paginate. Please:
+Consegui a primeira página, mas preciso paginar. Por favor:
 
-1. Navigate to page 2 in the UI
-2. DevTools → Network → find the new request that loaded (filter by XHR)
-3. Look at the URL / payload — compare with page 1 curl
-4. Tell me what changed: query param (`?page=2`, `?offset=50`), body field (`{"cursor": "xyz"}`), or header
+1. Navegue até a página 2 na interface
+2. DevTools → Network → encontre a nova requisição que carregou (filtre por XHR)
+3. Olhe a URL / payload — compare com o curl da página 1
+4. Me diga o que mudou: query param (`?page=2`, `?offset=50`), campo do body (`{"cursor": "xyz"}`) ou header
 
-That tells me the pagination pattern so I can loop.
+Isso me informa o padrão de paginação para eu poder fazer o loop.
 ```
 
-## Template: form submit / interactive filter
+## Template: envio de formulário / filtro interativo
 
 ```
-I need the data after applying a filter. Please:
+Preciso dos dados depois de aplicar um filtro. Por favor:
 
-1. DevTools → Network → ☑ Preserve log + Fetch/XHR filter
-2. Clear the log (🚫)
-3. Apply the filter in the UI (click the button, select the option)
-4. A new request fires — that's the one
-5. Copy as cURL → send to me
+1. DevTools → Network → ☑ Preserve log + filtro Fetch/XHR
+2. Limpe o log (🚫)
+3. Aplique o filtro na interface (clique no botão, selecione a opção)
+4. Uma nova requisição dispara — é essa
+5. Copy as cURL → me envie
 
-If it's a POST, I also need the request body (visible in the Payload tab).
+Se for um POST, também preciso do request body (visível na aba Payload).
 ```

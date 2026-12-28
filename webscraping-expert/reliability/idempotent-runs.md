@@ -1,15 +1,15 @@
-# Idempotent / incremental runs
+# Execuções idempotentes / incrementais
 
-Pattern for production scrapers: the **first** run is full-history, every **subsequent** run only fetches new records. This is essential when:
+Padrão para scrapers em produção: a **primeira** execução busca o histórico completo, e cada execução **subsequente** busca apenas registros novos. Isso é essencial quando:
 
-- A monthly cron triggers the crawler
-- Crashes are recoverable without re-fetching everything
-- The target has cap-per-day limits (proxy budget, target rate limit)
-- Detail fetches are expensive (one per record)
+- Um cron mensal dispara o crawler
+- Falhas precisam ser recuperáveis sem buscar tudo de novo
+- O alvo tem limites diários (orçamento de proxy, rate limit do alvo)
+- Buscas de detalhe são caras (uma por registro)
 
-## The pattern
+## O padrão
 
-On startup, the crawler loads the set of record IDs already present in the destination. It passes that set to the extractor. The extractor skips records whose ID is in the set — before any expensive fetch.
+Na inicialização, o crawler carrega o conjunto de IDs de registros já presentes no destino. Ele passa esse conjunto ao extrator. O extrator pula registros cujo ID está no conjunto — antes de qualquer busca cara.
 
 ```python
 # At flow start
@@ -27,7 +27,7 @@ records = crawl(
 )
 ```
 
-Inside the crawler:
+Dentro do crawler:
 
 ```python
 def crawl(
@@ -42,19 +42,19 @@ def crawl(
             yield Record(source_record_id=source_record_id, ..., **detail)
 ```
 
-## Where to check the known set
+## Onde verificar o conjunto de conhecidos
 
-**Skip as early as possible** to maximize savings:
+**Pule o mais cedo possível** para maximizar a economia:
 
-1. **Before detail fetch** (most common, biggest savings)
-2. **Before pagination** (when list is sorted newest-first and you've seen the latest known ID, you can stop)
-3. **Before upsert** (last-resort dedup — DB upsert will be a no-op, but you wasted the fetch)
+1. **Antes da busca de detalhe** (mais comum, maior economia)
+2. **Antes da paginação** (quando a lista está ordenada do mais novo para o mais antigo e você já viu o ID conhecido mais recente, pode parar)
+3. **Antes do upsert** (deduplicação de último recurso — o upsert no banco será no-op, mas você desperdiçou a requisição)
 
-Most savings come from #1. A typical N+1 crawler costs 1 list request per page + N detail requests per page. Skipping known records skips all the detail requests.
+A maior economia vem do item 1. Um crawler N+1 típico custa 1 requisição de listagem por página + N requisições de detalhe por página. Pular registros conhecidos elimina todas as requisições de detalhe.
 
-## Getting the known set
+## Como obter o conjunto de conhecidos
 
-The implementation depends on your destination:
+A implementação depende do seu destino:
 
 ```python
 # Postgres / SQLAlchemy
@@ -78,19 +78,19 @@ def get_known_record_ids(coll, *, source: str) -> frozenset[str]:
     return frozenset(doc["record_id"] for doc in coll.find({"source": source}, {"record_id": 1}))
 ```
 
-The crawler shouldn't know about the storage — it just receives a `frozenset[str]`.
+O crawler não deve saber nada sobre o armazenamento — ele apenas recebe um `frozenset[str]`.
 
 ## Trade-offs
 
-**First run cost:** Higher than necessary. The first run fetches everything because `known_record_ids` is empty. Subsequent runs are cheap.
+**Custo da primeira execução:** mais alto do que o normal. A primeira execução busca tudo porque `known_record_ids` está vazio. As execuções subsequentes são baratas.
 
-**Memory:** A frozenset of 100k 30-char strings is ~6 MB. For 10M records, ~600 MB — at that scale, switch to a Bloom filter or a "since timestamp" query instead.
+**Memória:** um frozenset de 100k strings de 30 caracteres ocupa ~6 MB. Para 10M de registros, ~600 MB — nessa escala, troque por um Bloom filter ou uma consulta "desde o timestamp".
 
-**Re-fetching when records change:** This pattern assumes a record's contents don't change after first ingestion. If they do (e.g. a listing's price or status gets updated later), you need an additional update path — typically a periodic "refresh window" that re-fetches the last N days of records regardless of `known_record_ids`.
+**Rebuscar quando registros mudam:** este padrão assume que o conteúdo de um registro não muda após a primeira ingestão. Se mudar (ex.: o preço ou status de um anúncio é atualizado depois), você precisa de um caminho adicional de atualização — normalmente uma "janela de atualização" periódica que rebusca os últimos N dias de registros independentemente de `known_record_ids`.
 
-## The "refresh window" addition
+## A adição da "janela de atualização"
 
-For cases where records can be updated upstream after first ingestion:
+Para casos em que registros podem ser atualizados na origem após a primeira ingestão:
 
 ```python
 def crawl(*, known_record_ids: frozenset[str], refresh_days: int = 30, ...):
@@ -109,14 +109,14 @@ def crawl(*, known_record_ids: frozenset[str], refresh_days: int = 30, ...):
         yield fetch_full(internal_id)
 ```
 
-This gives you:
-- New records: fetched (always)
-- Recent records (last 30 days): re-fetched on every run (captures updates)
-- Old records: fetched once, then skipped forever
+Isso entrega:
+- Registros novos: buscados (sempre)
+- Registros recentes (últimos 30 dias): rebuscados em toda execução (captura atualizações)
+- Registros antigos: buscados uma vez e pulados para sempre
 
-## Don't dedup with `seen` set when `known_record_ids` covers it
+## Não deduplicue com conjunto `seen` quando `known_record_ids` já cobre isso
 
-If you already have `known_record_ids`, adding a separate `seen` set inside the crawler is redundant unless the source genuinely emits the same record twice within a single run.
+Se você já tem `known_record_ids`, adicionar um conjunto `seen` separado dentro do crawler é redundante, a menos que a fonte realmente emita o mesmo registro duas vezes dentro de uma única execução.
 
 ```python
 # Redundant when known_record_ids is used
@@ -130,17 +130,17 @@ for rec in source:
     yield rec
 ```
 
-Drop `seen` unless you have evidence of intra-run duplicates.
+Remova `seen` a menos que você tenha evidência de duplicatas dentro da mesma execução.
 
-## Combined with resumable checkpoints
+## Combinado com checkpoints retomáveis
 
-`known_record_ids` covers "what's done historically". `checkpoint.json` covers "where we are in this run". Use both for production crawlers:
+`known_record_ids` cobre "o que já foi feito historicamente". `checkpoint.json` cobre "onde estamos nesta execução". Use ambos em crawlers de produção:
 
-- Crash mid-run → checkpoint resumes the page/record cursor
-- Restart cleanly → `known_record_ids` skips already-finished records
-- See `resumable-extraction.md`
+- Queda no meio da execução → o checkpoint retoma o cursor de página/registro
+- Reinício limpo → `known_record_ids` pula registros já concluídos
+- Veja `resumable-extraction.md`
 
-## Related
+## Relacionados
 
-- `resumable-extraction.md` — checkpoint pattern for mid-run resume
-- `concurrency-curl-cffi.md` — when skipping known records lets you parallelize the remainder
+- `resumable-extraction.md` — padrão de checkpoint para retomada no meio da execução
+- `concurrency-curl-cffi.md` — quando pular registros conhecidos permite paralelizar o restante

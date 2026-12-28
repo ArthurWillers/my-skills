@@ -1,25 +1,25 @@
-# DataTables.net — server-side protocol
+# DataTables.net — protocolo server-side
 
-[DataTables.net](https://datatables.net/) is a JavaScript table widget bundled with thousands of admin panels, product catalogs, and B2B SaaS apps — anywhere a developer needed "a paginated, sortable, searchable table" without designing a custom API. When configured in **server-side mode**, it speaks a recognizable wire protocol you can replay with plain HTTP.
+O [DataTables.net](https://datatables.net/) é um widget JavaScript de tabela presente em milhares de painéis administrativos, catálogos de produtos e apps SaaS B2B — qualquer lugar onde um desenvolvedor precisou de "uma tabela paginada, ordenável e pesquisável" sem projetar uma API customizada. Quando configurado em **modo server-side**, ele fala um protocolo de transporte reconhecível que você pode reproduzir com HTTP puro.
 
-## When you see this
+## Quando você vir isso
 
-- POST to an endpoint with body containing `draw=N&start=N&length=N` and indexed `columns[0][data]=...&columns[0][searchable]=true&order[0][column]=0&order[0][dir]=asc`
-- Response is JSON: `{"draw": N, "recordsTotal": int, "recordsFiltered": int, "data": [[col0, col1, ...], ...]}` or `{"data": [{col_name: val, ...}, ...]}`
-- The page that hosts the table loads a `DataTables` script (often `jquery.dataTables.min.js`); view-source contains a `$('#someTable').DataTable({serverSide: true, ajax: ...})` initialization
+- POST para um endpoint com body contendo `draw=N&start=N&length=N` e campos indexados `columns[0][data]=...&columns[0][searchable]=true&order[0][column]=0&order[0][dir]=asc`
+- Resposta é JSON: `{"draw": N, "recordsTotal": int, "recordsFiltered": int, "data": [[col0, col1, ...], ...]}` ou `{"data": [{col_name: val, ...}, ...]}`
+- A página que hospeda a tabela carrega um script do `DataTables` (geralmente `jquery.dataTables.min.js`); o código-fonte contém uma inicialização `$('#someTable').DataTable({serverSide: true, ajax: ...})`
 
-## How it works
+## Como funciona
 
-The DataTables widget POSTs the table's current state (page index, sort column, search filters, column visibility) to a single endpoint. The server runs a query against the matching dataset and returns a JSON envelope with the rows for the current view plus two counts:
+O widget DataTables envia via POST o estado atual da tabela (índice da página, coluna de ordenação, filtros de busca, visibilidade de colunas) para um único endpoint. O servidor executa uma query no dataset correspondente e retorna um envelope JSON com as linhas da visualização atual mais duas contagens:
 
-- `recordsTotal` — total rows before filtering
-- `recordsFiltered` — total rows after the current filter applies (== the value you paginate against)
+- `recordsTotal` — total de linhas antes da filtragem
+- `recordsFiltered` — total de linhas depois de aplicar o filtro atual (== o valor contra o qual você faz pagination)
 
-Pagination is **offset-based**: `start` = how many rows to skip, `length` = page size. To walk the whole dataset, increment `start` by `length` until `start >= recordsFiltered`.
+A pagination é **baseada em offset**: `start` = quantas linhas pular, `length` = tamanho da página. Para percorrer o dataset inteiro, incremente `start` em `length` até `start >= recordsFiltered`.
 
-The `draw` field is an echo counter: send any integer, the server echoes it back. Used by the widget to discard out-of-order responses; for scraping it's noise.
+O campo `draw` é um contador de eco: envie qualquer inteiro, o servidor devolve o mesmo número. Usado pelo widget para descartar respostas fora de ordem; para scraping é apenas ruído.
 
-## Pattern — full table scrape
+## Padrão — scrape completo da tabela
 
 ```python
 import httpx
@@ -63,7 +63,7 @@ def iter_rows(client: httpx.Client):
             return
 ```
 
-Response `data` comes in one of two shapes:
+O campo `data` da resposta vem em um de dois formatos:
 
 ```json
 // Array-of-arrays (columns declared as positional integers in the init)
@@ -73,41 +73,41 @@ Response `data` comes in one of two shapes:
 "data": [{"id": "item-001", "name": "Example item", "category": "Example category", "price": 19.99, "updated_at": "2024-01-15"}, ...]
 ```
 
-Inspect one response to see which one you have, then pick a row parser accordingly.
+Inspecione uma resposta para ver qual formato você tem e escolha o parser de linhas de acordo.
 
-## Discovering the column names
+## Descobrindo os nomes das colunas
 
-DataTables requires the request to declare every column with the **exact name** the server expects. Get it from the page's init script:
+O DataTables exige que a requisição declare cada coluna com o **nome exato** que o servidor espera. Obtenha isso do script de inicialização da página:
 
 ```bash
 # Most useful one-liner: grep the DataTable() init out of the page source
 curl -s 'https://app.example.com/catalog' | grep -oE '\$\(["'\''](#[A-Za-z0-9_-]+)["'\'']\)\.DataTable\([^)]*\)' | head
 ```
 
-Or open devtools, search the response text for `serverSide` — the `columns: [...]` array beside it lists exactly what to send.
+Ou abra o devtools e procure `serverSide` no texto da resposta — o array `columns: [...]` ao lado lista exatamente o que enviar.
 
-## The two-step "seed then query" requirement
+## O requisito de duas etapas "seed e depois query"
 
-Some DataTables apps use a separate endpoint to **populate server-side session state** (date range, category filter, etc.) before the table will return useful results. An illustrative flow, using fictional paths:
+Alguns apps DataTables usam um endpoint separado para **popular o estado da sessão no servidor** (intervalo de datas, filtro de categoria, etc.) antes de a tabela retornar resultados úteis. Um fluxo ilustrativo, usando caminhos fictícios:
 
-1. GET the page hosting the table — collects an `ASP.NET_SessionId` / `JSESSIONID` cookie
-2. POST to `/api/catalog/filters` with the filter values → seeds the session; usually returns a small "OK" response
-3. POST to `/api/catalog/rows` (the DataTables endpoint) → now returns filtered rows for the seeded session
+1. GET na página que hospeda a tabela — coleta um cookie `ASP.NET_SessionId` / `JSESSIONID`
+2. POST para `/api/catalog/filters` com os valores de filtro → inicializa (seed) a sessão; geralmente retorna uma resposta curta "OK"
+3. POST para `/api/catalog/rows` (o endpoint DataTables) → agora retorna as linhas filtradas para a sessão inicializada
 
-Skipping step 2 makes the table return either everything (unfiltered) or zero rows, depending on the app's default. **If the response total seems wrong, suspect a missing seed step.**
+Pular a etapa 2 faz a tabela retornar tudo (sem filtro) ou zero linhas, dependendo do padrão do app. **Se o total retornado parecer errado, suspeite de uma etapa de seed ausente.**
 
-## Gotchas
+## Pegadinhas
 
-- **`recordsTotal` ≠ `recordsFiltered`.** Paginate against `recordsFiltered`. If a search is active, `recordsTotal` is the unfiltered count and is not what you want to walk.
-- **`length: -1` is "all rows"** in the official spec. Most production servers reject it or cap at the configured max. Don't rely on it.
-- **Server-side max page size varies wildly** — sometimes 25, sometimes 1000. Try a few values; if the response is shorter than `length`, you've hit the cap.
-- **Column-level `search[regex]=true` is almost always disabled server-side** — sending it just makes the filter silently no-op. Test that filters actually filter.
-- **CSRF tokens.** ASP.NET MVC and Rails apps wrap the DataTables endpoint with a CSRF token. The token name varies (`__RequestVerificationToken`, `authenticity_token`, `X-CSRF-Token` header). Get it from the page that hosts the table and echo it on every POST.
-- **Date columns may be HTML, not values.** The server frequently returns `<a href='/Detail/123'>15 Jan 2024</a>` instead of a raw date. Strip with BeautifulSoup or `re.sub(r"<[^>]+>", "", cell)` before parsing.
-- **Detail-page IDs in the row HTML.** Even if the row data looks complete, the *only* way to get the internal record ID is to extract it from the `<a href>` embedded in the first column's HTML. Plan for an N+1 fetch to the detail page.
+- **`recordsTotal` ≠ `recordsFiltered`.** Faça pagination usando `recordsFiltered`. Se houver uma busca ativa, `recordsTotal` é a contagem sem filtro e não é o que você quer percorrer.
+- **`length: -1` significa "todas as linhas"** na especificação oficial. A maioria dos servidores em produção rejeita isso ou limita ao máximo configurado. Não conte com isso.
+- **O tamanho máximo de página no servidor varia muito** — às vezes 25, às vezes 1000. Teste alguns valores; se a resposta vier menor que `length`, você atingiu o limite.
+- **`search[regex]=true` por coluna quase sempre fica desabilitado no servidor** — enviar isso só faz o filtro ser ignorado silenciosamente. Teste se os filtros realmente filtram.
+- **Tokens CSRF.** Apps ASP.NET MVC e Rails protegem o endpoint DataTables com um token CSRF. O nome do token varia (`__RequestVerificationToken`, `authenticity_token`, header `X-CSRF-Token`). Extraia da página que hospeda a tabela e reenvie em todo POST.
+- **Colunas de data podem ser HTML, não valores puros.** O servidor frequentemente retorna `<a href='/Detail/123'>15 Jan 2024</a>` em vez de uma data crua. Limpe com BeautifulSoup ou `re.sub(r"<[^>]+>", "", cell)` antes de fazer parse.
+- **IDs de página de detalhe no HTML da linha.** Mesmo que os dados da linha pareçam completos, a *única* forma de obter o ID interno do registro pode ser extrair do `<a href>` embutido no HTML da primeira coluna. Planeje uma busca N+1 para a página de detalhe.
 
-## Related
+## Relacionados
 
-- `aspnet-webforms.md` — DataTables is common on ASP.NET MVC apps; the session-seed step is the MVC analog of the WebForms multi-POST flow
-- `../discovery/devtools-workflow.md` — finding the DataTables endpoint when only the table UI is visible
-- `templated-cms-schema-drift.md` — the same DataTables-based admin template deployed across many tenants will use the same protocol but different column names
+- `aspnet-webforms.md` — DataTables é comum em apps ASP.NET MVC; a etapa de seed de sessão é o análogo MVC do fluxo de múltiplos POSTs do WebForms
+- `../discovery/devtools-workflow.md` — encontrar o endpoint DataTables quando apenas a interface da tabela está visível
+- `templated-cms-schema-drift.md` — o mesmo template administrativo baseado em DataTables implantado em vários tenants usará o mesmo protocolo, mas nomes de colunas diferentes

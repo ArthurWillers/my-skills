@@ -1,18 +1,18 @@
-# Discovery
+# Descoberta
 
-**Scope:** How to figure out *what* to scrape and *where* the data actually lives — before writing a single line of extraction code.
+**Escopo:** Como descobrir *o que* extrair e *onde* os dados realmente vivem — antes de escrever uma única linha de código de extração.
 
-When you hit a new target, start here.
+Ao encarar um novo alvo, comece por aqui.
 
-## Files
+## Arquivos
 
-| File | When to read |
+| Arquivo | Quando ler |
 |---|---|
-| `autonomous-discovery.md` | Before asking the user anything. 5-minute checklist (robots.txt, sitemaps, embedded JSON, common API paths) to find the data yourself. |
-| `google-deep-research.md` | When the user has no URL — only a topic. 4-phase workflow: 2–10 user keywords → expand to ≥12 → ≥300 Google queries → triage candidates. |
-| `link-graph-traversal.md` | When the user gives an entry URL but the data is buried inside the site. Scored BFS traversal to find the data page; tries cheap shortcuts (sitemap, search box, `site:` Google) first. |
-| `devtools-workflow.md` | When autonomous discovery fails. Step-by-step for asking the user to inspect DevTools and copy a curl. |
-| `devtools-prompts.md` | Templates for asking the user to extract a specific request from DevTools — always anchor to a visible value on the page. |
-| `har-parser.md` | How to parse a `.har` file in Python: filter the relevant entry, extract URL/headers/body, reconstruct curl. |
-| `har-driven-workflow.md` | The full 8-step workflow used to bootstrap a new scraper from a HAR file. |
-| `exhaustion-checklist.md` | Before reporting a target as blocked or impossible. Ten route families (A–J, including archives and asking for access), each needing logged evidence in a fixed attempt shape; agents may only report `stuck`, with the stuck-report format. |
+| `autonomous-discovery.md` | Antes de perguntar qualquer coisa ao usuário. Checklist de 5 minutos (robots.txt, sitemaps, JSON embutido, caminhos comuns de API) para encontrar os dados por conta própria. |
+| `google-deep-research.md` | Quando o usuário não tem uma URL — apenas um tema. Fluxo em 4 fases: 2–10 palavras-chave do usuário → expandir para ≥12 → ≥300 consultas no Google → triagem de candidatos. |
+| `link-graph-traversal.md` | Quando o usuário fornece uma URL de entrada, mas os dados estão enterrados dentro do site. Travessia BFS pontuada para encontrar a página de dados; tenta atalhos baratos (sitemap, caixa de busca, `site:` no Google) primeiro. |
+| `devtools-workflow.md` | Quando a descoberta autônoma falha. Passo a passo para pedir ao usuário que inspecione o DevTools e copie um curl. |
+| `devtools-prompts.md` | Templates para pedir ao usuário que extraia uma requisição específica do DevTools — sempre ancore em um valor visível na página. |
+| `har-parser.md` | Como fazer parse de um arquivo `.har` em Python: filtrar a entrada relevante, extrair URL/headers/body, reconstruir o curl. |
+| `har-driven-workflow.md` | O fluxo completo de 8 passos usado para inicializar um novo scraper a partir de um arquivo HAR. |
+| `exhaustion-checklist.md` | Antes de reportar um alvo como bloqueado ou impossível. Dez famílias de rotas (A–J, incluindo arquivos históricos e pedido de acesso), cada uma exigindo evidência registrada em um formato fixo de tentativa; agentes só podem reportar `stuck`, usando o formato de relatório de stuck. |

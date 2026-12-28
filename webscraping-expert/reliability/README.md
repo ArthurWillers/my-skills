@@ -1,14 +1,14 @@
-# Reliability
+# Confiabilidade
 
-**Scope:** Making extractions survive at scale. Concurrency, resume after crash, idempotent re-runs, retry policies, progress monitoring.
+**Escopo:** Fazer extrações sobreviverem em escala. Concorrência, retomada após falha, execuções idempotentes, políticas de retry, monitoramento de progresso.
 
-If you're scraping >100 records or the job will be scheduled, read this folder.
+Se você estiver fazendo scraping de >100 registros ou se o job for agendado, leia esta pasta.
 
-## Files
+## Arquivos
 
-| File | Contents |
+| Arquivo | Conteúdo |
 |---|---|
-| `concurrency-curl-cffi.md` | When to parallelize, how to ask the user before doing it, ThreadPool patterns, rate limiting. Plus specific gotcha: `curl_cffi.Session` serializes — need per-thread sessions with `threading.local()` for true parallelism. |
-| `resumable-extraction.md` | Checkpoint system, incremental `.jsonl` writes, restart-without-data-loss patterns. |
-| `idempotent-runs.md` | Load known IDs from destination on startup, skip fetches for records already present. First-run vs subsequent-run trade-offs. |
-| `live-monitor.md` | Real-time progress dashboard via stdlib HTTP server + browser polling. |
+| `concurrency-curl-cffi.md` | Quando paralelizar, como perguntar ao usuário antes de fazer isso, padrões de ThreadPool, rate limit. Além da pegadinha específica: `curl_cffi.Session` serializa — precisa de sessões por thread com `threading.local()` para paralelismo real. |
+| `resumable-extraction.md` | Sistema de checkpoint, escritas incrementais em `.jsonl`, padrões de reinício sem perda de dados. |
+| `idempotent-runs.md` | Carregar IDs conhecidos do destino na inicialização, pular buscas para registros já presentes. Trade-offs entre primeira execução e execuções subsequentes. |
+| `live-monitor.md` | Dashboard de progresso em tempo real via servidor HTTP da stdlib + polling no navegador. |

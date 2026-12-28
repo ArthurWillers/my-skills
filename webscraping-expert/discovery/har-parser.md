@@ -1,44 +1,44 @@
-# HAR File Parser & Analysis
+# Parser e Análise de Arquivos HAR
 
-## What is a HAR file
+## O que é um arquivo HAR
 
-HAR (HTTP Archive) is a JSON format that records **every network request and response** made by the browser during a session. It is the most complete way to share browser network activity.
+HAR (HTTP Archive) é um formato JSON que registra **toda requisição e resposta de rede** feita pelo navegador durante uma sessão. É a forma mais completa de compartilhar a atividade de rede do navegador.
 
-A HAR file contains, for each request:
-- Full request URL, method, query parameters
-- All request headers (User-Agent, Cookie, Authorization, sec-ch-ua, sec-fetch-*, etc.)
-- Request body (POST data, JSON payload)
-- All response headers (Set-Cookie, Content-Type, Cache-Control, etc.)
-- Full response body (HTML, JSON, CSS, etc.)
-- Timing data (blocked, DNS, SSL, connect, wait, receive)
-- Cookies sent and received
+Um arquivo HAR contém, para cada requisição:
+- URL completa da requisição, método, parâmetros de query
+- Todos os headers da requisição (User-Agent, Cookie, Authorization, sec-ch-ua, sec-fetch-*, etc.)
+- Corpo da requisição (dados POST, payload JSON)
+- Todos os headers da resposta (Set-Cookie, Content-Type, Cache-Control, etc.)
+- Corpo completo da resposta (HTML, JSON, CSS, etc.)
+- Dados de tempo (blocked, DNS, SSL, connect, wait, receive)
+- Cookies enviados e recebidos
 
-**When to ask for a HAR instead of a curl:**
-- The site makes multiple requests to work (login → token → data)
-- You need to see all requests including static assets (reveals API structure)
-- The user isn't technical enough to find a specific request in DevTools
-- You want to verify what auth tokens the site uses
-
----
-
-## How to export a HAR
-
-Ask the user:
-```
-To capture all network requests, please:
-1. Open Chrome → DevTools (F12) → Network tab
-2. ☑ Check "Preserve log"
-3. Navigate to the target page and interact with it (load data, apply filters, etc.)
-4. Click the **download icon** (↓) in the Network toolbar → **"Export HAR (sanitized)..."**
-   - If sanitization strips something I need (e.g. `Cookie` / `Authorization` headers), right-click anywhere in the request list → **"Save all as HAR with content"** for the unsanitized version
-5. Save the .har file and share it with me
-
-The HAR will contain every request + response, including authentication tokens and cookies (when using the unsanitized export).
-```
+**Quando pedir um HAR em vez de um curl:**
+- O site faz múltiplas requisições para funcionar (login → token → dados)
+- Você precisa ver todas as requisições, incluindo assets estáticos (revela a estrutura da API)
+- O usuário não tem perfil técnico suficiente para encontrar uma requisição específica no DevTools
+- Você quer verificar quais tokens de autenticação o site usa
 
 ---
 
-## HAR analyzer — extract all useful requests
+## Como exportar um HAR
+
+Peça ao usuário:
+```
+Para capturar todas as requisições de rede, por favor:
+1. Abra o Chrome → DevTools (F12) → aba Network
+2. ☑ Marque "Preserve log"
+3. Navegue até a página alvo e interaja com ela (carregue dados, aplique filtros, etc.)
+4. Clique no **ícone de download** (↓) na barra do Network → **"Export HAR (sanitized)..."**
+   - Se a sanitização remover algo de que eu preciso (ex.: headers `Cookie` / `Authorization`), clique com o botão direito em qualquer lugar da lista de requisições → **"Save all as HAR with content"** para obter a versão sem sanitização
+5. Salve o arquivo .har e compartilhe comigo
+
+O HAR vai conter cada requisição + resposta, incluindo tokens de autenticação e cookies (ao usar a exportação sem sanitização).
+```
+
+---
+
+## Analisador de HAR — extraia todas as requisições úteis
 
 ```python
 import json
@@ -167,7 +167,7 @@ class HarParser:
 
 ---
 
-## Usage workflow
+## Fluxo de uso
 
 ```python
 from pathlib import Path
@@ -206,28 +206,28 @@ r = session.request(
 
 ---
 
-## What a HAR captures vs. a single curl
+## O que um HAR captura vs. um único curl
 
-| Information | HAR | curl |
+| Informação | HAR | curl |
 |---|---|---|
-| All requests in session | ✅ | ❌ (one request only) |
-| Response body | ✅ | ❌ |
-| All cookies (request + Set-Cookie) | ✅ | Partial |
-| Auth token extraction | ✅ | ❌ |
-| Request timing | ✅ | ❌ |
-| All headers | ✅ | ✅ |
-| Session flow (login → data) | ✅ | ❌ |
-| Easy to share | ✅ | ✅ |
+| Todas as requisições da sessão | ✅ | ❌ (apenas uma requisição) |
+| Corpo da resposta | ✅ | ❌ |
+| Todos os cookies (requisição + Set-Cookie) | ✅ | Parcial |
+| Extração de token de autenticação | ✅ | ❌ |
+| Timing das requisições | ✅ | ❌ |
+| Todos os headers | ✅ | ✅ |
+| Fluxo de sessão (login → dados) | ✅ | ❌ |
+| Fácil de compartilhar | ✅ | ✅ |
 
-**Conclusion:** HAR is strictly more informative than a curl. Always prefer it when:
-- The site requires a multi-step session (login → token → data)
-- You're not sure which of many requests has the data
-- You want to extract cookies and replicate the session
+**Conclusão:** o HAR é estritamente mais informativo do que um curl. Sempre prefira HAR quando:
+- O site exige uma sessão em múltiplas etapas (login → token → dados)
+- Você não tem certeza de qual entre muitas requisições contém os dados
+- Você quer extrair cookies e replicar a sessão
 
 ---
 
-## Privacy note
+## Nota de privacidade
 
-HAR files contain **all cookies and tokens from the session**, including auth credentials. Remind the user:
+Arquivos HAR contêm **todos os cookies e tokens da sessão**, incluindo credenciais de autenticação. Lembre o usuário:
 
-> "HAR files contain your session cookies. Don't share them publicly or commit to git. I'll use them locally to build the extractor and then discard them from the conversation."
+> "Arquivos HAR contêm seus cookies de sessão. Não os compartilhe publicamente nem faça commit no git. Vou usá-los localmente para construir o extrator e depois descartá-los da conversa."

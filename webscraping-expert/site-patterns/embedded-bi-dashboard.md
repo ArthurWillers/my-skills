@@ -1,29 +1,29 @@
-# Embedded BI dashboard
+# Dashboard de BI embarcado
 
-A pattern that recurs whenever someone publishes a "public dashboard" without a documented API — corporate KPI boards, government open-data dashboards, election results, COVID-style trackers, real-estate analytics. The page is an iframe (or first-party embed) of a hosted BI product: Microsoft Power BI public reports, Tableau Public, Looker Studio (formerly Google Data Studio), Metabase public dashboards, Apache Superset embeds, Mode public reports.
+Um padrão que se repete sempre que alguém publica um "dashboard público" sem API documentada — painéis corporativos de KPI, dashboards governamentais de dados abertos, resultados eleitorais, rastreadores estilo COVID, analytics imobiliário. A página é um iframe (ou embed first-party) de um produto de BI hospedado: relatórios públicos do Microsoft Power BI, Tableau Public, Looker Studio (antigo Google Data Studio), dashboards públicos do Metabase, embeds do Apache Superset, relatórios públicos do Mode.
 
-These products share an architectural shape: a thin SPA shell that loads a binary visualization runtime, talks to a vendor query endpoint over HTTP/WebSocket, and renders the result into canvases and virtualized DOM lists. There is **no official scraping API**. Two viable techniques work across vendors.
+Esses produtos compartilham um formato arquitetural: um shell SPA fino que carrega um runtime binário de visualização, conversa com um endpoint de query do fornecedor via HTTP/WebSocket e renderiza o resultado em canvases e listas de DOM virtualizadas. **Não existe API oficial de scraping**. Duas técnicas viáveis funcionam entre fornecedores.
 
-## When you see this
+## Quando você vir isso
 
-- URL like `app.<vendor>.com/view?r=<token>`, `public.<vendor>.com/views/<workbook>/<sheet>`, `<host>/public/dashboard/<uuid>`, `lookerstudio.google.com/embed/reporting/<id>`, or the parent page contains an `<iframe>` to such a URL
-- View-source nearly empty + a single `<div>` mount point + a big JS bundle from a CDN owned by the BI vendor
-- DOM has visual containers identifiable by ARIA: `role="group"` with `aria-label="<report-or-visual-name>"`, classes like `*-slicer`, `*-card`, `*-visual`, `.slicerText`, `.visual-container`
-- After hydration, the page POSTs to a `/querydata`, `/render-tooltip-server`, `/api/v1/query`, `/dataset/query`, or vendor-named endpoint and the response is a binary or compact-JSON blob (not human-readable rows)
-- Often a `<canvas>` element draws the chart rather than HTML elements
+- URL como `app.<vendor>.com/view?r=<token>`, `public.<vendor>.com/views/<workbook>/<sheet>`, `<host>/public/dashboard/<uuid>`, `lookerstudio.google.com/embed/reporting/<id>`, ou a página pai contém um `<iframe>` apontando para uma URL desse tipo
+- Código-fonte quase vazio + um único ponto de montagem `<div>` + um bundle JS grande vindo de uma CDN pertencente ao fornecedor de BI
+- O DOM tem contêineres visuais identificáveis por ARIA: `role="group"` com `aria-label="<report-or-visual-name>"`, classes como `*-slicer`, `*-card`, `*-visual`, `.slicerText`, `.visual-container`
+- Após a hidratação, a página faz POST para `/querydata`, `/render-tooltip-server`, `/api/v1/query`, `/dataset/query` ou um endpoint nomeado pelo fornecedor, e a resposta é um blob binário ou JSON compacto (não linhas legíveis por humanos)
+- Frequentemente um elemento `<canvas>` desenha o gráfico em vez de elementos HTML
 
-## How it works
+## Como funciona
 
-The BI runtime downloads a **report definition** (visuals, layout, queries) once, then issues query requests for each visual. The frontend never serializes the data to HTML — it draws into canvases and virtualizes lists. Two consequences:
+O runtime de BI baixa uma **definição de relatório** (visuais, layout, queries) uma vez e depois dispara requisições de query para cada visual. O frontend nunca serializa os dados em HTML — ele desenha em canvases e virtualiza listas. Duas consequências:
 
-1. The full data set is **never present in the DOM at once**. Only the slice currently scrolled into view is rendered.
-2. The query responses use **compact, typed formats** to minimize bytes — repeated values are dictionary-encoded, dates are epoch numbers, numbers may be tagged with type discriminators.
+1. O conjunto completo de dados **nunca está presente no DOM de uma só vez**. Apenas a fatia atualmente visível na rolagem é renderizada.
+2. As respostas de query usam **formatos compactos e tipados** para minimizar bytes — valores repetidos são codificados em dicionário, datas são números epoch, números podem vir marcados com discriminadores de tipo.
 
-## Two techniques
+## Duas técnicas
 
-### (a) Intercept the structured query response (preferred when feasible)
+### (a) Interceptar a resposta estruturada da query (preferida quando viável)
 
-Far cheaper and more accurate than DOM scraping. Drive a real browser to the dashboard, register a network listener on the visualization query endpoint, parse the structured response.
+Muito mais barata e precisa do que fazer scraping do DOM. Conduza um navegador real até o dashboard, registre um listener de rede no endpoint de query da visualização e faça parse da resposta estruturada.
 
 ```python
 from playwright.sync_api import sync_playwright
@@ -51,13 +51,13 @@ with sync_playwright() as p:
     browser.close()
 ```
 
-The captured payload is the source of truth. Decode it according to the vendor's wire format — see "Wire formats" below.
+O payload capturado é a fonte da verdade. Decodifique-o de acordo com o formato de transporte do fornecedor — veja "Formatos de transporte (wire formats)" abaixo.
 
-### (b) DOM scrape with virtual-scroll handling (when no usable query response exists)
+### (b) Scrape do DOM com tratamento de virtual-scroll (quando não existir resposta de query utilizável)
 
-When the visualization is rendered to canvas (no DOM data at all) the intercept path is your only option. When the visualization is a virtualized **list** (DOM exists but only for visible rows), you can scroll it to load every row and read them out.
+Quando a visualização é renderizada em canvas (sem dado algum no DOM), o caminho de interceptação é sua única opção. Quando a visualização é uma **lista** virtualizada (o DOM existe, mas só para linhas visíveis), você pode rolar a lista para carregar cada linha e lê-las.
 
-The non-obvious part: the scroll happens inside a **specific inner element** the runtime virtualizes against, not the page or the visual container. Look for class names like `.scrollbar-inner`, `.scroll-content`, `.virtual-scroll`, `[data-virtuoso-scroller="true"]`.
+A parte menos óbvia: a rolagem acontece dentro de um **elemento interno específico** sobre o qual o runtime faz virtualização, e não na página nem no contêiner visual. Procure classes como `.scrollbar-inner`, `.scroll-content`, `.virtual-scroll`, `[data-virtuoso-scroller="true"]`.
 
 ```python
 SCROLL_TARGET = ".scrollbar-inner .scroll-content"  # vendor-dependent
@@ -75,45 +75,45 @@ while True:
         rows.append(v)
 ```
 
-Stop when scrolling for several iterations yields no new rows. This is fragile against vendor updates — the intercept path (a) is preferred when available.
+Pare quando rolar por várias iterações não trouxer nenhuma linha nova. Essa abordagem é frágil diante de atualizações do fornecedor — o caminho de interceptação (a) é preferido quando disponível.
 
-## Wire formats
+## Formatos de transporte (wire formats)
 
-Each vendor encodes the response differently. Be prepared to write a small decoder.
+Cada fornecedor codifica a resposta de um jeito diferente. Prepare-se para escrever um pequeno decodificador.
 
 **Microsoft Power BI (DSR — Data Set Result):**
-- Response body has nested `results[*].result.data.dsr.DS[*].PH[*].DM0[]` arrays
-- Each `DM0[i]` is a row encoded with `C` (column values), `R` (repeat mask), `Ø` (null mask)
-- Column types are declared in `descriptor.Select` — `1`=string, `2`=currency, `3`=float, `7`=datetime (epoch ms), `13`=decimal with trailing `D` literal
-- Repeat encoding: when `C` is missing or `R` indicates "reuse previous", look back to the prior row for the value
+- O body da resposta tem arrays aninhados `results[*].result.data.dsr.DS[*].PH[*].DM0[]`
+- Cada `DM0[i]` é uma linha codificada com `C` (valores das colunas), `R` (máscara de repetição), `Ø` (máscara de nulo)
+- Os tipos das colunas são declarados em `descriptor.Select` — `1`=string, `2`=currency, `3`=float, `7`=datetime (epoch ms), `13`=decimal com sufixo literal `D`
+- Codificação de repetição: quando `C` está ausente ou `R` indica "reutilizar anterior", volte para a linha anterior para obter o valor
 
-**Tableau:** server-side rendering with HTML/JSON hybrid; query responses include `secondaryInfo.presModelMap` trees. Tableau's public viz API is documented enough that purpose-built libraries (`tableauscraper`, `TableauScraper`) exist and are usually worth using rather than rolling your own. **Full Tableau playbook (bootstrapSession + tableauscraper session handoff + filter enumeration): `tableau-public.md`.**
+**Tableau:** renderização server-side com híbrido HTML/JSON; respostas de query incluem árvores `secondaryInfo.presModelMap`. A API pública de visualização do Tableau é documentada o suficiente para existirem bibliotecas dedicadas (`tableauscraper`, `TableauScraper`), que geralmente valem mais a pena do que implementar tudo do zero. **Playbook completo do Tableau (bootstrapSession + repasse de sessão para tableauscraper + enumeração de filtros): `tableau-public.md`.**
 
-**Looker Studio / Metabase / Superset:** the public dashboard format tends to be more straightforward JSON (`{"rows": [{"col0": ..., "col1": ...}, ...], "cols": [...]}`). Decode is usually trivial once you find the right endpoint.
+**Looker Studio / Metabase / Superset:** o formato de dashboard público tende a ser JSON mais direto (`{"rows": [{"col0": ..., "col1": ...}, ...], "cols": [...]}`). A decodificação costuma ser trivial depois que você encontra o endpoint certo.
 
-If you find yourself reverse-engineering Power BI DSR from scratch, look first for `python-powerbiclient`, `pbi-tools`, or community parsers; the format is annoying enough that most scrapers have published their decoder.
+Se você se pegar fazendo engenharia reversa do DSR do Power BI do zero, procure primeiro por `python-powerbiclient`, `pbi-tools` ou parsers da comunidade; o formato é chato o bastante para a maioria dos scrapers já ter publicado seu decodificador.
 
-## Authentication-less embeds
+## Embeds sem autenticação
 
-Public/shared dashboards usually have no auth — the embed token in the URL (`?r=`, `?token=`, `?share=`) is the credential, signed at publish time. Treat it as a long-lived API key:
+Dashboards públicos/compartilhados geralmente não exigem autenticação — o token de embed na URL (`?r=`, `?token=`, `?share=`) é a credencial, assinada no momento da publicação. Trate-o como uma chave de API de longa duração:
 
-- It does not rotate unless the dashboard owner regenerates the share link
-- It works from any IP; no Referer / Origin enforcement in most cases
-- Some vendors restrict by domain when the dashboard is "embedded in" rather than "shared by link" — check by hitting the embed URL directly with curl and seeing if you get an HTML shell back
+- Ele não rotaciona a menos que o dono do dashboard gere novamente o link de compartilhamento
+- Funciona de qualquer IP; sem restrição de Referer / Origin na maioria dos casos
+- Alguns fornecedores restringem por domínio quando o dashboard é "embarcado em" em vez de "compartilhado por link" — verifique chamando a URL do embed diretamente com curl e vendo se você recebe um shell HTML de volta
 
-## Gotchas
+## Pegadinhas
 
-- **Canvas-only visuals have no scrapable DOM at all.** If `document.querySelectorAll(".some-row")` returns zero from devtools while the chart visibly shows hundreds of points, the data is in a canvas. The only path is intercepting the query response.
-- **Slicer / filter dropdowns lazy-load via virtual scroll.** A dropdown showing "2 of 142" items will only have 2 in the DOM. Open the dropdown, scroll its inner virtualization target, accumulate.
-- **Query endpoints accept stateful continuation tokens.** If you replay a captured POST body literally, you may get a 400 or a stale snapshot — the body often contains a session-scoped query ID. Capture fresh each run, don't pin payloads across days.
-- **Response bodies can be 10–100 MB** for a full dashboard's data. Decode incrementally; don't load the whole JSON into a single Python dict if memory is tight.
-- **Date columns: epoch milliseconds, but sometimes shifted to a vendor epoch.** Some BI products emit dates as "days since 1899-12-30" (Excel epoch) or similar. Verify against a known date in the visible UI before trusting bulk decode.
-- **The same dashboard can re-render differently on different viewport sizes** (responsive layout). When using technique (b), set a fixed `viewport={"width": 1920, "height": 1080}` to make scrolls predictable.
-- **Rate limits are real but undocumented.** Hammering the query endpoint typically triggers 429s after a few hundred requests/minute. Throttle to ~1 query/sec by default.
+- **Visuais somente em canvas não têm DOM raspável algum.** Se `document.querySelectorAll(".some-row")` retorna zero no devtools enquanto o gráfico mostra visivelmente centenas de pontos, os dados estão em um canvas. O único caminho é interceptar a resposta da query.
+- **Dropdowns de slicer / filtro carregam sob demanda via virtual scroll.** Um dropdown mostrando "2 of 142" itens terá apenas 2 no DOM. Abra o dropdown, role seu alvo interno de virtualização e acumule.
+- **Endpoints de query aceitam tokens de continuação stateful.** Se você reproduzir literalmente um body de POST capturado, pode receber 400 ou um snapshot obsoleto — o body frequentemente contém um ID de query vinculado à sessão. Capture novamente em cada execução, não fixe payloads entre dias.
+- **Os bodies de resposta podem ter de 10 a 100 MB** para os dados completos de um dashboard. Decodifique de forma incremental; não carregue o JSON inteiro em um único dict Python se a memória estiver apertada.
+- **Colunas de data: milissegundos epoch, mas às vezes deslocados para um epoch do fornecedor.** Alguns produtos de BI emitem datas como "dias desde 1899-12-30" (epoch do Excel) ou similar. Valide contra uma data conhecida na interface visível antes de confiar na decodificação em massa.
+- **O mesmo dashboard pode renderizar diferente em tamanhos de viewport diferentes** (layout responsivo). Ao usar a técnica (b), defina um `viewport={"width": 1920, "height": 1080}` fixo para tornar as rolagens previsíveis.
+- **Rate limits são reais, mas não documentados.** Bombardeios no endpoint de query tipicamente disparam 429s depois de algumas centenas de requisições/minuto. Limite para ~1 query/seg por padrão.
 
-## Related
+## Relacionados
 
-- `spa-frameworks.md` — the dashboard's outer page is an SPA; finding the query endpoint follows the same workflow
-- `../browser-automation/browser-techniques.md` — when you need a real browser to bootstrap the embed and capture responses
-- `../discovery/har-driven-workflow.md` — capturing the query endpoint and response shape from a real session
-- `graphql.md` — some BI vendors use GraphQL as their query transport; the playbook there applies
+- `spa-frameworks.md` — a página externa do dashboard é uma SPA; encontrar o endpoint de query segue o mesmo fluxo
+- `../browser-automation/browser-techniques.md` — quando você precisa de um navegador real para inicializar o embed e capturar respostas
+- `../discovery/har-driven-workflow.md` — capturar o endpoint de query e o formato de resposta de uma sessão real
+- `graphql.md` — alguns fornecedores de BI usam GraphQL como transporte de query; o playbook de lá se aplica

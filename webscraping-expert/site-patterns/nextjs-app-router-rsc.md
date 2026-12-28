@@ -1,22 +1,22 @@
-# Next.js — App Router & React Server Components (RSC)
+# Next.js — App Router e React Server Components (RSC)
 
-Next.js is not one scraping problem. There are **three distinct data-delivery shapes** depending on which router the site uses, and the popular `__NEXT_DATA__` trick only covers the oldest one. Modern Next.js (App Router, default since Next 13) streams **React Server Component "flight" data** — a format the classic playbooks miss entirely.
+Next.js não é um único problema de scraping. Existem **três formatos distintos de entrega de dados** dependendo de qual router o site usa, e o truque popular do `__NEXT_DATA__` cobre apenas o mais antigo. O Next.js moderno (App Router, padrão desde o Next 13) faz streaming de dados **React Server Component "flight"** — um formato que os playbooks clássicos ignoram completamente.
 
-## When you see this
+## Quando você vê isso
 
-- Page source contains `self.__next_f.push([...])` script calls → **App Router (flight data)**.
-- Requests with header `RSC: 1` and `Accept: text/x-component` → **App Router RSC endpoint**.
-- A `<script id="__NEXT_DATA__" type="application/json">` blob → **Pages Router** (older).
-- `/_next/data/<buildId>/<path>.json` requests → **Pages Router** JSON endpoint.
-- `_next/static/...` chunks, `next/dist` in bundles → it's Next.js of some flavor.
+- O código-fonte da página contém chamadas de script `self.__next_f.push([...])` → **App Router (dados flight)**.
+- Requisições com header `RSC: 1` e `Accept: text/x-component` → **endpoint RSC do App Router**.
+- Um bloco `<script id="__NEXT_DATA__" type="application/json">` → **Pages Router** (mais antigo).
+- Requisições `/_next/data/<buildId>/<path>.json` → endpoint JSON do **Pages Router**.
+- Chunks `_next/static/...`, `next/dist` nos bundles → é algum sabor de Next.js.
 
 ---
 
-## The three shapes
+## Os três formatos
 
-### 1. Pages Router — `__NEXT_DATA__` (the well-known one)
+### 1. Pages Router — `__NEXT_DATA__` (o mais conhecido)
 
-The initial props are a single JSON blob in the HTML:
+As props iniciais vêm em um único bloco JSON no HTML:
 
 ```python
 import re, json
@@ -29,7 +29,7 @@ props = data["props"]["pageProps"]           # your data usually lives here
 build_id = data["buildId"]                    # reuse for the JSON endpoint
 ```
 
-**Subsequent pages** (client navigations) fetch a stable JSON endpoint — often the cleanest bulk path:
+**Páginas subsequentes** (navegações no cliente) buscam um endpoint JSON estável — geralmente o caminho mais limpo para coleta em volume:
 
 ```python
 # GET https://site.com/_next/data/<buildId>/<locale>/<path>.json?<routeParams>
@@ -37,18 +37,18 @@ r = requests.get(f"https://site.com/_next/data/{build_id}/en/products/{slug}.jso
 page_props = r.json()["pageProps"]
 ```
 
-Gotcha: `buildId` **rotates on every deploy**. Re-scrape it from a fresh HTML page when the endpoint 404s.
+Pegadinha: o `buildId` **rotaciona a cada deploy**. Colete-o novamente de uma página HTML fresca quando o endpoint retornar 404.
 
-### 2. App Router — inline flight data (`self.__next_f.push`)
+### 2. App Router — dados flight inline (`self.__next_f.push`)
 
-App Router serializes server-component output as a **flight stream**, chunked across many inline scripts:
+O App Router serializa a saída de server components como um **flight stream**, fragmentado em vários scripts inline:
 
 ```html
 <script>self.__next_f.push([1,"a:[\"$\",\"div\",null,{...escaped JSON...}]"])</script>
 <script>self.__next_f.push([1,"b:{\"reviews\":[...]}"])</script>
 ```
 
-Reassemble the chunks, then dig out the payload:
+Remonte os chunks e depois extraia o payload:
 
 ```python
 import re, json
@@ -63,18 +63,18 @@ flight = extract_next_flight(html)
 # The flight buffer is line-oriented: "<id>:<json-or-ref>". Find the object you need.
 ```
 
-The flight buffer isn't a single JSON document — it's a stream of `id:value` rows where values reference each other. Two robust ways to get your data out:
+O buffer flight não é um documento JSON único — é um stream de linhas `id:value` em que os valores referenciam uns aos outros. Duas formas robustas de extrair seus dados:
 
-**(a) Targeted regex** for a known key when you just need one object:
+**(a) Regex direcionada** para uma chave conhecida quando você precisa apenas de um objeto:
 ```python
 m = re.search(r'"reviews":(\[.*?\])(?=,"[a-zA-Z_]+":)', flight)
 ```
 
-**(b) Balanced-brace scan** — the reliable way to lift a complete nested object/array out of a noisy stream (see snippet below).
+**(b) Varredura de chaves balanceadas** — a forma confiável de extrair um objeto/array aninhado completo de um stream ruidoso (veja o snippet abaixo).
 
-### 3. App Router — the RSC endpoint (`text/x-component`)
+### 3. App Router — o endpoint RSC (`text/x-component`)
 
-Client navigations in App Router re-request the *same URL* with RSC headers and get back a raw flight stream (no HTML wrapper). You can call it directly:
+Navegações no cliente no App Router requisitam novamente a *mesma URL* com headers RSC e recebem de volta um flight stream bruto (sem wrapper HTML). Você pode chamá-lo diretamente:
 
 ```python
 from curl_cffi import requests
@@ -91,14 +91,14 @@ r = requests.get("https://site.com/products?page=2", headers=headers, impersonat
 flight = r.text                          # same flight format as the inline chunks
 ```
 
-- Header casing matters to some deployments (`RSC`, `Next-Router-State-Tree`, `Next-Url`).
-- **This is often the pagination unlock**: the App Router page may ignore `?page=2` on a plain HTML GET but honor it on the RSC request with the right router-state tree.
+- A capitalização dos headers importa em alguns deploys (`RSC`, `Next-Router-State-Tree`, `Next-Url`).
+- **Muitas vezes isso destrava a pagination**: a página App Router pode ignorar `?page=2` em um GET HTML simples, mas respeitá-lo na requisição RSC com o `Next-Router-State-Tree` correto.
 
 ---
 
-## Balanced-brace extraction (essential for flight streams)
+## Extração por chaves balanceadas (essencial para flight streams)
 
-Regex can't reliably match nested braces. When you know a key but the value is a deep object, scan for the matching close:
+Regex não consegue casar chaves aninhadas de forma confiável. Quando você conhece uma chave, mas o valor é um objeto profundo, faça a varredura até o fechamento correspondente:
 
 ```python
 def extract_json_after_key(text: str, key: str):
@@ -131,28 +131,28 @@ def extract_json_after_key(text: str, key: str):
 
 ---
 
-## Escalation order for a Next.js target
+## Ordem de escalonamento para um alvo Next.js
 
-1. **Pages Router?** Use `_next/data/<buildId>/...json` — cleanest, most stable.
-2. **App Router?** Try the **RSC endpoint** (`Accept: text/x-component` + `RSC:1` + router-state) — you get JSON-ish flight directly, no HTML parsing.
-3. Else parse **inline `self.__next_f.push`** flight from the HTML.
-4. Only if all fail (data truly renders client-side from opaque state) → headless browser + network listener (`browser-automation/`).
-
----
-
-## Gotchas
-
-- **`buildId` rotates on deploy** — re-harvest from fresh HTML on 404.
-- **Router-state tree is required and finicky** for RSC requests — capture a real one from DevTools/HAR (Copy as cURL on a client navigation), don't hand-build it.
-- **Flight chunks are JS string literals**, doubly-escaped. Unescape with `json.loads('"' + chunk + '"')`, not naive `replace('\\"', '"')`.
-- **Client-side vs server-side filtering:** many Next.js sites return the *same* payload regardless of `?sort=`/`?filter=` query params and re-order in the browser. Confirm a param actually changes the server response before building pagination around it — on some review sites the rating/sort params are purely client-side, returning the same 25 records every time.
-- **Cloudflare/DataDome often sit in front** — get past the wall first (see `anti-bot/anti-bot-vendors.md`), then parse.
+1. **Pages Router?** Use `_next/data/<buildId>/...json` — mais limpo e mais estável.
+2. **App Router?** Tente o **endpoint RSC** (`Accept: text/x-component` + `RSC:1` + router-state) — você recebe o flight quase-JSON diretamente, sem parsear HTML.
+3. Caso contrário, parseie o flight **inline `self.__next_f.push`** do HTML.
+4. Só se tudo falhar (dados realmente renderizados no cliente a partir de estado opaco) → navegador headless + listener de rede (`browser-automation/`).
 
 ---
 
-## Related
+## Pegadinhas
 
-- `site-patterns/spa-frameworks.md` — general SPA embedded-state extraction
-- `discovery/har-driven-workflow.md` — capture the real RSC request + router-state
-- `anti-bot/anti-bot-vendors.md` — Cloudflare/DataDome usually guard these sites
-- `parsing/README.md` — turning extracted JSON into bronze rows
+- **`buildId` rotaciona no deploy** — colete novamente de um HTML fresco ao receber 404.
+- **Router-state tree é obrigatório e sensível** em requisições RSC — capture um real pelo DevTools/HAR (Copy as cURL em uma navegação no cliente), não monte na mão.
+- **Chunks flight são strings literais JS**, duplamente escapadas. Faça o unescape com `json.loads('"' + chunk + '"')`, não com um `replace('\\"', '"')` ingênuo.
+- **Filtragem client-side vs server-side:** muitos sites Next.js retornam o *mesmo* payload independentemente dos query params `?sort=`/`?filter=` e reordenam no navegador. Confirme que um parâmetro realmente altera a resposta do servidor antes de montar a pagination em torno dele — em alguns sites de avaliações os parâmetros de nota/ordenação são puramente client-side, retornando os mesmos 25 registros toda vez.
+- **Cloudflare/DataDome costumam ficar na frente** — passe pela barreira primeiro (veja `anti-bot/anti-bot-vendors.md`), depois parseie.
+
+---
+
+## Relacionados
+
+- `site-patterns/spa-frameworks.md` — extração geral de estado embutido em SPAs
+- `discovery/har-driven-workflow.md` — capturar a requisição RSC real + router-state
+- `anti-bot/anti-bot-vendors.md` — Cloudflare/DataDome geralmente protegem esses sites
+- `parsing/README.md` — transformar o JSON extraído em linhas bronze

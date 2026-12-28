@@ -1,38 +1,38 @@
-# HAR-driven workflow
+# Fluxo orientado a HAR
 
-The fastest path from "user has a target site" to "working scraper" is almost always: ask for a `.har` file, then mechanically reverse-engineer it. This workflow consistently saves hours vs. probing blind.
+O caminho mais rápido de "o usuário tem um site alvo" para "scraper funcionando" é quase sempre: peça um arquivo `.har` e faça engenharia reversa de forma mecânica. Este fluxo economiza horas consistentemente em comparação a testar às cegas.
 
-## When to use this workflow
+## Quando usar este fluxo
 
-- Target requires login, multi-step navigation, or has hidden auth
-- Plain `requests` returns 403 / Cloudflare / "Error" page
-- Site is an SPA where API calls aren't visible in the URL
-- Target uses any kind of stateful session (cookies, CSRF tokens, VIEWSTATE)
-- You can't predict the API URL ahead of time
+- O alvo exige login, navegação em múltiplas etapas ou tem autenticação oculta
+- Um `requests` simples retorna 403 / Cloudflare / página de "Error"
+- O site é uma SPA em que as chamadas de API não ficam visíveis na URL
+- O alvo usa qualquer tipo de sessão stateful (cookies, tokens CSRF, VIEWSTATE)
+- Você não consegue prever a URL da API de antemão
 
-For simple GET-the-page sites, you don't need a HAR — just `requests` + BeautifulSoup.
+Para sites simples de GET na página, você não precisa de um HAR — basta `requests` + BeautifulSoup.
 
-## Step 1 — Ask the user to produce a HAR
+## Passo 1 — Peça ao usuário para gerar um HAR
 
-Be specific about what to capture:
+Seja específico sobre o que capturar:
 
 ```
-Please record a HAR file of the data you want to scrape:
+Por favor, grave um arquivo HAR dos dados que você quer extrair:
 
-1. Open the target in Chrome (or Firefox)
-2. DevTools → Network tab → ☑ Preserve log → ☐ Disable cache
-3. Refresh the page once with DevTools open
-4. Perform the exact interaction you want to scrape (apply filters, click into a record, etc.)
-5. Click the **download icon** (↓) in the Network toolbar → **"Export HAR (sanitized)..."**
-   - If you need raw cookies / `Authorization` headers preserved, right-click in the request list → **"Save all as HAR with content"** instead
-6. Send me the .har file
+1. Abra o alvo no Chrome (ou Firefox)
+2. DevTools → aba Network → ☑ Preserve log → ☐ Disable cache
+3. Recarregue a página uma vez com o DevTools aberto
+4. Execute exatamente a interação que deseja extrair (aplicar filtros, clicar em um registro, etc.)
+5. Clique no **ícone de download** (↓) na barra do Network → **"Export HAR (sanitized)..."**
+   - Se precisar preservar cookies brutos / headers `Authorization`, clique com o botão direito na lista de requisições → **"Save all as HAR with content"**
+6. Envie o arquivo .har para mim
 ```
 
-A good HAR captures everything: every request, every response body, all cookies, all headers, full TLS info. Strictly more useful than a single curl.
+Um bom HAR captura tudo: cada requisição, cada corpo de resposta, todos os cookies, todos os headers, informações completas de TLS. Estritamente mais útil do que um único curl.
 
-## Step 2 — Initial inventory
+## Passo 2 — Inventário inicial
 
-Open the HAR in Python and list the unique server-side requests (filter out assets):
+Abra o HAR em Python e liste as requisições únicas ao servidor (filtre assets):
 
 ```python
 import json
@@ -60,11 +60,11 @@ for entry in har["log"]["entries"]:
         print(f"  {method:5s} {status:3d}  {path}  ?{qs[:60]}")
 ```
 
-You'll get a clean list of 3-15 endpoints. The data you want is usually behind one or two of them.
+Você vai obter uma lista limpa de 3–15 endpoints. Os dados desejados geralmente estão atrás de um ou dois deles.
 
-## Step 3 — Locate the data endpoint
+## Passo 3 — Localize o endpoint de dados
 
-For each candidate endpoint, check the response body:
+Para cada endpoint candidato, verifique o corpo da resposta:
 
 ```python
 def find_data(har, contains: str):
@@ -79,11 +79,11 @@ print(entry["request"]["url"])
 print(entry["request"]["method"])
 ```
 
-Anchor to a unique value you can see on the page — this is faster than guessing endpoint names.
+Ancore em um valor único visível na página — isso é mais rápido do que adivinhar nomes de endpoints.
 
-## Step 4 — Extract the POST payload (when relevant)
+## Passo 4 — Extraia o payload de POST (quando relevante)
 
-If the data endpoint is a POST, extract the form / JSON body:
+Se o endpoint de dados for um POST, extraia o corpo de formulário / JSON:
 
 ```python
 def extract_post(entry):
@@ -101,16 +101,16 @@ def extract_post(entry):
 extract_post(entry)
 ```
 
-For form-encoded payloads (`application/x-www-form-urlencoded`), the `params` list is your friend. Pay attention to:
-- Hidden fields (`__VIEWSTATE`, CSRF tokens) — see `../site-patterns/aspnet-webforms.md`
-- Auth-bearing fields (`aura.token`, `authToken`) — see `../site-patterns/salesforce-experience-cloud.md`
-- Dynamic field names (control IDs that may differ per deployment)
+Para payloads codificados como formulário (`application/x-www-form-urlencoded`), a lista `params` é sua aliada. Preste atenção em:
+- Campos ocultos (`__VIEWSTATE`, tokens CSRF) — veja `../site-patterns/aspnet-webforms.md`
+- Campos com autenticação (`aura.token`, `authToken`) — veja `../site-patterns/salesforce-experience-cloud.md`
+- Nomes de campos dinâmicos (IDs de controle que podem variar por implantação)
 
-For JSON payloads, just inspect the structure and find the parameters you control.
+Para payloads JSON, apenas inspecione a estrutura e encontre os parâmetros que você controla.
 
-## Step 5 — Extract required headers
+## Passo 5 — Extraia os headers obrigatórios
 
-Many endpoints rejection-test specific headers. Capture them:
+Muitos endpoints rejeitam requisições sem headers específicos. Capture-os:
 
 ```python
 def headers_of(entry):
@@ -125,14 +125,14 @@ for k, v in h.items():
         print(f"  {k}: {v}")
 ```
 
-Headers that often matter and need to be replicated:
-- `Referer` — many legacy sites enforce this
-- `Origin` — common in CORS-protected APIs
+Headers que frequentemente importam e precisam ser replicados:
+- `Referer` — muitos sites legados exigem isso
+- `Origin` — comum em APIs protegidas por CORS
 - `X-CSRF-Token`, `X-Requested-With`, `X-Auth-Token`
-- `Cookie` (parse separately, see step 6)
-- Site-specific: `x-sfdc-lds-endpoints` (Salesforce), `X-Crawlera-Session` (Zyte proxy)
+- `Cookie` (faça o parse separadamente, veja o passo 6)
+- Específicos do site: `x-sfdc-lds-endpoints` (Salesforce), `X-Crawlera-Session` (proxy Zyte)
 
-## Step 6 — Extract cookies and auth state
+## Passo 6 — Extraia cookies e estado de autenticação
 
 ```python
 # Initial cookies (set before the first request)
@@ -144,13 +144,13 @@ for entry in har["log"]["entries"]:
         print(f"  {c['name']} = {c['value'][:40]}...  ({c.get('domain', '')})")
 ```
 
-If the data endpoint depends on a specific cookie set during login, your scraper will need to either:
-- Mimic the login flow with `requests`
-- Or harvest cookies via Playwright once and reuse them (see `../browser-automation/session-cache.md`)
+Se o endpoint de dados depender de um cookie específico definido durante o login, seu scraper vai precisar:
+- Replicar o fluxo de login com `requests`
+- Ou coletar os cookies via Playwright uma vez e reutilizá-los (veja `../browser-automation/session-cache.md`)
 
-## Step 7 — Reconstruct in Python and smoke-test
+## Passo 7 — Reconstrua em Python e faça smoke test
 
-Build the minimal request, then test:
+Monte a requisição mínima e teste:
 
 ```python
 from curl_cffi import requests as cffi_requests
@@ -168,39 +168,39 @@ data = r.json()
 print(f"Got {len(data.get('records', []))} records")
 ```
 
-If the smoke test returns the same data shape as the HAR's recorded response, you've successfully replicated the request. From here, the rest is pagination and parsing.
+Se o smoke test retornar o mesmo formato de dados da resposta gravada no HAR, você replicou a requisição com sucesso. Daqui em diante, o resto é paginação e parsing.
 
-## Step 8 — Diff if it fails
+## Passo 8 — Faça diff se falhar
 
-If your reconstructed request doesn't return the expected data, diff against the HAR:
+Se a requisição reconstruída não retornar os dados esperados, compare com o HAR:
 
-1. **Headers** — print yours vs. theirs side-by-side; one missing header is usually the culprit
-2. **Body** — make sure URL encoding matches (quote characters, encoded vs literal)
-3. **Cookies** — verify all cookies in the HAR's request are present in yours
-4. **TLS profile** — if 403 / blocked: try other `impersonate` profiles (`chrome120`, `safari17_0`)
-5. **Order of operations** — some endpoints require a prior page load to set server-side state; replay the previous N requests first
+1. **Headers** — imprima os seus vs. os do HAR lado a lado; um header faltando costuma ser o culpado
+2. **Corpo** — garanta que o URL encoding bate (caracteres de aspas, codificado vs. literal)
+3. **Cookies** — verifique se todos os cookies da requisição do HAR estão presentes na sua
+4. **Perfil TLS** — se der 403 / bloqueio: tente outros perfis de `impersonate` (`chrome120`, `safari17_0`)
+5. **Ordem das operações** — alguns endpoints exigem o carregamento prévio de uma página para definir estado no servidor; reproduza as N requisições anteriores primeiro
 
-## Anti-patterns
+## Antipadrões
 
-- ❌ **Sharing a HAR over a chat channel without redacting auth tokens** — HARs often contain `Authorization: Bearer ...` headers. Treat them as secrets.
-- ❌ **Hardcoding session-bound IDs from the HAR** — internal numeric IDs in the HAR (e.g. `?Id=12345`) frequently expire with the session. Re-search from the HAR's search step instead.
-- ❌ **Skipping a "boring" earlier request** — sometimes a noop-looking GET to `/page/init` sets a critical session cookie. When in doubt, replay everything.
+- ❌ **Compartilhar um HAR em um canal de chat sem redigir tokens de autenticação** — HARs frequentemente contêm headers `Authorization: Bearer ...`. Trate-os como segredos.
+- ❌ **Fazer hardcode de IDs vinculados à sessão vindos do HAR** — IDs numéricos internos no HAR (ex.: `?Id=12345`) frequentemente expiram junto com a sessão. Refaça a busca a partir da etapa de pesquisa do HAR.
+- ❌ **Pular uma requisição anterior "sem graça"** — às vezes um GET aparentemente inócuo para `/page/init` define um cookie de sessão crítico. Na dúvida, reproduza tudo.
 
-## Output checklist
+## Checklist de saída
 
-When you finish reverse-engineering a HAR, you should have:
+Ao terminar a engenharia reversa de um HAR, você deve ter:
 
-1. The minimal sequence of HTTP requests needed to reach the data
-2. For each request: URL, method, headers, body, expected response shape
-3. A list of fields that must be discovered dynamically per session (VIEWSTATE, CSRF, fwuid, etc.)
-4. A list of fields that vary by deployment (control IDs, list IDs) but are stable within a deployment
-5. The pagination mechanism (URL param? POST event? cursor?)
+1. A sequência mínima de requisições HTTP necessária para chegar aos dados
+2. Para cada requisição: URL, método, headers, corpo e formato esperado da resposta
+3. Uma lista de campos que precisam ser descobertos dinamicamente por sessão (VIEWSTATE, CSRF, fwuid, etc.)
+4. Uma lista de campos que variam por implantação (IDs de controle, IDs de lista), mas são estáveis dentro de uma implantação
+5. O mecanismo de paginação (parâmetro de URL? evento de POST? cursor?)
 
-That output translates directly to a crawler module.
+Essa saída se traduz diretamente em um módulo de crawler.
 
-## Related
+## Relacionados
 
-- `../discovery/devtools-workflow.md` — interactive variant when HAR isn't possible
-- `har-parser.md` — reference for the HAR JSON schema
-- `../site-patterns/aspnet-webforms.md` — common patterns to recognize while parsing
-- `../site-patterns/salesforce-experience-cloud.md` — Aura-specific HAR signatures
+- `../discovery/devtools-workflow.md` — variante interativa quando o HAR não é possível
+- `har-parser.md` — referência do schema JSON de HAR
+- `../site-patterns/aspnet-webforms.md` — padrões comuns para reconhecer durante o parsing
+- `../site-patterns/salesforce-experience-cloud.md` — assinaturas de HAR específicas do Aura

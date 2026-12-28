@@ -1,16 +1,16 @@
-# Resumable Extraction — Never Lose Data
+# Extração Retomável — Nunca Perca Dados
 
-## Core principle
+## Princípio central
 
-All extractions must:
-1. Save data incrementally as it arrives (not at the end)
-2. Track progress in a checkpoint file
-3. Resume from last saved position on restart
-4. Never overwrite existing good data
+Todas as extrações devem:
+1. Salvar dados de forma incremental conforme chegam (não no final)
+2. Rastrear o progresso em um arquivo de checkpoint
+3. Retomar da última posição salva ao reiniciar
+4. Nunca sobrescrever dados válidos já existentes
 
 ---
 
-## Standard checkpoint pattern
+## Padrão de checkpoint
 
 ```python
 import json, time
@@ -44,9 +44,9 @@ class Checkpoint:
 
 ---
 
-## Incremental JSON lines writer
+## Escritor incremental de JSON Lines
 
-Use `.jsonl` (JSON Lines) for incremental writes — one JSON object per line, append-safe:
+Use `.jsonl` (JSON Lines) para escritas incrementais — um objeto JSON por linha, seguro para append:
 
 ```python
 class IncrementalWriter:
@@ -86,7 +86,7 @@ class IncrementalWriter:
 
 ---
 
-## Full resumable extractor pattern
+## Padrão completo de extrator retomável
 
 ```python
 import requests, time, random
@@ -179,7 +179,7 @@ extractor.run(["item_001", "item_002", "item_003", ...])
 
 ---
 
-## Progress display
+## Exibição de progresso
 
 ```python
 from datetime import datetime, timedelta
@@ -204,9 +204,9 @@ class Progress:
 
 ---
 
-## Converting .jsonl to final JSON
+## Convertendo .jsonl para JSON final
 
-After extraction is complete, compile the jsonl into the standard envelope:
+Depois que a extração terminar, compile o jsonl no envelope padrão:
 
 ```python
 def compile_jsonl(jsonl_path: Path, output_path: Path, metadata: dict) -> Path:
@@ -230,11 +230,11 @@ def compile_jsonl(jsonl_path: Path, output_path: Path, metadata: dict) -> Path:
 
 ---
 
-## Rules
+## Regras
 
-- Always write `.jsonl` during extraction — compile to `.json` only when complete
-- Always save checkpoint **after** each successful write — never before
-- Checkpoint + data file are the source of truth — the extractor is stateless
-- On 403/IP ban: stop immediately, save checkpoint, report to user
-- On 429: respect `Retry-After` header, then resume
-- Never delete a checkpoint until the user explicitly confirms the data is good
+- Sempre escreva `.jsonl` durante a extração — compile para `.json` apenas quando concluir
+- Sempre salve o checkpoint **depois** de cada escrita bem-sucedida — nunca antes
+- O checkpoint + o arquivo de dados são a fonte da verdade — o extrator é stateless
+- Em caso de 403/banimento de IP: pare imediatamente, salve o checkpoint e reporte ao usuário
+- Em caso de 429: respeite o header `Retry-After` e depois retome
+- Nunca exclua um checkpoint até o usuário confirmar explicitamente que os dados estão bons

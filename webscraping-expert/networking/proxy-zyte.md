@@ -1,25 +1,25 @@
-# Zyte Smart Proxy Manager (Crawlera) — primary proxy reference
+# Zyte Smart Proxy Manager (Crawlera) — referência principal de proxy
 
-**This is the default proxy provider.** When a scraping task needs a proxy, reach for Zyte unless the user explicitly asks to compare alternatives.
+**Este é o provedor de proxy padrão.** Quando uma tarefa de scraping precisar de proxy, use o Zyte, a menos que o usuário peça explicitamente para comparar alternativas.
 
 ---
 
-## When you see this
+## Quando você vê isso
 
-- `PROXY_URL` env points at a Zyte endpoint (`proxy.crawlera.com:8011`, `*.zyte.com`, etc.)
-- Target requires geo-routing (gov sites that geo-block non-domestic IPs are the typical case)
-- Target uses anti-bot CDN (Akamai / Cloudflare / Imperva) that needs residential IPs + TLS impersonation
-- Target uses stateful sessions (ASP.NET cookies, Salesforce, CSRF tokens) — all follow-up requests must exit the same IP
+- A variável de ambiente `PROXY_URL` aponta para um endpoint do Zyte (`proxy.crawlera.com:8011`, `*.zyte.com` etc.)
+- O alvo exige roteamento geográfico (sites governamentais que fazem geo-block de IPs não domésticos são o caso típico)
+- O alvo usa CDN anti-bot (Akamai / Cloudflare / Imperva) que exige IPs residential + personificação de TLS
+- O alvo usa sessões stateful (cookies ASP.NET, Salesforce, tokens CSRF) — todas as requisições seguintes precisam sair pelo mesmo IP
 
-## How it works
+## Como funciona
 
-Zyte is a residential proxy pool with **session pinning** and **geo-routing** controlled by HTTP request headers, not by the URL.
+O Zyte é um pool de proxy residential com **fixação de sessão** e **roteamento geográfico** controlados por headers HTTP de requisição, não pela URL.
 
-- **`X-Crawlera-Session: create`** → Zyte assigns a session ID, returns it in the response header. All subsequent requests sending the same ID exit through the same IP.
-- **`X-Crawlera-Region: <ISO_country>`** → Zyte routes via an exit IP located in that country.
-- Other proxy providers do the same thing with different syntax (username suffix). Zyte's header-based approach is more ergonomic.
+- **`X-Crawlera-Session: create`** → O Zyte atribui um ID de sessão e o retorna no header da resposta. Todas as requisições subsequentes que enviarem o mesmo ID saem pelo mesmo IP.
+- **`X-Crawlera-Region: <ISO_country>`** → O Zyte roteia por um IP de saída localizado naquele país.
+- Outros provedores de proxy fazem a mesma coisa com sintaxe diferente (sufixo no username). A abordagem baseada em headers do Zyte é mais ergonômica.
 
-## Pattern — minimum viable proxy setup
+## Padrão — configuração mínima viável de proxy
 
 ```python
 import os
@@ -56,9 +56,9 @@ if sid:
 r2 = session.get("https://target.example.com/api/data", headers=sticky, impersonate="chrome", **_pxy_kwargs(PROXY_URL))
 ```
 
-## Pattern — boot retry with fresh session on each attempt
+## Padrão — retry de boot com sessão nova a cada tentativa
 
-When the target's anti-bot occasionally rejects (different exit IP on each retry helps):
+Quando o anti-bot do alvo rejeita ocasionalmente (um IP de saída diferente a cada retry ajuda):
 
 ```python
 import random, time
@@ -87,11 +87,11 @@ else:
     raise RuntimeError(f"failed after {_MAX_BOOT_ATTEMPTS} attempts: {last_exc}")
 ```
 
-## Concurrency: same SID across threads, separate `curl_cffi.Session` per thread
+## Concorrência: mesmo SID entre threads, `curl_cffi.Session` separada por thread
 
-When parallelizing detail fetches (or any follow-up request batch), all threads share the same Zyte session header — so they exit through the same IP — but each thread needs its own `curl_cffi.Session` because libcurl serializes per-session.
+Ao paralelizar coletas de detalhes (ou qualquer lote de requisições seguintes), todas as threads compartilham o mesmo header de sessão do Zyte — saindo assim pelo mesmo IP — mas cada thread precisa da sua própria `curl_cffi.Session`, porque a libcurl serializa por sessão.
 
-See `../reliability/concurrency-curl-cffi.md` for the pattern.
+Veja `../reliability/concurrency-curl-cffi.md` para o padrão.
 
 ```python
 import threading
@@ -118,46 +118,46 @@ with ThreadPoolExecutor(max_workers=10) as ex:
         ...
 ```
 
-All ten threads exit through the **same residential IP** because they share `sticky["X-Crawlera-Session"]`. This is essential when the target uses ASP.NET session cookies or any other stateful auth.
+Todas as dez threads saem pelo **mesmo IP residential** porque compartilham `sticky["X-Crawlera-Session"]`. Isso é essencial quando o alvo usa cookies de sessão ASP.NET ou qualquer outra autenticação stateful.
 
-## Error decoder
+## Decodificador de erros
 
-Memorize these. Every diagnosis starts here.
+Memorize estes casos. Todo diagnóstico começa por aqui.
 
-| HTTP | Response header `x-crawlera-error` | Meaning | Fix |
+| HTTP | Header de resposta `x-crawlera-error` | Significado | Correção |
 |---|---|---|---|
-| 503 | `internal_server_error` | Zyte has no exit IP available in the requested region | Verify `X-Crawlera-Region` value (use ISO 3166 alpha-2 uppercase); check Zyte plan covers this geo; retry — pool may fill in seconds |
-| 503 | `bad_session_id` | The sticky session ID is unknown/expired | Drop the SID, re-send `X-Crawlera-Session: create`, reboot full nav |
-| 503 | `nxdomain` | DNS resolution failed for target | Check target URL spelling; some targets block DNS in certain regions |
-| 407 | (none) | Bad credentials in `PROXY_URL` | Verify `.env` |
-| 421 | (none — target's response, not Zyte's) | Target's CDN rejected the request because the SNI/cert doesn't match. Common cause: proxy rotated IP mid-session and the new IP is in a different POP. | Pin sticky session BEFORE the first TLS handshake; force `X-Crawlera-Region` to match cert geo |
-| 200 + "Error" page in HTML | (none) | Target's application rejected — usually expired CSRF / VIEWSTATE / cookie | Re-boot the full navigation sequence; don't try to reuse stale tokens. See `../site-patterns/aspnet-webforms.md` and `../site-patterns/legacy-cms.md` |
-| 429 | (none) | Target's own rate limit hit despite the proxy | Respect `Retry-After`; rotate sticky session (force a new exit IP); reduce concurrency |
+| 503 | `internal_server_error` | O Zyte não tem IP de saída disponível na região solicitada | Verifique o valor de `X-Crawlera-Region` (use ISO 3166 alpha-2 em maiúsculas); confirme se o plano Zyte cobre essa geo; tente novamente — o pool pode se recompor em segundos |
+| 503 | `bad_session_id` | O ID da sticky session é desconhecido/expirado | Descarte o SID, reenvie `X-Crawlera-Session: create` e reinicie a navegação completa |
+| 503 | `nxdomain` | Falha na resolução DNS do alvo | Verifique a grafia da URL do alvo; alguns alvos bloqueiam DNS em certas regiões |
+| 407 | (nenhum) | Credenciais inválidas em `PROXY_URL` | Verifique o `.env` |
+| 421 | (nenhum — resposta do alvo, não do Zyte) | A CDN do alvo rejeitou a requisição porque o SNI/certificado não coincide. Causa comum: o proxy rotacionou o IP no meio da sessão e o novo IP está em outro POP. | Fixe a sticky session ANTES do primeiro handshake TLS; force `X-Crawlera-Region` para coincidir com a geo do certificado |
+| 200 + página "Error" no HTML | (nenhum) | A aplicação do alvo rejeitou — geralmente CSRF / VIEWSTATE / cookie expirado | Reinicie toda a sequência de navegação; não tente reutilizar tokens obsoletos. Veja `../site-patterns/aspnet-webforms.md` e `../site-patterns/legacy-cms.md` |
+| 429 | (nenhum) | Rate limit do próprio alvo atingido apesar do proxy | Respeite `Retry-After`; rotacione a sticky session (force um novo IP de saída); reduza a concorrência |
 
-## Why `X-Crawlera-Region` is non-negotiable for geo-restricted targets
+## Por que `X-Crawlera-Region` é inegociável para alvos com restrição geográfica
 
-Without an explicit region:
-- Zyte's pool spans many countries; mid-session your exit IP can switch to a different geography
-- Geo-blocked targets return 421 (TLS routing mismatch) or timeout
-- TLS cert + SNI must consistently match the target's expected geo
+Sem uma região explícita:
+- O pool do Zyte abrange muitos países; no meio da sessão seu IP de saída pode mudar para outra geografia
+- Alvos com geo-block retornam 421 (incompatibilidade de roteamento TLS) ou timeout
+- Certificado TLS + SNI precisam coincidir de forma consistente com a geo esperada pelo alvo
 
-A request to an Australian gov portal without `X-Crawlera-Region: AU` will fail intermittently and unpredictably. Always set the region.
+Uma requisição para um portal governamental australiano sem `X-Crawlera-Region: AU` vai falhar de forma intermitente e imprevisível. Defina sempre a região.
 
-## When to suggest a non-Zyte alternative
+## Quando sugerir uma alternativa fora do Zyte
 
-Only when:
-- The user explicitly asks for a cost comparison
-- Zyte's residential pool doesn't cover the target region (rare, but check the dashboard)
-- The use case needs mobile/4G IPs specifically (Zyte residential ≠ mobile)
-- The user already has another provider's credentials handy for a one-off
+Apenas quando:
+- O usuário pedir explicitamente uma comparação de custos
+- O pool residential do Zyte não cobrir a região-alvo (raro, mas confira no painel)
+- O caso de uso exigir especificamente IPs mobile/4G (Zyte residential ≠ mobile)
+- O usuário já tiver credenciais de outro provedor em mãos para uma execução pontual
 
-In those cases, lead with: *"Default is Zyte; switching to X because [specific reason]. Quer prosseguir?"* — then see `proxy-providers.md`.
+Nesses casos, comece com: *"Default is Zyte; switching to X because [specific reason]. Quer prosseguir?"* — e então consulte `proxy-providers.md`.
 
-## Related
+## Relacionados
 
-- `proxies-overview.md` — when proxies are needed at all
-- `proxy-providers.md` — cheatsheet of other providers
-- `sticky-sessions.md` — the universal concept (cross-provider)
-- `geo-targeting.md` — recognizing geo-blocks
-- `../reliability/concurrency-curl-cffi.md` — per-thread session pattern
-- `../anti-bot/error-decoders.md` — 421 Misdirected and "200 + Error" details
+- `proxies-overview.md` — quando proxies são necessários
+- `proxy-providers.md` — cola rápida de outros provedores
+- `sticky-sessions.md` — o conceito universal (entre provedores)
+- `geo-targeting.md` — reconhecendo geo-blocks
+- `../reliability/concurrency-curl-cffi.md` — padrão de sessão por thread
+- `../anti-bot/error-decoders.md` — detalhes de 421 Misdirected e "200 + Error"

@@ -1,8 +1,8 @@
-# Rate Limit & Ban Detection
+# Detecção de Rate Limit e Ban
 
-## Auto rate limit tester
+## Testador automático de rate limit
 
-Before bulk extraction, probe the maximum safe speed:
+Antes da extração em massa, sonde a velocidade máxima segura:
 
 ```python
 import requests, time
@@ -39,9 +39,9 @@ def probe_rate_limit(session: requests.Session, test_url: str, max_rps: int = 20
 
 ---
 
-## Block type detection
+## Detecção de tipo de bloqueio
 
-When extraction fails, diagnose WHY before deciding the fix:
+Quando a extração falhar, diagnostique POR QUE antes de decidir a correção:
 
 ```python
 from dataclasses import dataclass
@@ -144,9 +144,9 @@ def diagnose_block(response: requests.Response) -> BlockDiagnosis:
 
 ---
 
-## Reporting blocks to the user
+## Reporte de bloqueios ao usuário
 
-When a non-retryable block is detected, always stop and report:
+Quando um bloqueio não retentável for detectado, sempre pare e reporte:
 
 ```python
 def handle_block(diagnosis: BlockDiagnosis, checkpoint_path: str) -> None:
@@ -184,7 +184,7 @@ Next steps:
 
 ---
 
-## Retry policy per block type
+## Política de retry por tipo de bloqueio
 
 ```python
 def should_retry(diagnosis: BlockDiagnosis, attempt: int) -> tuple[bool, float]:
@@ -203,17 +203,17 @@ def should_retry(diagnosis: BlockDiagnosis, attempt: int) -> tuple[bool, float]:
 
 ---
 
-## Proactive rate limit signals
+## Sinais proativos de rate limit
 
-Don't wait for a 429. Watch for early warning signs:
+Não espere por um 429. Observe os sinais antecipados de alerta:
 
-| Signal | Meaning |
+| Sinal | Significado |
 |--------|---------|
-| Response time increases from 200ms to 2000ms | Server is throttling you |
-| `X-RateLimit-Remaining: 5` header | About to hit limit |
-| `X-RateLimit-Reset: 1719000000` header | Reset timestamp |
-| Response body is identical for 3+ consecutive requests | Cached/blocked response |
-| Increasing % of 5xx errors | Server under load, back off |
+| Tempo de resposta sobe de 200ms para 2000ms | O servidor está aplicando throttling em você |
+| Header `X-RateLimit-Remaining: 5` | Prestes a atingir o limite |
+| Header `X-RateLimit-Reset: 1719000000` | Timestamp de reset |
+| Corpo da resposta idêntico por 3+ requisições consecutivas | Resposta em cache/bloqueada |
+| % crescente de erros 5xx | Servidor sob carga, faça backoff |
 
 ```python
 def check_proactive_signals(response: requests.Response) -> str | None:

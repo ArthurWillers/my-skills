@@ -1,23 +1,23 @@
-# Proxy providers (cross-reference)
+# Provedores de proxy (referência cruzada)
 
-The default is **Zyte (Smart Proxy Manager)** — see `proxy-zyte.md` for the full playbook. This file is a quick reference for *other* providers, used when comparing costs, when Zyte has a coverage gap, or when the user already has another provider's credentials.
+O padrão é o **Zyte (Smart Proxy Manager)** — veja `proxy-zyte.md` para o playbook completo. Este arquivo é uma referência rápida para *outros* provedores, usada ao comparar custos, quando o Zyte tem uma lacuna de cobertura ou quando o usuário já tem credenciais de outro provedor.
 
-## Quick comparison
+## Comparação rápida
 
-| Provider | Type | Indicative price | Sticky session syntax | Geo syntax |
+| Provedor | Tipo | Preço indicativo | Sintaxe de sticky session | Sintaxe de geo |
 |---|---|---|---|---|
-| **Zyte / Crawlera** | Residential, managed | $$ | Header `X-Crawlera-Session: create`/`<SID>` | Header `X-Crawlera-Region: AU` |
-| Bright Data | Residential / mobile / datacenter | $$$ | Username suffix `-session-<id>` | Username suffix `-country-<cc>` |
-| Oxylabs | Residential / mobile | $$$ | Username suffix `-sessid-<id>` | Username suffix `_country-<CC>` |
-| Decodo (ex-Smartproxy) | Residential | $$ | Username suffix `-session-<id>` | Username suffix `-country-<cc>` |
-| Webshare | Datacenter / residential basic | $ | None on basic plan | Endpoint hostname per country |
-| IPRoyal | Residential | $$ | Username suffix `-session-<id>` | URL param `?country=<cc>` |
-| ScrapingBee | Managed (browser) | per-request | N/A (per-call) | Param `country_code=us` |
-| ZenRows | Managed (browser) | per-request | N/A | Param `proxy_country=US` |
+| **Zyte / Crawlera** | Residential, gerenciado | $$ | Header `X-Crawlera-Session: create`/`<SID>` | Header `X-Crawlera-Region: AU` |
+| Bright Data | Residential / mobile / datacenter | $$$ | Sufixo no username `-session-<id>` | Sufixo no username `-country-<cc>` |
+| Oxylabs | Residential / mobile | $$$ | Sufixo no username `-sessid-<id>` | Sufixo no username `_country-<CC>` |
+| Decodo (ex-Smartproxy) | Residential | $$ | Sufixo no username `-session-<id>` | Sufixo no username `-country-<cc>` |
+| Webshare | Datacenter / residential básico | $ | Nenhuma no plano básico | Hostname do endpoint por país |
+| IPRoyal | Residential | $$ | Sufixo no username `-session-<id>` | Parâmetro de URL `?country=<cc>` |
+| ScrapingBee | Gerenciado (navegador) | por requisição | N/A (por chamada) | Parâmetro `country_code=us` |
+| ZenRows | Gerenciado (navegador) | por requisição | N/A | Parâmetro `proxy_country=US` |
 
-> **Note:** Smartproxy rebranded to **Decodo**; the gateway host/suffix syntax is unchanged. Old `gate.smartproxy.com` credentials still work during the transition.
+> **Nota:** Smartproxy mudou de nome para **Decodo**; a sintaxe de host/sufixo do gateway continua a mesma. Credenciais antigas de `gate.smartproxy.com` ainda funcionam durante a transição.
 
-## Provider-specific URI formats
+## Formatos de URI específicos por provedor
 
 ```python
 # Zyte (header-based, recommended default)
@@ -53,48 +53,48 @@ PROXY_URL = "http://USER:PASS@geo.iproyal.com:12321"
 # Append per request: ?country=us&session=12345
 ```
 
-## Generating a session ID
+## Gerando um ID de sessão
 
-For providers using username-suffix sticky (Bright Data, Oxylabs, Smartproxy), you pick the session ID yourself. Use a random string:
+Para provedores que usam sticky por sufixo no username (Bright Data, Oxylabs, Smartproxy), você mesmo escolhe o ID de sessão. Use uma string aleatória:
 
 ```python
 import secrets
 session_id = secrets.token_hex(8)  # 16 hex chars — collision-proof and fits URL
 ```
 
-Keep the same `session_id` across all requests in a session. Drop it (and pick a new one) when starting a fresh session.
+Mantenha o mesmo `session_id` em todas as requisições de uma sessão. Descarte-o (e escolha um novo) ao iniciar uma nova sessão.
 
-## Managed unblockers (proxy + browser + CAPTCHA in one call)
+## Managed unblockers (proxy + navegador + CAPTCHA em uma chamada)
 
-When you don't want to run browsers or solve challenges yourself, a **managed unblocker** takes a URL and returns the unblocked HTML/JSON — it picks the proxy, renders JS, solves the challenge, and retries internally. This is the honest answer for DataDome/Kasada/F5 and hard Cloudflare (see `anti-bot/anti-bot-vendors.md`).
+Quando você não quer rodar navegadores nem resolver desafios por conta própria, um **managed unblocker** recebe uma URL e devolve o HTML/JSON desbloqueado — ele escolhe o proxy, renderiza o JS, resolve o desafio e faz retries internamente. Esta é a resposta honesta para DataDome/Kasada/F5 e Cloudflare pesado (veja `anti-bot/anti-bot-vendors.md`).
 
-| Service | Model | Indicative 2026 price | Notes |
+| Serviço | Modelo | Preço indicativo 2026 | Notas |
 |---|---|---|---|
-| **Zyte API** | Unified API (replaces Smart Proxy Manager/Crawlera) | ~$0.13/1k simple PAYG → ~$0.06/1k at commit; difficulty-tiered | Cheapest on easy sites, scales cost with difficulty |
-| **Bright Data Web Unlocker** | Per successful request | ~$3/1k successful | Also **Scraping Browser** (remote CDP browser) + SERP API |
-| **Oxylabs Web Unblocker** | Per GB | ~$9.40/GB | Good for few large pages, pricey for many small ones |
-| **ZenRows / ScrapingBee** | Per request | per-call | Simple params, JS render + CAPTCHA included |
-| **Apify** | Per compute + proxy | usage-based | Actor marketplace, full pipelines |
+| **Zyte API** | API unificada (substitui Smart Proxy Manager/Crawlera) | ~$0.13/1k simples PAYG → ~$0.06/1k com compromisso; escalonado por dificuldade | Mais barato em sites fáceis, escala o custo conforme a dificuldade |
+| **Bright Data Web Unlocker** | Por requisição bem-sucedida | ~$3/1k bem-sucedidas | Também oferece **Scraping Browser** (navegador CDP remoto) + SERP API |
+| **Oxylabs Web Unblocker** | Por GB | ~$9.40/GB | Bom para poucas páginas grandes, caro para muitas páginas pequenas |
+| **ZenRows / ScrapingBee** | Por requisição | por chamada | Parâmetros simples, renderização JS + CAPTCHA incluídos |
+| **Apify** | Por computação + proxy | baseado em uso | Marketplace de Actors, pipelines completos |
 
-Zyte's Smart Proxy Manager / Crawlera is now folded into the **Zyte API** — new integrations should target the unified API, though the header-based Crawlera proxy in `proxy-zyte.md` still works.
+O Smart Proxy Manager / Crawlera da Zyte foi incorporado à **Zyte API** — novas integrações devem mirar a API unificada, embora o proxy Crawlera baseado em headers descrito em `proxy-zyte.md` ainda funcione.
 
-## When to choose what
+## Quando escolher qual
 
-- **General purpose, AU/EU/US targets, sites with anti-bot:** Zyte (default)
-- **High volume + cost-sensitive:** Decodo or IPRoyal
-- **Cloudflare-heavy / hostile targets:** managed unblocker (Zyte API, Bright Data Web Unlocker, ZenRows) — they handle the bypass for you
-- **DataDome / Kasada / F5-Shape:** managed unblocker or a real stealth browser (`camoufox`) + residential proxy — HTTP clients alone won't clear these
-- **Geo-targeted scraping with rare countries:** check Bright Data or Oxylabs coverage
-- **Pure datacenter, low-stakes scraping:** Webshare or any cheap datacenter provider
+- **Uso geral, alvos AU/EU/US, sites com anti-bot:** Zyte (padrão)
+- **Alto volume + sensível a custo:** Decodo ou IPRoyal
+- **Alvos pesados em Cloudflare / hostis:** managed unblocker (Zyte API, Bright Data Web Unlocker, ZenRows) — eles cuidam do bypass para você
+- **DataDome / Kasada / F5-Shape:** managed unblocker ou um navegador stealth real (`camoufox`) + proxy residential — clientes HTTP sozinhos não passam por esses
+- **Scraping com geo-targeting em países raros:** verifique a cobertura da Bright Data ou da Oxylabs
+- **Datacenter puro, scraping de baixo risco:** Webshare ou qualquer provedor datacenter barato
 
-## Cost notes
+## Notas sobre custo
 
-- Residential proxies bill per GB of bandwidth. Watch out for large response bodies (images, PDFs).
-- Managed services bill per request. Cheaper for low volume, expensive at scale.
-- Geo-pinning is often free; mobile (4G/LTE) pools are 2-3× more expensive than residential.
+- Proxies residential cobram por GB de tráfego. Fique atento a corpos de resposta grandes (imagens, PDFs).
+- Serviços gerenciados cobram por requisição. Mais baratos em baixo volume, caros em escala.
+- Geo-pinning costuma ser gratuito; pools mobile (4G/LTE) custam 2-3× mais do que residential.
 
-## Related
+## Relacionados
 
-- `proxy-zyte.md` — default provider, full playbook
-- `sticky-sessions.md` — universal sticky session concept
-- `geo-targeting.md` — when geo-pin matters
+- `proxy-zyte.md` — provedor padrão, playbook completo
+- `sticky-sessions.md` — conceito universal de sticky session
+- `geo-targeting.md` — quando o geo-pin importa

@@ -1,28 +1,28 @@
-# Error decoders
+# Decodificadores de erros
 
-Symptom → cause → fix table for non-obvious responses. When a scrape fails in a way that doesn't match the textbook 403/429/500, find the symptom here before guessing.
+Tabela sintoma → causa → correção para respostas não óbvias. Quando uma coleta falhar de um jeito que não bate com o clássico 403/429/500, procure o sintoma aqui antes de chutar.
 
 ## HTTP 421 Misdirected Request
 
-**Symptom:** Target returns `HTTP 421 Misdirected Request` with no clear error message.
+**Sintoma:** O alvo retorna `HTTP 421 Misdirected Request` sem uma mensagem de erro clara.
 
-**Cause:** TLS / SNI / certificate mismatch. The target's CDN received a request for a hostname it doesn't serve on the connection used. Two typical scenarios:
+**Causa:** Incompatibilidade de TLS / SNI / certificado. A CDN do alvo recebeu uma requisição para um hostname que ela não serve na conexão usada. Dois cenários típicos:
 
-1. **HTTP/2 connection coalescing** — your HTTP client reused a connection that the CDN considers stale or for a different hostname.
-2. **Proxy rotated IPs mid-session** — your previous request went through Tokyo, this one through Frankfurt, and the target's CDN won't serve content cross-region for security/contractual reasons.
+1. **HTTP/2 connection coalescing** — seu cliente HTTP reutilizou uma conexão que a CDN considera obsoleta ou pertencente a outro hostname.
+2. **O proxy rotacionou IPs no meio da sessão** — sua requisição anterior passou por Tóquio, esta por Frankfurt, e a CDN do alvo não serve conteúdo entre regiões diferentes por motivos de segurança ou contratuais.
 
-**Fix:**
-- If proxied: pin a sticky proxy session BEFORE the first TLS handshake. See `../networking/proxy-zyte.md`.
-- If using HTTP/2: force HTTP/1.1 for the affected host (in `curl_cffi`, set `default_headers={"Connection": "close"}`).
-- If hitting consistently: ensure your proxy region matches the target's expected geo.
+**Correção:**
+- Se estiver usando proxy: fixe uma sessão sticky ANTES do primeiro handshake TLS. Veja `../networking/proxy-zyte.md`.
+- Se estiver usando HTTP/2: force HTTP/1.1 para o host afetado (no `curl_cffi`, defina `default_headers={"Connection": "close"}`).
+- Se acontecer de forma consistente: garanta que a região do seu proxy corresponda à geolocalização esperada pelo alvo.
 
-## HTTP 200 + "Error" page in HTML
+## HTTP 200 + página de "Error" em HTML
 
-**Symptom:** Status `200 OK`, but the response body is an error page (often titled "Error" or "Application Error").
+**Sintoma:** Status `200 OK`, mas o corpo da resposta é uma página de erro (frequentemente intitulada "Error" ou "Application Error").
 
-**Cause:** Server-side rejection without proper HTTP status. The handler caught an exception (invalid session, expired CSRF token, missing referer, stateful nav skipped) and returned a generic error template instead of a 4xx/5xx.
+**Causa:** Rejeição no servidor sem o status HTTP adequado. O handler capturou uma exceção (sessão inválida, token CSRF expirado, `Referer` ausente, navegação com estado pulada) e retornou um template genérico de erro em vez de um 4xx/5xx.
 
-**Detection:**
+**Detecção:**
 ```python
 from bs4 import BeautifulSoup
 
@@ -36,68 +36,68 @@ def is_silent_error(html: str) -> bool:
     return "aspxerrorpath" in html.lower()[:5000]
 ```
 
-**Fix:** Re-boot the full navigation sequence. Common root causes:
-- Session cookie expired
-- Stale VIEWSTATE / EVENTVALIDATION
-- Missing `Referer` header
-- Tried to fetch a stateful detail page (numeric ID) without going through the search flow
-- Stateful internal ID belongs to a previous session — re-search and re-collect
+**Correção:** Reinicie a sequência completa de navegação. Causas raiz comuns:
+- Cookie de sessão expirado
+- VIEWSTATE / EVENTVALIDATION obsoleto
+- Header `Referer` ausente
+- Tentativa de buscar uma página de detalhes com estado (ID numérico) sem passar pelo fluxo de busca
+- O ID interno com estado pertence a uma sessão anterior — refaça a busca e colete novamente
 
-See `../site-patterns/legacy-cms.md` and `../site-patterns/aspnet-webforms.md` for stack-specific context.
+Veja `../site-patterns/legacy-cms.md` e `../site-patterns/aspnet-webforms.md` para contexto específico de cada stack.
 
-## HTTP 503 with `x-crawlera-error: internal_server_error`
+## HTTP 503 com `x-crawlera-error: internal_server_error`
 
-**Symptom:** Through Zyte proxy, target responds 503 with header `x-crawlera-error: internal_server_error`. Response body is empty.
+**Sintoma:** Através do proxy Zyte, o alvo responde 503 com o header `x-crawlera-error: internal_server_error`. O corpo da resposta vem vazio.
 
-**Cause:** Zyte couldn't allocate an exit IP in the requested region. Either the pool is exhausted momentarily, your plan doesn't cover the geo, or `X-Crawlera-Region` has an invalid value.
+**Causa:** A Zyte não conseguiu alocar um IP de saída na região solicitada. Ou o pool está esgotado momentaneamente, seu plano não cobre aquela geolocalização, ou `X-Crawlera-Region` tem um valor inválido.
 
-**Fix:**
-- Verify `X-Crawlera-Region` is a valid ISO 3166 alpha-2 country code, uppercase (e.g. `AU`, `US`, `DE`).
-- Check Zyte plan covers the geo (dashboard).
-- Retry — the pool may refill in seconds.
+**Correção:**
+- Verifique se `X-Crawlera-Region` é um código de país ISO 3166 alpha-2 válido em maiúsculas (ex.: `AU`, `US`, `DE`).
+- Confirme no painel se seu plano da Zyte cobre essa geolocalização.
+- Tente novamente — o pool pode ser reabastecido em segundos.
 
-See `../networking/proxy-zyte.md` for the full decoder.
+Veja `../networking/proxy-zyte.md` para o decodificador completo.
 
-## HTTP 503 with `x-crawlera-error: bad_session_id`
+## HTTP 503 com `x-crawlera-error: bad_session_id`
 
-**Symptom:** 503 from Zyte, header `x-crawlera-error: bad_session_id`.
+**Sintoma:** 503 vindo da Zyte, header `x-crawlera-error: bad_session_id`.
 
-**Cause:** Your sticky session ID expired or never existed (sessions are TTL-limited, ~30 min default).
+**Causa:** Seu ID de sessão sticky expirou ou nunca existiu (sessões têm limite de TTL, padrão de ~30 min).
 
-**Fix:** Drop the stale SID, send `X-Crawlera-Session: create` again to get a fresh one, then re-boot the navigation. Old session cookies on the target may also be invalid — clear them.
+**Correção:** Descarte o SID obsoleto, envie `X-Crawlera-Session: create` novamente para obter um novo e reinicie a navegação. Cookies antigos de sessão no alvo também podem estar inválidos — limpe-os.
 
 ## HTTP 407 Proxy Authentication Required
 
-**Symptom:** Proxy returns 407.
+**Sintoma:** O proxy retorna 407.
 
-**Cause:** Bad credentials in your proxy URL.
+**Causa:** Credenciais incorretas na URL do proxy.
 
-**Fix:** Verify the username/password format for your provider. Common gotchas:
-- Username might need a suffix (`user-session-12345`, `user-country-AU`, etc.) depending on provider
-- Password might contain URL-special characters (`/`, `@`, `:`) and need encoding
-- Check the literal `PROXY_URL` env var is loaded correctly (not empty, not pointing at the wrong endpoint)
+**Correção:** Verifique o formato de usuário/senha do seu provedor. Armadilhas comuns:
+- O usuário pode precisar de um sufixo (`user-session-12345`, `user-country-AU`, etc.) dependendo do provedor
+- A senha pode conter caracteres especiais de URL (`/`, `@`, `:`) e precisar de codificação (URL encoding)
+- Verifique se a variável de ambiente literal `PROXY_URL` está carregada corretamente (não vazia e não apontando para o endpoint errado)
 
-## HTTP 429 with empty `Retry-After`
+## HTTP 429 com `Retry-After` vazio
 
-**Symptom:** 429 Too Many Requests, no `Retry-After` header.
+**Sintoma:** 429 Too Many Requests, sem header `Retry-After`.
 
-**Cause:** Target rate-limit triggered but doesn't expose the backoff.
+**Causa:** O rate-limit do alvo foi acionado, mas ele não expõe o tempo de espera.
 
-**Fix:** Treat as an exponential-backoff retry: 5s, 15s, 30s, 60s, then give up. If you hit it repeatedly:
-- Reduce concurrency
-- Add `random.uniform(0.3, 0.8)` sleep between sequential requests
-- Rotate sticky session to force a different exit IP
+**Correção:** Trate como retentativa com backoff exponencial: 5s, 15s, 30s, 60s e depois desista. Se você bater nisso repetidamente:
+- Reduza a concorrência
+- Adicione `random.uniform(0.3, 0.8)` de pausa entre requisições sequenciais
+- Rotacione a sessão sticky para forçar um IP de saída diferente
 
-## Connection timeout (no response at all)
+## Timeout de conexão (nenhuma resposta)
 
-**Symptom:** `curl: (28) Operation timed out` or Python `requests.Timeout`.
+**Sintoma:** `curl: (28) Operation timed out` ou `requests.Timeout` em Python.
 
-**Causes (in order of likelihood):**
-1. **Geo-block:** Your IP is not in a country the target accepts. Often correlates with "site works fine in browser when you're in country X, fails everywhere else."
-2. **IP ban:** Your IP was blocked by the target's WAF. Different from rate limit — typically connection-refused or silent timeout rather than 403.
-3. **Network issue:** Your egress is broken (rare in normal infra).
+**Causas (em ordem de probabilidade):**
+1. **Geo-block:** Seu IP não está em um país aceito pelo alvo. Costuma coincidir com "o site funciona normal no navegador quando você está no país X, mas falha em qualquer outro lugar".
+2. **Banimento de IP:** Seu IP foi bloqueado pelo WAF do alvo. Diferente de rate-limit — normalmente retorna conexão recusada ou timeout silencioso em vez de 403.
+3. **Problema de rede:** Sua saída de rede (egress) está quebrada (raro em infraestrutura normal).
 
-**Differentiating:**
+**Como diferenciar:**
 ```bash
 # Test 1: can you reach the host at all?
 curl -v --max-time 10 https://target.example.com/  # if "Connecting to ..." stalls, network issue
@@ -106,68 +106,68 @@ curl -v --max-time 10 https://target.example.com/  # if "Connecting to ..." stal
 curl -v --max-time 10 https://target.example.com/ --proxy <known-good-proxy>
 ```
 
-If the proxy works but direct fails: geo-block or IP ban. Use a proxy.
-If proxy ALSO times out: target is down, or your proxy egress is bad too.
+Se funcionar com o proxy e falhar direto: geo-block ou banimento de IP. Use um proxy.
+Se com o proxy TAMBÉM der timeout: o alvo está fora do ar, ou o egress do seu proxy também está ruim.
 
-## HTTP 403 with Cloudflare HTML body
+## HTTP 403 com corpo HTML da Cloudflare
 
-**Symptom:** 403, response body contains "Cloudflare" / "checking your browser" / `cf-ray:` header.
+**Sintoma:** 403, o corpo da resposta contém "Cloudflare" / "checking your browser" / header `cf-ray:`.
 
-**Cause:** Cloudflare's bot detection rejected your client. Most common at the TLS-fingerprint layer (JA3/JA4).
+**Causa:** A detecção de bots da Cloudflare rejeitou seu cliente. Mais comum na camada de fingerprint TLS (JA3/JA4).
 
-**Fix:**
-1. Switch from `requests` to `curl_cffi` with `impersonate="chrome"` (see `browser-impersonation.md`)
-2. If still 403: try `safari17_0` or `firefox121` impersonation profile
-3. If still 403: residential proxy required
-4. If still 403: Cloudflare has a JS challenge → need a headful browser (see `../browser-automation/`)
+**Correção:**
+1. Troque `requests` por `curl_cffi` com `impersonate="chrome"` (veja `browser-impersonation.md`)
+2. Se continuar 403: tente o perfil de personificação `safari17_0` ou `firefox121`
+3. Se continuar 403: proxy residencial necessário
+4. Se continuar 403: a Cloudflare tem um challenge JS → precisa de um navegador headful (veja `../browser-automation/`)
 
-## HTTP 403 with response body mentioning "your IP"
+## HTTP 403 com corpo da resposta mencionando "your IP"
 
-**Symptom:** 403, body text references the user's IP or "your network".
+**Sintoma:** 403, o texto do corpo faz referência ao IP do usuário ou a "your network".
 
-**Cause:** IP-level ban — datacenter IP range blocked, or specific IP burnt from prior bursts.
+**Causa:** Banimento no nível de IP — faixa de IP de datacenter bloqueada, ou IP específico queimado por rajadas anteriores.
 
-**Fix:** Switch to residential proxy. Datacenter proxies usually share the same fate. See `../networking/proxy-zyte.md`.
+**Correção:** Mude para proxy residencial. Proxies de datacenter costumam ter o mesmo destino. Veja `../networking/proxy-zyte.md`.
 
 ## Aura `aura:fwuidNotFound` / `ClientOutOfSync`
 
-**Symptom:** Salesforce Aura endpoint returns `{"actions": [{"state": "INCOMPLETE", "error": [{"exceptionType": "aura:ClientOutOfSync"}]}]}`.
+**Sintoma:** O endpoint Salesforce Aura retorna `{"actions": [{"state": "INCOMPLETE", "error": [{"exceptionType": "aura:ClientOutOfSync"}]}]}`.
 
-**Cause:** Hardcoded `fwuid` no longer matches the deployed Salesforce framework version (Salesforce auto-upgrades orgs every few weeks).
+**Causa:** O `fwuid` fixado no código não corresponde mais à versão do framework Salesforce implantada (a Salesforce atualiza orgs automaticamente a cada poucas semanas).
 
-**Fix:** Re-fetch `fwuid` from a live page. See `../site-patterns/salesforce-experience-cloud.md`.
+**Correção:** Busque novamente o `fwuid` em uma página ativa. Veja `../site-patterns/salesforce-experience-cloud.md`.
 
-## Response body is HTML when JSON expected
+## Corpo da resposta é HTML quando JSON era esperado
 
-**Symptom:** You posted to a JSON endpoint, got HTML back.
+**Sintoma:** Você enviou um POST para um endpoint JSON e recebeu HTML de volta.
 
-**Cause:** One of:
-- Session expired — server redirected to login (often with 302 swallowed by your client)
-- Wrong endpoint URL (typo)
-- Auth header missing
-- Target deployed a maintenance page
+**Causa:** Uma das opções:
+- Sessão expirada — o servidor redirecionou para o login (muitas vezes com um 302 seguido silenciosamente pelo seu cliente)
+- URL de endpoint errada (erro de digitação)
+- Header de autenticação ausente
+- O alvo colocou no ar uma página de manutenção
 
-**Fix:** Inspect the first 1000 chars of the body:
-- `<html...><head><title>Login...` → re-authenticate
-- `<html...><head><title>Maintenance...` → wait
-- HTML with same structure as the home page → wrong endpoint
-- Empty body or garbage → check headers/encoding
+**Correção:** Inspecione os primeiros 1000 caracteres do corpo:
+- `<html...><head><title>Login...` → reautentique
+- `<html...><head><title>Maintenance...` → aguarde
+- HTML com a mesma estrutura da página inicial → endpoint errado
+- Corpo vazio ou lixo → verifique headers/codificação
 
-## Response contains data but `len(records) == 0`
+## A resposta contém dados, mas `len(records) == 0`
 
-**Symptom:** API returned 200 with valid JSON, but `records` is empty. Same request in browser returns data.
+**Sintoma:** A API retornou 200 com JSON válido, mas `records` está vazio. A mesma requisição no navegador retorna dados.
 
-**Causes:**
-- Missing required header (very often `Referer` or `Origin`)
-- Missing required cookie set by an earlier page load
-- Different filter defaults applied — your request implicitly filters to "today only" instead of the user's view
-- Server bug where empty result is returned for unauthenticated requests with no error
+**Causas:**
+- Header obrigatório ausente (muito frequentemente `Referer` ou `Origin`)
+- Cookie obrigatório ausente, definido por um carregamento de página anterior
+- Padrões de filtro diferentes aplicados — sua requisição filtra implicitamente para "apenas hoje" em vez da visualização do usuário
+- Bug no servidor em que um resultado vazio é retornado para requisições não autenticadas sem erro
 
-**Fix:** Diff your request headers/cookies against the real browser request (HAR file). The smallest missing piece is usually the cause.
+**Correção:** Compare (diff) os headers/cookies da sua requisição com a requisição real do navegador (arquivo HAR). A menor peça faltante costuma ser a causa.
 
-## Related
+## Relacionados
 
-- `ban-detection.md` — broader diagnosis flowchart
-- `../networking/proxy-zyte.md` — Zyte-specific error semantics
-- `../site-patterns/legacy-cms.md` — "200 + Error" deep dive
-- `../site-patterns/aspnet-webforms.md` — VIEWSTATE / EVENTVALIDATION rejections
+- `ban-detection.md` — fluxograma mais amplo de diagnóstico
+- `../networking/proxy-zyte.md` — semântica de erros específica da Zyte
+- `../site-patterns/legacy-cms.md` — aprofundamento em "200 + Error"
+- `../site-patterns/aspnet-webforms.md` — rejeições de VIEWSTATE / EVENTVALIDATION

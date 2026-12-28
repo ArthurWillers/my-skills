@@ -1,149 +1,149 @@
 ---
 name: webscraping-expert
-description: Expert data extraction guide. Starts with a structured intake to understand the target. Always tries the cheapest path first (HTTP requests → browser fingerprinting → headless browser). Covers TLS/HTTP fingerprint impersonation (curl_cffi, primp, rnet), the modern stealth-browser stack (patchright, camoufox, nodriver), the anti-bot vendor matrix (Cloudflare, DataDome, Kasada, Akamai) with per-vendor bypass, CAPTCHA/Turnstile solving, proxy networks and managed unblockers (Zyte API, Web Unlocker) with geo-targeting, structured-data extraction (JSON-LD/microdata/OpenGraph), AI/LLM-driven and adaptive extraction (scrapling, crawl4ai, firecrawl), site-stack playbooks (Next.js App Router/RSC, Tableau, OData, PX-Web, SDMX, ASP.NET, GraphQL, SPAs), browser request injection, live request interception, and clean OOP architecture standards for scrapers and extracted data. Use whenever the user wants to scrape/extract data from a website or API.
+description: Guia especializado de extração de dados e web scraping. Começa com um intake estruturado para entender o alvo. Sempre tenta o caminho mais barato primeiro (requisições HTTP → fingerprint de navegador → headless browser). Cobre impersonation de fingerprint TLS/HTTP (curl_cffi, primp, rnet), a stack moderna de stealth browsers (patchright, camoufox, nodriver), a matriz de fornecedores anti-bot (Cloudflare, DataDome, Kasada, Akamai) com bypass por fornecedor, resolução de CAPTCHA/Turnstile, redes de proxy e managed unblockers (Zyte API, Web Unlocker) com geo-targeting, extração de dados estruturados (JSON-LD/microdata/OpenGraph), extração adaptativa e orientada por IA/LLM (scrapling, crawl4ai, firecrawl), playbooks de stacks conhecidas (Next.js App Router/RSC, Tableau, OData, PX-Web, SDMX, ASP.NET, GraphQL, SPAs), injeção de requisições via navegador, interceptação de requisições ao vivo e padrões limpos de arquitetura OOP para scrapers e dados extraídos. Use sempre que o usuário quiser fazer scraping, raspar ou extrair dados de um site ou API (scrape/extract data from a website or API).
 ---
 
 # Webscraping Expert
 
-A structured, professional approach to data extraction. The goal is always the **cheapest reliable path** to the data. Never jump to a browser when a plain HTTP request will do.
+Uma abordagem estruturada e profissional para extração de dados. O objetivo é sempre o **caminho confiável mais barato** até os dados. Nunca pule para um navegador quando uma requisição HTTP simples resolve.
 
 ---
 
-## Step 0 — Intake (always run this first)
+## Passo 0 — Intake (sempre rode isso primeiro)
 
-Before writing a single line of code, gather context. The intake is **gated by experience level** — ask the user their level first (Q1, alone), then run the matching flow from `approach/`.
+Antes de escrever uma única linha de código, colete o contexto. O intake é **adaptado pelo nível de experiência** — pergunte o nível do usuário primeiro (Q1, sozinha) e depois siga o fluxo correspondente em `approach/`.
 
-### When to use `AskUserQuestion` vs plain text
+### Quando usar `AskUserQuestion` vs texto simples
 
-`AskUserQuestion` (or `ask_question` in Antigravity / equivalent interactive-question tool) renders a clickable option box — far better UX than a markdown list when the answer is discrete. **Use it whenever the question has 2–4 mutually-exclusive answers** the user picks from (experience level, link starting point a/b/c, auth y/n/not-sure, output format CSV/JSON/Excel/DB).
+`AskUserQuestion` (ou `ask_question` no Antigravity / ferramenta equivalente de pergunta interativa) renderiza uma caixa de opções clicáveis — UX muito melhor do que uma lista em markdown quando a resposta é discreta. **Use sempre que a pergunta tiver 2–4 respostas mutuamente exclusivas** para o usuário escolher (nível de experiência, ponto de partida de link a/b/c, auth sim/não/não-sei, formato de saída CSV/JSON/Excel/DB).
 
-**Don't use it for:** free-text answers (data description, volume), file drops (HAR upload), pasted blobs (curl command), or anything multi-step. Those stay as plain messages.
+**Não use para:** respostas em texto livre (descrição dos dados, volume), envio de arquivos (upload de HAR), blocos colados (comando curl) ou qualquer coisa com múltiplos passos. Esses ficam como mensagens de texto simples.
 
-If `AskUserQuestion` isn't available in the current client (some embed/CLI environments lack it), fall back to a numbered markdown list with the same options — every prompt in this skill provides both forms.
+Se `AskUserQuestion` não estiver disponível no cliente atual (alguns ambientes embarcados/CLI não têm), use como fallback uma lista numerada em markdown com as mesmas opções — todo prompt nesta skill traz as duas formas.
 
-**Do not ask about frequency / recurring schedule.** Recurring runs depend on infrastructure (cron, Prefect, Airflow, GitHub Actions) you cannot set up or maintain for the user. Build the scraper as a one-shot script; the user schedules it on their own.
+**Não pergunte sobre frequência / agendamento recorrente.** Execuções recorrentes dependem de infraestrutura (cron, Prefect, Airflow, GitHub Actions) que você não consegue configurar nem manter para o usuário. Construa o scraper como um script de execução única; o usuário agenda por conta própria.
 
-### Q1 — Experience level (always ask this first, alone)
+### Q1 — Nível de experiência (sempre pergunte isso primeiro, sozinho)
 
-**Preferred: use `AskUserQuestion`** so the user gets a clickable option box. Parameters:
+**Preferido: use `AskUserQuestion`** para o usuário receber uma caixa de opções clicáveis. Parâmetros:
 
 ```
-question: "Before we start, what's your experience with web scraping?"
-header:   "Experience"
+question: "Antes de começar, qual é a sua experiência com web scraping?"
+header:   "Experiência"
 options:
-  - label: "New to scraping"
-    description: "First time or close to it; you'd like each step explained."
-  - label: "Some experience"
-    description: "Comfortable with code and HTTP basics; I'll define niche terms (curl, HAR, TLS, persisted queries) inline."
-  - label: "Experienced"
-    description: "You already use the jargon daily; skip explanations."
+  - label: "Iniciante em scraping"
+    description: "Primeira vez ou quase isso; prefere cada passo explicado."
+  - label: "Alguma experiência"
+    description: "Confortável com código e o básico de HTTP; defino termos específicos (curl, HAR, TLS, persisted queries) no caminho."
+  - label: "Experiente"
+    description: "Já usa o jargão no dia a dia; pode pular explicações."
 ```
 
-**Fallback (when `AskUserQuestion` is unavailable in the current client):** send the same content as a plain message:
+**Fallback (quando `AskUserQuestion` não estiver disponível no cliente atual):** envie o mesmo conteúdo como mensagem simples:
 
 ```
-Before we start, quick check — what's your experience with web scraping?
+Antes de começar, checagem rápida — qual é a sua experiência com web scraping?
 
-1. **New to scraping** — first time or close to it; you'd like each step explained.
-2. **Some experience** — comfortable with code and HTTP basics; I'll define niche terms (curl, HAR, TLS impersonation, persisted queries) inline as we go — don't worry if some are new.
-3. **Experienced** — you already use the jargon daily; skip explanations.
+1. **Iniciante em scraping** — primeira vez ou quase isso; prefere cada passo explicado.
+2. **Alguma experiência** — confortável com código e o básico de HTTP; vou definir termos específicos (curl, HAR, TLS impersonation, persisted queries) no caminho — não se preocupe se alguns forem novos.
+3. **Experiente** — já usa o jargão no dia a dia; pode pular explicações.
 ```
 
-Wait for the reply before continuing.
+Aguarde a resposta antes de continuar.
 
-### Route to the matching intake flow
+### Direcione para o fluxo de intake correspondente
 
-| User picks | Load |
+| Usuário escolhe | Carregue |
 |---|---|
-| "New to scraping" | `approach/new-to-scraping.md` — one question per message, plain-language explanations, full DevTools walkthrough for HAR capture |
-| "Some experience" | `approach/some-experience.md` — all six questions in one message with short context lines |
-| "Experienced" | `approach/experienced.md` — all six in a terse one-shot, no explanations |
+| "Iniciante em scraping" | `approach/new-to-scraping.md` — uma pergunta por mensagem, explicações em linguagem simples, passo a passo completo do DevTools para captura de HAR |
+| "Alguma experiência" | `approach/some-experience.md` — todas as seis perguntas em uma mensagem com linhas curtas de contexto |
+| "Experiente" | `approach/experienced.md` — todas as seis em um bloco direto, sem explicações |
 
-All three flows ask the same six things (URL, data, volume, curl/HAR, auth, output format) at different depths. Don't skip the intake — two minutes here saves hours of wrong-path work.
+Os três fluxos perguntam as mesmas seis coisas (URL, dados, volume, curl/HAR, auth, formato de saída) em profundidades diferentes. Não pule o intake — dois minutos aqui economizam horas no caminho errado.
 
 ---
 
-## Output contract — bronze first, silver opt-in
+## Contrato de saída — bronze primeiro, silver opcional
 
-Every scrape this skill produces lands in a **bronze (raw) layer first**. Bronze means: whatever the source returns, persisted as-is — full payload, full HTML response, original column names, dates as strings — plus minimal capture metadata (source, fetched_at, content hash). Silver (cleaned/typed) and gold (analytics/aggregations) are explicit follow-ups, never silent steps.
+Todo scrape produzido por esta skill cai primeiro em uma **camada bronze (raw)**. Bronze significa: o que a fonte devolver, persistido como veio — payload completo, resposta HTML completa, nomes de colunas originais, datas como strings — mais metadados mínimos de captura (source, fetched_at, hash de conteúdo). Silver (limpo/tipado) e gold (analytics/agregações) são etapas seguintes explícitas, nunca passos silenciosos.
 
-**Never silently transform.** When the user says "give me X as CSV", deliver bronze CSV: every column the source exposes, no renaming, no derived fields, no parsed dates. They will tell you if they want more.
+**Nunca transforme silenciosamente.** Quando o usuário disser "me dá X em CSV", entregue o CSV bronze: todas as colunas que a fonte expõe, sem renomear, sem campos derivados, sem parsear datas. Ele vai avisar se quiser mais.
 
-### When to ask about silver / gold
+### Quando perguntar sobre silver / gold
 
-Gated by the user's experience level (from Q1 of intake). **Do not ask about silver during intake; only after bronze is delivered and confirmed.**
+Controlado pelo nível de experiência do usuário (da Q1 do intake). **Não pergunte sobre silver durante o intake; só depois que o bronze for entregue e confirmado.**
 
-| Level | Silver/gold prompting policy |
+| Nível | Política para oferecer silver/gold |
 |---|---|
-| **New to scraping** | Never ask. Deliver bronze in their chosen format. Stop. |
-| **Some experience** | After bronze is confirmed, offer **once in a single line**: *"Want me to clean & type this — parse dates, dedupe, drop empty rows?"* If no, stop. |
-| **Experienced** | After bronze is confirmed, ask explicitly: *"Bronze is in. Want silver (typed/cleaned) on top? Or gold (aggregations, joins, derived metrics)?"* Walk through proposed silver schema before building. |
+| **Iniciante em scraping** | Nunca pergunte. Entregue o bronze no formato escolhido. Pare. |
+| **Alguma experiência** | Depois que o bronze for confirmado, ofereça **uma vez em uma única linha**: *"Quer que eu limpe e tipe isso — parsear datas, deduplicar, remover linhas vazias?"* Se disser não, pare. |
+| **Experiente** | Depois que o bronze for confirmado, pergunte explicitamente: *"Bronze entregue. Quer silver (tipado/limpo) por cima? Ou gold (agregações, joins, métricas derivadas)?"* Alinhe o schema silver proposto antes de construir. |
 
-See `reference/medallion-architecture.md` for the full contract — layer definitions, why bronze-first, minimum bronze schema, bronze form per output format.
+Veja `reference/medallion-architecture.md` para o contrato completo — definições de camadas, por que bronze primeiro, schema mínimo de bronze e formato bronze por tipo de saída.
 
-### Closing every run — self-critique + recon report
+### Fechando toda execução — autocrítica + relatório de recon
 
-Before declaring a scrape complete, run two final steps **in this order**:
+Antes de declarar um scrape concluído, execute dois passos finais **nesta ordem**:
 
-1. **Self-critique** — five-category checklist (Gaps / Unvalidated / Assumptions / Staleness / Recommendations). See `reference/self-critique.md`. Output is calibrated per user level.
-2. **Recon report** — generate a single self-contained HTML file in a **clean, neutral monochrome style** summarizing the run (8 sections, ending with the self-critique). Save as `recon-report-<sanitized-domain>-<YYYY-MM-DD>.html` in the user's working directory and share the path. See `reference/recon-report.md` for the full spec, branding rules, and HTML boilerplate.
+1. **Autocrítica** — checklist de cinco categorias (Gaps / Não validado / Premissas / Obsolescência / Recomendações). Veja `reference/self-critique.md`. A saída é calibrada pelo nível do usuário.
+2. **Relatório de recon** — gere um único arquivo HTML autocontido em um **estilo monocromático limpo e neutro** resumindo a execução (8 seções, terminando com a autocrítica). Salve como `recon-report-<sanitized-domain>-<YYYY-MM-DD>.html` no diretório de trabalho do usuário e compartilhe o caminho. Veja `reference/recon-report.md` para a especificação completa, regras de identidade visual e boilerplate HTML.
 
-The recon report is the closing deliverable — what the user actually shows to their team or archives for the project.
-
----
-
-## The extraction ladder (follow strictly in order)
-
-Never skip levels without trying the one above first. Each level up adds cost, complexity, and ban risk.
-
-```
-Level 1 — Direct API or download
-  ↓ try: documented API, bulk download link, open data portal
-  ↓ cost: near-zero | ban risk: none
-
-Level 2 — Replicated hidden API (requests)
-  ↓ try: XHR reverse-engineering via DevTools, autonomous discovery
-  ↓ cost: low | ban risk: low
-
-Level 3 — Browser fingerprint impersonation (curl_cffi)
-  ↓ try: when requests gets 403/blocked at TLS layer
-  ↓ cost: low | ban risk: low-medium
-
-Level 4 — Browser with request injection
-  ↓ try: when cookies/tokens expire and must be refreshed via real session
-  ↓ cost: medium | ban risk: medium
-
-Level 5 — Headless browser + network listener
-  ↓ try: SPAs where API is not discoverable without rendering
-  ↓ cost: high | ban risk: medium-high
-
-Level 6 — Full headless automation (Playwright/Selenium)
-  ↓ try: requires click interactions to trigger data load
-  ↓ cost: very high | ban risk: high
-
-Level 7 — Anti-bot services + proxies
-  ↓ try: site is actively blocking after previous attempts
-  ↓ cost: $$ | ban risk: managed
-```
+O relatório de recon é o entregável de fechamento — o que o usuário realmente mostra para o time ou arquiva no projeto.
 
 ---
 
-## Level 1 — Autonomous discovery
+## A escada de extração (siga estritamente em ordem)
 
-Before asking for anything, spend 5 minutes trying to find the data yourself. See `discovery/autonomous-discovery.md` for the full checklist.
+Nunca pule níveis sem tentar o anterior primeiro. Cada nível acima aumenta custo, complexidade e risco de ban.
 
-Quick version:
-- `robots.txt`, `sitemap.xml` → leaked API paths
-- Probe `/api`, `/api/v1`, `/graphql`, `/openapi.json`
-- `view-source:` → look for `__NEXT_DATA__`, `__INITIAL_STATE__`, embedded JSON
-- **Structured data** → `<script type="application/ld+json">`, `itemscope`, `og:` meta — data the site publishes for SEO, often the cheapest path (see `parsing/structured-data.md`)
+```
+Nível 1 — API direta ou download
+  ↓ tente: API documentada, link de download em massa, portal de dados abertos
+  ↓ custo: quase zero | risco de ban: nenhum
+
+Nível 2 — API oculta replicada (requests)
+  ↓ tente: engenharia reversa de XHR via DevTools, descoberta autônoma
+  ↓ custo: baixo | risco de ban: baixo
+
+Nível 3 — Impersonation de fingerprint de navegador (curl_cffi)
+  ↓ tente: quando requests toma 403/bloqueio na camada TLS
+  ↓ custo: baixo | risco de ban: baixo-médio
+
+Nível 4 — Navegador com injeção de requisições
+  ↓ tente: quando cookies/tokens expiram e precisam ser renovados via sessão real
+  ↓ custo: médio | risco de ban: médio
+
+Nível 5 — Headless browser + listener de rede
+  ↓ tente: SPAs onde a API não é descoberta sem renderizar
+  ↓ custo: alto | risco de ban: médio-alto
+
+Nível 6 — Automação headless completa (Playwright/Selenium)
+  ↓ tente: exige interações de clique para disparar o carregamento de dados
+  ↓ custo: muito alto | risco de ban: alto
+
+Nível 7 — Serviços anti-bot + proxies
+  ↓ tente: o site continua bloqueando ativamente após tentativas anteriores
+  ↓ custo: $$ | risco de ban: gerenciado
+```
+
+---
+
+## Nível 1 — Descoberta autônoma
+
+Antes de pedir qualquer coisa, gaste 5 minutos tentando encontrar os dados por conta própria. Veja `discovery/autonomous-discovery.md` para o checklist completo.
+
+Versão rápida:
+- `robots.txt`, `sitemap.xml` → caminhos de API expostos
+- Teste `/api`, `/api/v1`, `/graphql`, `/openapi.json`
+- `view-source:` → procure `__NEXT_DATA__`, `__INITIAL_STATE__`, JSON embutido
+- **Dados estruturados** → `<script type="application/ld+json">`, `itemscope`, meta `og:` — dados que o site publica para SEO, muitas vezes o caminho mais barato (veja `parsing/structured-data.md`)
 - Google dorks: `site:target.com filetype:csv`
 
 ---
 
-## Level 2 — Replicated hidden API
+## Nível 2 — API oculta replicada
 
-If you found the endpoint via autonomous discovery or the user provided a curl:
+Se você encontrou o endpoint via descoberta autônoma ou o usuário forneceu um curl:
 
 ```python
 # Always start with a plain requests call
@@ -161,13 +161,13 @@ r.raise_for_status()
 data = r.json()
 ```
 
-If this returns 403 or a Cloudflare page → move to Level 3.
+Se retornar 403 ou uma página do Cloudflare → vá para o Nível 3.
 
 ---
 
-## Level 3 — Browser fingerprint impersonation (curl_cffi)
+## Nível 3 — Impersonation de fingerprint de navegador (curl_cffi)
 
-Most 403 blocks aren't IP-based — they're **TLS fingerprint blocks**. Python's `requests` library has a distinctive TLS handshake (JA3/JA4 signature) that sites detect. `curl_cffi` fixes this by mimicking a real browser's TLS fingerprint.
+A maioria dos bloqueios 403 não é baseada em IP — são **bloqueios por TLS fingerprint**. A biblioteca `requests` do Python tem um handshake TLS característico (assinatura JA3/JA4) que os sites detectam. O `curl_cffi` resolve isso imitando o TLS fingerprint de um navegador real.
 
 ```python
 from curl_cffi import requests  # drop-in replacement
@@ -194,32 +194,32 @@ def fetch_with_impersonation(url, **kwargs):
 r = fetch_with_impersonation("https://blocked-site.com/api/data")
 ```
 
-For high-throughput or async-native work, `primp` and `rnet` (Rust-backed) match curl_cffi's fingerprinting and run faster. See `anti-bot/tls-http-clients.md` for the full client landscape.
+Para alto throughput ou workloads async nativos, `primp` e `rnet` (escritos em Rust) igualam o fingerprinting do `curl_cffi` e rodam mais rápido. Veja `anti-bot/tls-http-clients.md` para o panorama completo de clientes.
 
-**What curl_cffi actually does:**
-- Sends the same TLS ClientHello as a real Chrome/Safari/Firefox (matching cipher suites, extensions, GREASE values)
-- HTTP/2 with real browser frame ordering
-- Matching `Accept-Encoding`, `User-Agent`, and header order
-- Sites using Akamai Bot Manager, Cloudflare, PerimeterX check the JA3/JA4 signature — this bypasses them
+**O que o curl_cffi realmente faz:**
+- Envia o mesmo TLS ClientHello de um Chrome/Safari/Firefox real (casando cipher suites, extensões e valores GREASE)
+- HTTP/2 com ordenação de frames de navegador real
+- `Accept-Encoding`, `User-Agent` e ordem de headers compatíveis
+- Sites usando Akamai Bot Manager, Cloudflare e PerimeterX checam a assinatura JA3/JA4 — isso passa por eles
 
-**When it's still not enough:**
-- Site checks behavioral signals (mouse moves, click patterns) → need Level 4+
-- Site requires a session cookie from a previous login → need Level 4
-- Site runs a JS challenge (DataDome/Kasada/Cloudflare-managed) → **TLS alone can't win; identify the vendor first** (`anti-bot/anti-bot-vendors.md`), then use a real stealth browser or a managed unblocker
-- CAPTCHA challenge → need Level 7
+**Quando ainda não é suficiente:**
+- O site verifica sinais comportamentais (movimentos de mouse, padrões de clique) → precisa de Nível 4+
+- O site exige um session cookie de um login anterior → precisa de Nível 4
+- O site roda um JS challenge (DataDome/Kasada/Cloudflare-managed) → **TLS sozinho não vence; identifique o fornecedor primeiro** (`anti-bot/anti-bot-vendors.md`), depois use um stealth browser real ou um managed unblocker
+- Desafio de CAPTCHA → precisa de Nível 7
 
-See `anti-bot/browser-impersonation.md` for advanced usage (proxies + curl_cffi, custom TLS configs, HTTP/2 settings), `anti-bot/tls-http-clients.md` for faster alternatives (`primp`/`rnet`), and `anti-bot/anti-bot-vendors.md` for which vendor needs what.
+Veja `anti-bot/browser-impersonation.md` para uso avançado (proxies + `curl_cffi`, configs TLS customizadas, ajustes de HTTP/2), `anti-bot/tls-http-clients.md` para alternativas mais rápidas (`primp`/`rnet`) e `anti-bot/anti-bot-vendors.md` para saber o que cada fornecedor exige.
 
 ---
 
-## Level 4 — Browser request injection
+## Nível 4 — Injeção de requisições via navegador
 
-Use this when:
-- The site requires valid session cookies that can only be obtained from a real browser login
-- You need to trigger one request in a real browser session and then replicate it with `requests`
-- The token/cookie is rotated frequently and must be refreshed periodically
+Use quando:
+- O site exige session cookies válidos que só podem ser obtidos em um login de navegador real
+- Você precisa disparar uma requisição em uma sessão real de navegador e depois replicá-la com `requests`
+- O token/cookie rotaciona com frequência e precisa ser renovado periodicamente
 
-**The technique:** Open a real browser (Playwright), perform the login or navigation, intercept the API token/cookie from within that session, then extract it and use it in a plain `requests` script — no more browser needed.
+**A técnica:** Abra um navegador real (Playwright), faça o login ou a navegação, intercepte o token/cookie da API dentro dessa sessão, extraia-o e use em um script simples com `requests` — sem precisar mais do navegador.
 
 ```python
 from playwright.sync_api import sync_playwright
@@ -268,15 +268,15 @@ session.cookies.update(auth["cookies"])
 r = session.get("https://site.com/api/data")
 ```
 
-**Why this matters:** The browser runs once (seconds), then all bulk fetching happens via `requests` — which is 10-100x faster than driving the browser for each request.
+**Por que isso importa:** O navegador roda uma vez (segundos), e toda a coleta em volume acontece via `requests` — de 10 a 100x mais rápido do que dirigir o navegador a cada requisição.
 
 ---
 
-## Level 5 — Headless browser + network listener
+## Nível 5 — Headless browser + listener de rede
 
-Use when the API is not discoverable without rendering (the site builds its request URLs dynamically from JavaScript state that can't be predicted).
+Use quando a API não é descoberta sem renderizar (o site monta as URLs de requisição dinamicamente a partir de estado JavaScript imprevisível).
 
-**The listening technique:** Instead of trying to reverse-engineer the API, let the browser make the real requests and capture them.
+**A técnica de escuta:** Em vez de tentar fazer engenharia reversa da API, deixe o navegador fazer as requisições reais e capture-as.
 
 ```python
 from playwright.sync_api import sync_playwright
@@ -325,9 +325,9 @@ results = capture_api_calls("https://site.com/dashboard", "/api/metrics")
 # Now inspect results[0]["url"] — replicate with requests
 ```
 
-**After capturing:** Inspect the captured URLs and headers. In most cases you can now replicate with `requests` or `curl_cffi` directly, without needing the browser again for bulk extraction.
+**Depois de capturar:** Inspecione as URLs e headers capturados. Na maioria dos casos você já consegue replicar direto com `requests` ou `curl_cffi`, sem precisar do navegador novamente para a extração em volume.
 
-**Capturing request headers too** (to replicate auth):
+**Capturando também os headers da requisição** (para replicar auth):
 ```python
 def on_request(request):
     if "/api/" in request.url:
@@ -337,44 +337,44 @@ def on_request(request):
 page.on("request", on_request)
 ```
 
-See `browser-automation/browser-techniques.md` for advanced patterns (route interception, request modification, injecting fetch calls).
+Veja `browser-automation/browser-techniques.md` para padrões avançados (interceptação de rotas, modificação de requisições, injeção de chamadas fetch).
 
 ---
 
-## Concurrency & multi-threading — always ask first
+## Concorrência e multi-threading — sempre pergunte antes
 
-**Never implement concurrency without asking the user explicitly:**
+**Nunca implemente concorrência sem perguntar explicitamente ao usuário:**
 
 ```
-I can extract this with sequential requests (safe, ~X min)
-or with multi-threading (X workers, ~X min).
+Posso extrair isso com requisições sequenciais (seguro, ~X min)
+ou com multi-threading (X workers, ~X min).
 
-Multi-threading risks:
-  - Site may detect the burst and ban your IP (temp or permanent)
-  - If banned, we'll need rotating proxies to continue (~$X/GB or $X/month)
-  - Some sites return incorrect data under high concurrency
+Riscos de multi-threading:
+  - O site pode detectar o pico e banir seu IP (temporária ou permanentemente)
+  - Se houver ban, vamos precisar de proxies rotativos para continuar (~$X/GB ou $X/mês)
+  - Alguns sites devolvem dados incorretos sob alta concorrência
 
-Do you want to use multi-threading?
-If yes — should I also add proxy rotation as a safety measure?
+Quer usar multi-threading?
+Se sim — devo adicionar rotação de proxy como medida de segurança?
 ```
 
-**Proxy cost reference to give the user:**
+**Referência de custo de proxy para passar ao usuário:**
 
-| Provider | Type | Price | Best for |
-|----------|------|-------|----------|
-| Webshare | Datacenter rotating | ~$2/GB or $15/mo (2GB) | Testing, non-hostile sites |
-| Bright Data | Residential rotating | ~$8–15/GB | High-security sites |
-| Oxylabs | Residential | ~$8–15/GB | Scale + geo-targeting |
-| IPRoyal | Residential | ~$7/GB | Mid-tier, good uptime |
-| PacketStream | Residential | ~$1/GB | Budget option, lower quality |
-| **Zyte API** | Managed unblocker (unified) | ~$0.13/1k simple → $0.06/1k at commit | Difficulty-tiered; cheapest on easy sites |
-| **Bright Data Web Unlocker** | Managed unblocker | ~$3/1k successful | Hard walls; also Scraping Browser (remote CDP) |
-| Oxylabs Web Unblocker | Managed unblocker | ~$9.40/GB | Few large pages |
-| ScrapingBee / ZenRows | Managed (browser) | ~$0.0025–0.004/req | Cloudflare-heavy sites, no setup |
+| Provedor | Tipo | Preço | Melhor para |
+|----------|------|-------|-------------|
+| Webshare | Datacenter rotativo | ~$2/GB ou $15/mo (2GB) | Testes, sites não hostis |
+| Bright Data | Residential rotativo | ~$8–15/GB | Sites de alta segurança |
+| Oxylabs | Residential | ~$8–15/GB | Escala + geo-targeting |
+| IPRoyal | Residential | ~$7/GB | Intermediário, bom uptime |
+| PacketStream | Residential | ~$1/GB | Opção econômica, qualidade menor |
+| **Zyte API** | Managed unblocker (unificado) | ~$0.13/1k simples → $0.06/1k com commit | Preço por dificuldade; mais barato em sites fáceis |
+| **Bright Data Web Unlocker** | Managed unblocker | ~$3/1k bem-sucedidas | Bloqueios duros; também tem Scraping Browser (CDP remoto) |
+| Oxylabs Web Unlocker | Managed unblocker | ~$9.40/GB | Poucas páginas grandes |
+| ScrapingBee / ZenRows | Gerenciado (browser) | ~$0.0025–0.004/req | Sites pesados de Cloudflare, sem setup |
 
-Managed **unblockers** (Zyte API, Web Unlocker) take a URL and return unblocked HTML/JSON — they pick the proxy, render JS, and solve the challenge internally. They're the honest answer for DataDome/Kasada/F5 and hard Cloudflare when you don't want to run browsers yourself. See `networking/proxy-providers.md`.
+**Managed unblockers** (Zyte API, Web Unlocker) recebem uma URL e devolvem HTML/JSON desbloqueado — escolhem o proxy, renderizam JS e resolvem o desafio internamente. São a resposta honesta para DataDome/Kasada/F5 e Cloudflare pesado quando você não quer manter navegadores por conta própria. Veja `networking/proxy-providers.md`.
 
-When the user approves multi-threading:
+Quando o usuário aprovar multi-threading:
 
 ```python
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -401,29 +401,29 @@ class RateLimitedThreadPool:
 
 ---
 
-## Proxies — setup, geo-targeting, rotation
+## Proxies — setup, geo-targeting, rotação
 
-### Proxy intake — always ask before writing any proxy code
+### Intake de proxy — sempre pergunte antes de escrever código de proxy
 
-When proxies are needed, ask:
+Quando proxies forem necessários, pergunte:
 
 ```
-Before I set up the proxy, I need two things:
+Antes de configurar o proxy, preciso de algumas informações:
 
-1. **Which provider do you have?**
-   (Bright Data / Oxylabs / IPRoyal / Webshare / Smartproxy / other)
-   If none yet, I can recommend one based on your needs.
+1. **Qual provedor você tem?**
+   (Bright Data / Oxylabs / IPRoyal / Webshare / Smartproxy / outro)
+   Se ainda não tem, posso recomendar um conforme a sua necessidade.
 
-2. **Do you need geo-targeting?**
-   (i.e. do requests need to appear to come from a specific country?)
-   If yes — which country or countries?
+2. **Precisa de geo-targeting?**
+   (ou seja, as requisições precisam parecer vir de um país específico?)
+   Se sim — qual país ou países?
 
-3. **Paste your proxy URI** (or I'll create a .env with placeholders for you to fill in):
-   Format is usually: http://user:pass@host:port
-   Check your provider's dashboard for the exact URI.
+3. **Cole sua URI de proxy** (ou eu crio um .env com placeholders para você preencher):
+   O formato geralmente é: http://user:pass@host:port
+   Confira no painel do seu provedor a URI exata.
 ```
 
-Then generate a `.env` file immediately — never hardcode credentials:
+Em seguida gere um arquivo `.env` imediatamente — nunca coloque credenciais hardcoded:
 
 ```bash
 # .env  (add to .gitignore — never commit this)
@@ -432,7 +432,7 @@ PROXY_COUNTRY=DE        # leave empty if no geo-targeting needed
 PROXY_TYPE=residential  # datacenter | residential | mobile
 ```
 
-And always load from env in code:
+E carregue sempre das variáveis de ambiente no código:
 
 ```python
 import os
@@ -443,18 +443,18 @@ PROXY_URI = os.getenv("PROXY_URI", "")
 PROXY_COUNTRY = os.getenv("PROXY_COUNTRY", "")
 ```
 
-### Proxy types
+### Tipos de proxy
 
-| Type | IPs | Detection risk | Cost | Use when |
-|------|-----|----------------|------|----------|
-| Datacenter | ~millions | High (IP ranges known) | Cheap | Low-security sites, bulk downloads |
-| Residential | Real ISP IPs | Low | $$$ | High-security, geo-targeted scraping |
-| Mobile 4G/5G | Carrier IPs | Very low | $$$$ | Maximum stealth |
-| ISP (static residential) | Fixed residential IPs | Low | $$ | Sessions that need stable IP |
+| Tipo | IPs | Risco de detecção | Custo | Use quando |
+|------|-----|-------------------|-------|------------|
+| Datacenter | ~milhões | Alto (faixas de IP conhecidas) | Barato | Sites de baixa segurança, downloads em massa |
+| Residential | IPs reais de ISP | Baixo | $$$ | Alta segurança, scraping com geo-targeting |
+| Mobile 4G/5G | IPs de operadora | Muito baixo | $$$$ | Stealth máximo |
+| ISP (residential estático) | IPs residential fixos | Baixo | $$ | Sessões que precisam de IP estável |
 
-### Provider-specific rotation code
+### Código de rotação por provedor
 
-Always generate the code matching the user's provider — URI format differs per provider:
+Sempre gere o código correspondente ao provedor do usuário — o formato da URI varia por provedor:
 
 ```python
 import os
@@ -505,9 +505,9 @@ PROXY = bright_data_proxy(country=os.getenv("PROXY_COUNTRY", ""))
 proxies = {"http": PROXY, "https": PROXY}
 ```
 
-### Geo-targeted proxy (country-specific IP)
+### Proxy com geo-targeting (IP específico por país)
 
-Many providers allow you to select the exit country via the username:
+Vários provedores permitem escolher o país de saída pelo username:
 
 ```python
 # Bright Data format
@@ -524,7 +524,7 @@ OXYLABS_PROXY = "http://user_country-DE:pass@pr.oxylabs.io:7777"
 WEBSHARE_PROXY = "http://user:pass@p.webshare.io:80"  # no geo, rotating
 ```
 
-### Rotating proxy pool (manual)
+### Pool de proxies rotativos (manual)
 
 ```python
 import random, requests
@@ -576,34 +576,34 @@ r = requests.get(
 )
 ```
 
-### When to use proxies
+### Quando usar proxies
 
-- Sequential requests getting 429 after N requests → add rotating proxy
-- Site blocks your IP range (datacenter block) → switch to residential
-- Data is geo-restricted (content differs by country) → geo-targeted proxy
-- High concurrency needed → proxy pool prevents single-IP detection
+- Requisições sequenciais tomando 429 depois de N requisições → adicione proxy rotativo
+- O site bloqueia sua faixa de IP (bloqueio de datacenter) → mude para residential
+- Os dados têm restrição geográfica (conteúdo muda por país) → proxy com geo-targeting
+- Alta concorrência necessária → pool de proxies evita detecção por IP único
 
 ---
 
-## DevTools guidance (when to ask, how to ask)
+## Orientação de DevTools (quando pedir, como pedir)
 
-See `discovery/devtools-workflow.md` for the full workflow. Summary:
+Veja `discovery/devtools-workflow.md` para o fluxo completo. Resumo:
 
-**Trigger:** After 2-3 autonomous attempts fail, ask for a DevTools curl. Be specific:
+**Gatilho:** Depois que 2-3 tentativas autônomas falharem, peça um curl do DevTools. Seja específico:
 
-> "On the page I can see `[exact value]`. Please:
+> "Na página consigo ver `[valor exato]`. Por favor:
 > 1. DevTools (F12) → Network → ☑ Preserve log
-> 2. Reload the page
-> 3. Click 🔍 Search → paste `[exact value]`
-> 4. Right-click the JSON response → Copy → Copy as cURL → paste here"
+> 2. Recarregue a página
+> 3. Clique em 🔍 Search → cole `[valor exato]`
+> 4. Clique com o botão direito na resposta JSON → Copy → Copy as cURL → cole aqui"
 
-Never ask generically "open DevTools and copy a request." Always anchor to a visible value.
+Nunca peça de forma genérica "abra o DevTools e copie uma requisição". Sempre ancore em um valor visível.
 
 ---
 
-## Code architecture standard
+## Padrão de arquitetura de código
 
-All scrapers must follow this OOP structure. No flat scripts.
+Todos os scrapers devem seguir esta estrutura OOP. Nada de scripts soltos (flat scripts).
 
 ```python
 """
@@ -709,20 +709,20 @@ if __name__ == "__main__":
     print(f"Saved {len(records)} records → {path}")
 ```
 
-**Rules:**
-- One class per responsibility: Extractor, Parser, Storage, (optionally) Transformer
-- No globals except constants (ALL_CAPS)
-- All network calls go through the `Session` object — never bare `requests.get()`
-- Retry logic in the session adapter, not in the fetch methods
-- `dataclass` for record types — no plain dicts floating around
-- Type hints on all public methods
-- **`from __future__ import annotations` caveat:** the template shows it, but on Python 3.10+ native syntax (`list[...]`, `X | None`) works without it, and on 3.14 the future import can *break* libraries that introspect annotations at runtime (dataclasses, pydantic, FastAPI, SQLAlchemy). If the target project runs modern Python or uses those libs, **drop the future import** and use native annotations.
+**Regras:**
+- Uma classe por responsabilidade: Extractor, Parser, Storage, (opcionalmente) Transformer
+- Sem variáveis globais exceto constantes (ALL_CAPS)
+- Todas as chamadas de rede passam pelo objeto `Session` — nunca `requests.get()` solto
+- Lógica de retry no adapter da session, não nos métodos de fetch
+- `dataclass` para tipos de registro — nada de dicts soltos circulando
+- Type hints em todos os métodos públicos
+- **Ressalva sobre `from __future__ import annotations`:** o template mostra isso, mas no Python 3.10+ a sintaxe nativa (`list[...]`, `X | None`) funciona sem esse import, e no 3.14 esse future import pode *quebrar* bibliotecas que fazem introspecção de anotações em runtime (dataclasses, pydantic, FastAPI, SQLAlchemy). Se o projeto alvo roda Python moderno ou usa essas bibliotecas, **remova o future import** e use anotações nativas.
 
 ---
 
-## Data documentation standard
+## Padrão de documentação de dados
 
-Every extracted dataset must have a `_metadata` block:
+Todo dataset extraído deve ter um bloco `_metadata`:
 
 ```json
 {
@@ -753,16 +753,16 @@ Every extracted dataset must have a `_metadata` block:
 }
 ```
 
-**Quality score guide:**
-- ★★★★★ (5) — Official government or international org, complete EU27, annual updates
-- ★★★★☆ (4) — Reliable source, minor gaps, infrequent updates
-- ★★★☆☆ (3) — Good source, significant gaps or irregular updates
-- ★★☆☆☆ (2) — Proxy data, heavily estimated, or partial coverage
-- ★☆☆☆☆ (1) — Last resort, questionable methodology
+**Guia de quality score:**
+- ★★★★★ (5) — Governo oficial ou organização internacional, EU27 completo, atualizações anuais
+- ★★★★☆ (4) — Fonte confiável, lacunas pequenas, atualizações pouco frequentes
+- ★★★☆☆ (3) — Boa fonte, lacunas relevantes ou atualizações irregulares
+- ★★☆☆☆ (2) — Dados aproximados (proxy data), muito estimados ou cobertura parcial
+- ★☆☆☆☆ (1) — Último recurso, metodologia questionável
 
 ---
 
-## Request hygiene (always apply)
+## Higiene de requisições (sempre aplique)
 
 ```python
 HEADERS = {
@@ -780,207 +780,207 @@ HEADERS = {
 }
 ```
 
-Always:
-- Use `Session()` — persists cookies across requests
-- Set realistic `User-Agent` + security headers
-- `timeout=30` on every call
-- `raise_for_status()` immediately after the call
-- Persist raw JSON to disk before parsing (audit trail)
-- Add `time.sleep(random.uniform(0.3, 0.8))` between requests when looping
+Sempre:
+- Use `Session()` — persiste cookies entre requisições
+- Defina `User-Agent` realista + headers de segurança
+- `timeout=30` em toda chamada
+- `raise_for_status()` imediatamente após a chamada
+- Persista o JSON bruto em disco antes de parsear (trilha de auditoria)
+- Adicione `time.sleep(random.uniform(0.3, 0.8))` entre requisições em loops
 
-Never:
-- Use `requests.get()` bare (no session)
-- Ignore 429 responses (back off and retry)
-- Parse in-memory without saving raw first
+Nunca:
+- Use `requests.get()` solto (sem session)
+- Ignore respostas 429 (faça backoff e tente novamente)
+- Faça parsing em memória sem salvar o bruto primeiro
 
 ---
 
-## Anti-bot escalation path
+## Caminho de escalonamento anti-bot
 
 ```
-403 on plain requests
-  → Add realistic headers + Referer
+403 em requests simples
+  → Adicione headers realistas + Referer
 
-Still 403
-  → Switch to curl_cffi with impersonate="chrome"
+Ainda 403
+  → Mude para curl_cffi com impersonate="chrome"
 
 Cloudflare managed challenge ("Checking your browser...")
-  → Real browser (patchright, channel=chrome) → harvest cf_clearance, reuse in curl_cffi
-  → probe protection gaps (anti-bot/protection-gaps.md) before paid escalation
-  → OR managed unblocker (Zyte API / Bright Data Web Unlocker)
-  (cloudscraper/FlareSolverr lag current Cloudflare — don't lead with them)
+  → Navegador real (patchright, channel=chrome) → capture cf_clearance e reutilize no curl_cffi
+  → investigue brechas de proteção (anti-bot/protection-gaps.md) antes de escalar para solução paga
+  → OU managed unblocker (Zyte API / Bright Data Web Unlocker)
+  (cloudscraper/FlareSolverr ficam atrás do Cloudflare atual — não comece por eles)
 
 CAPTCHA (reCAPTCHA / hCaptcha / Turnstile)
-  → CapSolver / 2Captcha API integration (Turnstile solves in <3s)
+  → Integração com API CapSolver / 2Captcha (Turnstile resolve em <3s)
 
 Rate limit (429)
-  → Add sleep between requests + honor Retry-After header
+  → Adicione sleep entre requisições + respeite o header Retry-After
 
-IP ban
-  → Rotating datacenter proxy (Webshare ~$2/GB)
+Ban de IP
+  → Proxy datacenter rotativo (Webshare ~$2/GB)
 
-Residential IP check
-  → Residential proxy (Bright Data / Oxylabs ~$8-15/GB)
+Checagem de IP residential
+  → Proxy residential (Bright Data / Oxylabs ~$8-15/GB)
 
-Behavioral analysis (mouse moves, real timing)
-  → camoufox (humanize=True) + residential proxy, OR patchright headful
+Análise comportamental (movimentos de mouse, timing real)
+  → camoufox (humanize=True) + proxy residential, OU patchright headful
 
 DataDome / Kasada / PerimeterX / F5-Shape
-  → probe protection gaps (anti-bot/protection-gaps.md) before paid escalation
-  → TLS+proxy alone won't clear these — real stealth browser + behavior + residential IP,
-    or a managed unblocker. Identify the vendor first: anti-bot/anti-bot-vendors.md
+  → investigue brechas de proteção (anti-bot/protection-gaps.md) antes de escalar para solução paga
+  → TLS+proxy sozinho não passa por esses — stealth browser real + comportamento + IP residential,
+    ou um managed unblocker. Identifique o fornecedor primeiro: anti-bot/anti-bot-vendors.md
 ```
 
-**Before calling a wall unbeatable, probe the gaps.** Anti-bot rules attach to routes, not to data: suffix/format variants (`.js` first, then `.rss`/`.json` where the site publishes them), the XHRs a blocked page calls, other hosts and API versions, feeds and exports often carry the same records with a weaker rule. A route the site did not intend to be public needs the project owner's sign-off before use. See `anti-bot/protection-gaps.md`. And never report a target as blocked without the evidence table in `discovery/exhaustion-checklist.md` — an agent reports `stuck`, never `blocked`.
+**Antes de declarar um bloqueio intransponível, investigue as brechas.** Regras anti-bot se aplicam a rotas, não aos dados: variantes de sufixo/formato (`.js` primeiro, depois `.rss`/`.json` onde o site publica), os XHRs que uma página bloqueada chama, outros hosts e versões de API, feeds e exportações muitas vezes entregam os mesmos registros com uma regra mais fraca. Uma rota que o site não pretendia deixar pública precisa de aprovação do dono do projeto antes de ser usada. Veja `anti-bot/protection-gaps.md`. E nunca reporte um alvo como bloqueado sem a tabela de evidências em `discovery/exhaustion-checklist.md` — um agente reporta `stuck`, nunca `blocked`.
 
-**Identify the vendor before escalating** — each weights different signals, so the fix differs. And distinguish a **WAF/IP block** ("Sorry, you've been blocked") from a **JS challenge** ("Checking your browser"): the first needs a *different IP*, the second needs a *real browser*. See `anti-bot/anti-bot-vendors.md`.
+**Identifique o fornecedor antes de escalar** — cada um dá peso diferente a cada sinal, então a solução muda. E diferencie um **bloqueio WAF/IP** ("Sorry, you've been blocked") de um **JS challenge** ("Checking your browser"): o primeiro precisa de um *IP diferente*, o segundo precisa de um *navegador real*. Veja `anti-bot/anti-bot-vendors.md`.
 
 ---
 
-## HAR files — better than curl
+## Arquivos HAR — melhores que curl
 
-When a curl isn't enough (multi-step session, auth tokens, many requests), ask for a HAR:
+Quando um curl não basta (sessão em várias etapas, tokens de auth, muitas requisições), peça um HAR:
 
 ```
-Please export a HAR file:
+Por favor, exporte um arquivo HAR:
 1. DevTools → Network → ☑ Preserve log
-2. Interact with the page (login, load data, apply filters)
-3. Click the download icon (↓) in the Network toolbar → "Export HAR (sanitized)..."
-   (If you need raw cookies/auth headers preserved, right-click in the request list → "Save all as HAR with content")
-4. Share the .har file — I can extract all requests, cookies, and auth headers from it
+2. Interaja com a página (login, carregar dados, aplicar filtros)
+3. Clique no ícone de download (↓) na barra de Network → "Export HAR (sanitized)..."
+   (Se precisar preservar cookies/headers de auth brutos, clique com o botão direito na lista de requisições → "Save all as HAR with content")
+4. Compartilhe o arquivo .har — consigo extrair todas as requisições, cookies e headers de auth dele
 ```
 
-A HAR contains: every request/response, full headers, response bodies, cookies, timing. It's strictly more informative than a curl. See `discovery/har-parser.md`.
+Um HAR contém: cada requisição/resposta, headers completos, corpos de resposta, cookies e timings. É estritamente mais informativo que um curl. Veja `discovery/har-parser.md`.
 
 ---
 
-## Resumable extractions — never lose data
+## Extrações retomáveis — nunca perca dados
 
-All extractions with >1 request must:
-- Write data incrementally to `.jsonl` (one record per line, append-safe)
-- Save a `checkpoint.json` after every successful item
-- Resume from checkpoint on restart — no data is ever re-fetched or lost
-- Show a progress bar with rate and ETA
+Toda extração com >1 requisição deve:
+- Gravar dados incrementalmente em `.jsonl` (um registro por linha, seguro para append)
+- Salvar um `checkpoint.json` após cada item bem-sucedido
+- Retomar do checkpoint ao reiniciar — nenhum dado é buscado de novo nem perdido
+- Mostrar barra de progresso com taxa e ETA
 
-See `reliability/resumable-extraction.md` for complete patterns.
-
----
-
-## Session cache — cookies as JSON
-
-Session cookies go in `raw/source/.session_cache.json` (gitignored). Never hardcode credentials. The cache stores cookies + auth headers with a TTL. On expiry, harvest fresh cookies via browser automatically.
-
-See `browser-automation/session-cache.md` for the full cookie harvester pattern.
+Veja `reliability/resumable-extraction.md` para os padrões completos.
 
 ---
 
-## Rate limit & ban detection
+## Cache de sessão — cookies em JSON
 
-Before bulk extraction: probe the safe rate with a binary-search test.
+Cookies de sessão vão em `raw/source/.session_cache.json` (no `.gitignore`). Nunca coloque credenciais hardcoded. O cache armazena cookies + headers de auth com um TTL. Ao expirar, coleta cookies novos via navegador automaticamente.
 
-When blocked, diagnose WHY before fixing:
-- **429** → rate limit — back off, respect Retry-After
-- **403 + "your ip"** → IP ban → save checkpoint, switch to proxy, resume
-- **403 + "login"** → session expired → refresh cookie cache
-- **Cloudflare JS challenge** → curl_cffi + residential proxy
-- **CAPTCHA** → identify type, check solver support, quote cost to user
-
-Always stop and report to user on non-retryable blocks. Never silently fail.
-
-See `anti-bot/ban-detection.md`.
+Veja `browser-automation/session-cache.md` para o padrão completo de coleta de cookies.
 
 ---
 
-## CAPTCHA solving
+## Rate limit e detecção de ban
 
-**Always identify the CAPTCHA type before recommending a solver** — not all platforms support all types.
+Antes de extrair em volume: teste a taxa segura com um teste de busca binária.
 
-1. Ask user for a screenshot of the CAPTCHA
-2. Identify from visual + page source (reCAPTCHA v2/v3/Enterprise, hCaptcha, Turnstile, Arkose, GeeTest v4, AWS WAF, DataDome)
-3. Check compatibility table in `anti-bot/captcha-solvers.md`
-4. Quote cost to user before implementing
-5. Use CapSolver (AI-based, fast, 2Captcha-compatible API) or 2Captcha — full integration code in `anti-bot/captcha-solvers.md`. Turnstile/DataDome tokens are IP+UA-bound: solve on, and reuse from, the same proxy IP + User-Agent.
+Quando for bloqueado, diagnostique o PORQUÊ antes de corrigir:
+- **429** → rate limit — faça backoff, respeite `Retry-After`
+- **403 + "your ip"** → ban de IP → salve o checkpoint, troque para proxy, retome
+- **403 + "login"** → sessão expirada → renove o cache de cookies
+- **Cloudflare JS challenge** → `curl_cffi` + proxy residential
+- **CAPTCHA** → identifique o tipo, cheque suporte do solver, passe o orçamento ao usuário
 
----
+Sempre pare e reporte ao usuário em bloqueios não retomáveis. Nunca falhe silenciosamente.
 
-## Document extraction (PDF, XLSX, CSV)
-
-For document-based sources:
-1. Always try programmatic download first (requests → session → Playwright click interception)
-2. If all fail: `mkdir -p data/{source}/raw/source/documents/` → ask user to download there
-3. Generate `{filename}_INDEX.md` analyzing content before building extractor
-4. Use pdfplumber → camelot → pytesseract in order for PDFs
-5. Use openpyxl streaming for XLSX
-
-See `parsing/document-extraction.md`.
+Veja `anti-bot/ban-detection.md`.
 
 ---
 
-## Headful recording mode (absolute last resort)
+## Resolução de CAPTCHA
 
-When you genuinely can't understand the request pattern after all other techniques fail, ask the user to record their session:
+**Sempre identifique o tipo de CAPTCHA antes de recomendar um solver** — nem todas as plataformas suportam todos os tipos.
+
+1. Peça ao usuário um screenshot do CAPTCHA
+2. Identifique pelo visual + código-fonte da página (reCAPTCHA v2/v3/Enterprise, hCaptcha, Turnstile, Arkose, GeeTest v4, AWS WAF, DataDome)
+3. Confira a tabela de compatibilidade em `anti-bot/captcha-solvers.md`
+4. Passe a estimativa de custo ao usuário antes de implementar
+5. Use CapSolver (baseado em IA, rápido, API compatível com 2Captcha) ou 2Captcha — código de integração completo em `anti-bot/captcha-solvers.md`. Tokens de Turnstile/DataDome são vinculados a IP+UA: resolva e reutilize a partir do mesmo IP de proxy + User-Agent.
+
+---
+
+## Extração de documentos (PDF, XLSX, CSV)
+
+Para fontes baseadas em documentos:
+1. Sempre tente download programático primeiro (`requests` → session → interceptação de clique no Playwright)
+2. Se tudo falhar: `mkdir -p data/{source}/raw/source/documents/` → peça ao usuário para baixar lá
+3. Gere `{filename}_INDEX.md` analisando o conteúdo antes de construir o extrator
+4. Use `pdfplumber` → `camelot` → `pytesseract` nessa ordem para PDFs
+5. Use `openpyxl` em streaming para XLSX
+
+Veja `parsing/document-extraction.md`.
+
+---
+
+## Modo de gravação headful (último recurso absoluto)
+
+Quando realmente não der para entender o padrão de requisições depois que todas as outras técnicas falharem, peça ao usuário para gravar a sessão:
 
 ```
-As a last resort, I need you to record what happens when you interact with the site.
+Como último recurso, preciso que você grave o que acontece quando interage com o site.
 
-1. Open Chrome → DevTools → Network → ☑ Preserve log
-2. Navigate to the data you want, apply all filters, trigger all loads
-3. Export as HAR — click the download icon (↓) in the Network toolbar → "Export HAR (sanitized)..."
-   (For raw cookies/auth headers, right-click in the request list → "Save all as HAR with content")
+1. Abra o Chrome → DevTools → Network → ☑ Preserve log
+2. Navegue até os dados desejados, aplique todos os filtros, dispare todos os carregamentos
+3. Exporte como HAR — clique no ícone de download (↓) na barra de Network → "Export HAR (sanitized)..."
+   (Para cookies/headers de auth brutos, clique com o botão direito na lista de requisições → "Save all as HAR with content")
 
-With the HAR I can see exactly what requests were made and reconstruct them.
+Com o HAR consigo ver exatamente quais requisições foram feitas e reconstruí-las.
 ```
 
-Only invoke headful automation (controlling a real browser) if HAR analysis still doesn't reveal the pattern — it's slow, detectable, and fragile.
+Só recorra à automação headful (controlando um navegador real) se a análise do HAR ainda não revelar o padrão — é lenta, detectável e frágil.
 
 ---
 
-## Skill layout
+## Estrutura da skill
 
-The skill is organized by problem domain. Each folder has a `README.md` describing its scope and listing files. Read the folder README first — it'll point you to the right file.
+A skill é organizada por domínio de problema. Cada pasta tem um `README.md` descrevendo seu escopo e listando os arquivos. Leia o README da pasta primeiro — ele aponta para o arquivo certo.
 
 ```
 .
-├── SKILL.md                ← this file (orchestrator)
-├── approach/               ← intake flows by user experience level (gates Q2-Q7)
-├── discovery/              ← how to find what/where to scrape
-├── site-patterns/          ← playbooks for known stacks (ASP.NET, GraphQL, SPAs, Next.js RSC, Tableau, OData, PX-Web, …)
-├── networking/             ← proxies (Zyte default), managed unblockers, geo, sticky sessions
-├── anti-bot/               ← TLS/HTTP clients, vendor matrix, modern stealth browsers, CAPTCHA, ban detection
-├── browser-automation/     ← Playwright / patchright / camoufox when HTTP alone isn't enough
-├── reliability/            ← concurrency, resumable, idempotent runs, retries
-├── parsing/                ← structured data (JSON-LD), HTML / PDF / table extraction, schema drift
-└── reference/              ← libraries, AI/LLM extraction, anti-patterns, medallion architecture, self-critique
+├── SKILL.md                ← este arquivo (orquestrador)
+├── approach/               ← fluxos de intake por nível de experiência do usuário (controla Q2-Q7)
+├── discovery/              ← como encontrar o que/onde fazer scraping
+├── site-patterns/          ← playbooks para stacks conhecidas (ASP.NET, GraphQL, SPAs, Next.js RSC, Tableau, OData, PX-Web, …)
+├── networking/             ← proxies (Zyte padrão), managed unblockers, geo, sticky sessions
+├── anti-bot/               ← clientes TLS/HTTP, matriz de fornecedores, stealth browsers modernos, CAPTCHA, detecção de ban
+├── browser-automation/     ← Playwright / patchright / camoufox quando só HTTP não basta
+├── reliability/            ← concorrência, retomável, execuções idempotentes, retries
+├── parsing/                ← dados estruturados (JSON-LD), extração de HTML / PDF / tabelas, schema drift
+└── reference/              ← bibliotecas, extração com IA/LLM, antipadrões, arquitetura medallion, autocrítica
 ```
 
-### When you need to…
+### Quando você precisar…
 
-| Goal | Start at |
+| Objetivo | Comece em |
 |---|---|
-| Run the intake | `approach/README.md` (pick the flow matching the user's experience level) |
-| Find what to scrape on a new target | `discovery/README.md` |
-| Recognize a known site stack | `site-patterns/README.md` |
-| Set up a proxy or managed unblocker | `networking/proxy-zyte.md` (default), `networking/proxy-providers.md` |
-| Diagnose a block / identify the anti-bot vendor | `anti-bot/anti-bot-vendors.md`, `anti-bot/error-decoders.md` |
-| Find a route the anti-bot does not cover | `anti-bot/protection-gaps.md` |
-| Decide whether a target is really blocked | `discovery/exhaustion-checklist.md` (report `stuck` with evidence, never `blocked`) |
-| Pick a TLS/HTTP impersonation client | `anti-bot/tls-http-clients.md` |
-| Beat a JS challenge with a stealth browser | `anti-bot/modern-stealth-browsers.md` |
-| Drive a real browser (only when needed) | `browser-automation/README.md` |
-| Extract with AI / handle drifting markup | `reference/ai-extraction.md` |
-| Scale up or run on a schedule | `reliability/README.md` |
-| Parse the data | `parsing/README.md` |
-| Look up an anti-pattern / medallion contract / self-critique checklist / HTML recon report spec | `reference/README.md` |
+| Rodar o intake | `approach/README.md` (escolha o fluxo correspondente ao nível de experiência do usuário) |
+| Descobrir o que raspar em um alvo novo | `discovery/README.md` |
+| Reconhecer uma stack de site conhecida | `site-patterns/README.md` |
+| Configurar um proxy ou managed unblocker | `networking/proxy-zyte.md` (padrão), `networking/proxy-providers.md` |
+| Diagnosticar um bloqueio / identificar o fornecedor anti-bot | `anti-bot/anti-bot-vendors.md`, `anti-bot/error-decoders.md` |
+| Encontrar uma rota que o anti-bot não cobre | `anti-bot/protection-gaps.md` |
+| Decidir se um alvo está realmente bloqueado | `discovery/exhaustion-checklist.md` (reporte `stuck` com evidências, nunca `blocked`) |
+| Escolher um cliente de impersonation TLS/HTTP | `anti-bot/tls-http-clients.md` |
+| Passar por um JS challenge com um stealth browser | `anti-bot/modern-stealth-browsers.md` |
+| Controlar um navegador real (só quando necessário) | `browser-automation/README.md` |
+| Extrair com IA / lidar com markup que muda | `reference/ai-extraction.md` |
+| Escalar ou rodar com agendamento | `reliability/README.md` |
+| Parsear os dados | `parsing/README.md` |
+| Consultar um antipadrão / contrato medallion / checklist de autocrítica / especificação do relatório HTML de recon | `reference/README.md` |
 
-### Default conventions
+### Convenções padrão
 
-- **Proxy default:** Zyte — now the unified **Zyte API** (which supersedes Smart Proxy Manager / Crawlera; the header-based Crawlera proxy still works). See `networking/proxy-zyte.md` and `networking/proxy-providers.md`. Only suggest alternatives when comparing or when Zyte has a documented gap.
-- **TLS impersonation default:** `curl_cffi` with the generic alias `impersonate="chrome"` (auto-latest — never hardcode an old version). Faster alternatives: `primp`/`rnet`. See `anti-bot/browser-impersonation.md`, `anti-bot/tls-http-clients.md`.
-- **Stealth browser default:** `patchright` (`channel=chrome`) for Cloudflare; `camoufox` (`humanize=True`) for DataDome/behavioral. `playwright-stealth` is superseded. See `anti-bot/modern-stealth-browsers.md`.
-- **AI/adaptive extraction:** when markup is chaotic or drifts, consider `scrapling` (adaptive selectors), `crawl4ai`/`firecrawl` (LLM-ready), or an LLM-with-schema pass — but never over structured/stable APIs. See `reference/ai-extraction.md`.
-- **Concurrency default:** ask first. After the user agrees: per-thread `curl_cffi` sessions, ~10 workers. See `reliability/concurrency-curl-cffi.md`.
-- **Idempotent re-runs:** load known IDs at startup, skip before expensive fetches; content-hash to detect change. See `reliability/idempotent-runs.md`.
+- **Proxy padrão:** Zyte — agora a **Zyte API** unificada (que substitui Smart Proxy Manager / Crawlera; o proxy Crawlera baseado em headers ainda funciona). Veja `networking/proxy-zyte.md` e `networking/proxy-providers.md`. Só sugira alternativas ao comparar ou quando a Zyte tiver uma lacuna documentada.
+- **Impersonation TLS padrão:** `curl_cffi` com o alias genérico `impersonate="chrome"` (sempre a versão mais recente — nunca fixe uma versão antiga). Alternativas mais rápidas: `primp`/`rnet`. Veja `anti-bot/browser-impersonation.md`, `anti-bot/tls-http-clients.md`.
+- **Stealth browser padrão:** `patchright` (`channel=chrome`) para Cloudflare; `camoufox` (`humanize=True`) para DataDome/comportamental. `playwright-stealth` foi substituído. Veja `anti-bot/modern-stealth-browsers.md`.
+- **Extração com IA/adaptativa:** quando o markup for caótico ou mudar com frequência, considere `scrapling` (seletores adaptativos), `crawl4ai`/`firecrawl` (prontos para LLM) ou uma passada de LLM com schema — mas nunca por cima de APIs estruturadas/estáveis. Veja `reference/ai-extraction.md`.
+- **Concorrência padrão:** pergunte primeiro. Depois que o usuário concordar: sessões `curl_cffi` por thread, ~10 workers. Veja `reliability/concurrency-curl-cffi.md`.
+- **Reexecuções idempotentes:** carregue os IDs conhecidos na inicialização, pule antes de buscas caras; use hash de conteúdo para detectar mudanças. Veja `reliability/idempotent-runs.md`.
 
-### Growing this skill
+### Expandindo esta skill
 
-When you discover a generalizable new pattern (new proxy provider, new site stack, new anti-bot bypass, new library), drop it into the appropriate folder following the existing skeleton: **When you see this** → **How it works** → **Pattern / code** → **Gotchas** → **Related**. Never use project-specific or vendor-customer names; reframe to the underlying technology. Each folder's `README.md` is the table of contents — keep it current.
+Quando descobrir um novo padrão generalizável (novo provedor de proxy, nova stack de site, novo bypass anti-bot, nova biblioteca), coloque na pasta apropriada seguindo o esqueleto existente: **When you see this** → **How it works** → **Pattern / code** → **Gotchas** → **Related**. Nunca use nomes específicos de projetos ou clientes de fornecedores; reformule para a tecnologia subjacente. O `README.md` de cada pasta é o índice — mantenha-o atualizado.

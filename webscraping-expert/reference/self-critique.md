@@ -1,120 +1,120 @@
-# Self-critique — before declaring done
+# Autocrítica — antes de declarar concluído
 
-A discipline to run **at the end of every scrape**, before telling the user "bronze is in" / "done" / "extraction complete". The point is to flag what you might have missed — explicitly — instead of letting the user discover it later.
+Uma disciplina para executar **ao final de todo scrape**, antes de dizer ao usuário "bronze entregue" / "concluído" / "extração completa". O objetivo é sinalizar o que você pode ter deixado passar — explicitamente — em vez de deixar o usuário descobrir depois.
 
-This is not optional. Even on a trivial scrape, do the 5-minute walkthrough below.
+Isto não é opcional. Mesmo em um scrape trivial, faça o roteiro de 5 minutos abaixo.
 
-## When to run it
+## Quando executar
 
-- After bronze has been written and validated end-to-end (sample row inspected, counts make sense)
-- Before sending the final delivery message to the user
-- Before generating the recon report (see `recon-report.md` — self-critique becomes Section 8 of the report)
+- Depois que bronze foi gravado e validado de ponta a ponta (linha de amostra inspecionada, contagens fazem sentido)
+- Antes de enviar a mensagem final de entrega ao usuário
+- Antes de gerar o relatório de recon (veja `recon-report.md` — a autocrítica vira a Seção 8 do relatório)
 
-If you're in the middle of an iterative loop ("fix this selector, re-run") the self-critique only fires when you're about to declare the loop complete. No need to run it every iteration.
+Se você está no meio de um ciclo iterativo ("corrigir este seletor, reexecutar"), a autocrítica só dispara quando você estiver prestes a declarar o ciclo concluído. Não precisa rodar a cada iteração.
 
-## The five categories (always cover all five, in this order)
+## As cinco categorias (cubra sempre todas as cinco, nesta ordem)
 
-### 1. Gaps
+### 1. Lacunas
 
-Data points the user asked for that you **did not** capture, or captured partially. For each one:
-- Which field is missing / incomplete
-- Why you couldn't capture it (behind auth? not in any response? would need a different extraction technique?)
-- What it would take to recover (different endpoint, browser, paid proxy, second pass)
+Pontos de dados que o usuário pediu e você **não** capturou, ou capturou parcialmente. Para cada um:
+- Qual campo está ausente / incompleto
+- Por que você não conseguiu capturá-lo (atrás de autenticação? ausente em qualquer resposta? exigiria outra técnica de extração?)
+- O que seria necessário para recuperar (outro endpoint, navegador, proxy pago, segunda passada)
 
-Example:
-> **Gap:** `published_date` is missing for ~12% of records. Cause: those records are in the "Archived" category, where the source omits the field entirely. To recover: cross-reference with the site's PDF annual summary (separate scrape).
+Exemplo:
+> **Lacuna:** `published_date` está ausente em ~12% dos registros. Causa: esses registros estão na categoria "Arquivados", onde a fonte omite o campo por completo. Para recuperar: cruzar com o resumo anual em PDF do site (scrape separado).
 
-If there are no gaps, write "**Gaps:** none — all requested fields captured." Don't skip the section.
+Se não houver lacunas, escreva "**Lacunas:** nenhuma — todos os campos solicitados foram capturados." Não pule a seção.
 
-### 2. Unvalidated claims
+### 2. Afirmações não validadas
 
-Anything you reported as "working" but didn't actually test end-to-end. Common offenders:
-- Selectors found in HTML but never extracted with a parser
-- API endpoints found in HAR but never replayed with a fresh request
-- JSON paths identified but not parsed against a real response
-- Pagination "should work" because the URL pattern is consistent — but you only fetched pages 1 and 2
+Qualquer coisa que você reportou como "funcionando", mas não chegou a testar de ponta a ponta. Casos comuns:
+- Seletores encontrados no HTML, mas nunca extraídos com um parser
+- Endpoints de API encontrados no HAR, mas nunca reexecutados com uma requisição nova
+- Caminhos JSON identificados, mas não parseados contra uma resposta real
+- Paginação "deve funcionar" porque o padrão de URL é consistente — mas você só buscou as páginas 1 e 2
 
-For each one: name it, say what level of validation was done, say what full validation would require.
+Para cada item: dê nome, diga qual nível de validação foi feito e diga o que a validação completa exigiria.
 
-Example:
-> **Unvalidated:** pagination beyond page 5 not tested. Page 1 and page 2 confirmed; pages 3–5 inferred from response metadata. Full validation = walk all pages and confirm `len(results) == reported_total`.
+Exemplo:
+> **Não validado:** paginação além da página 5 não foi testada. Páginas 1 e 2 confirmadas; páginas 3–5 inferidas pelos metadados da resposta. Validação completa = percorrer todas as páginas e confirmar `len(results) == reported_total`.
 
-### 3. Assumptions
+### 3. Premissas
 
-Things you took for granted but didn't verify. The big recurring ones:
-- "Pagination follows the same pattern for all queries" — only tested one query
-- "Schema is consistent across categories" — only tested one category
-- "Field labels are stable" — same source family ([[templated-cms-schema-drift]]) frequently varies labels per tenant
-- "Public access" — only tested without login, didn't try logged-in (which might expose more / different data)
-- "Stable across time" — only ran today; pre-deploy frontends may emit different shapes
+Coisas que você tomou como certas sem verificar. As grandes recorrentes:
+- "A paginação segue o mesmo padrão para todas as consultas" — só testou uma consulta
+- "O schema é consistente entre categorias" — só testou uma categoria
+- "Os rótulos dos campos são estáveis" — a mesma família de fontes ([[templated-cms-schema-drift]]) frequentemente varia rótulos por tenant
+- "Acesso público" — só testou sem login, não testou logado (o que pode expor mais dados ou dados diferentes)
+- "Estável ao longo do tempo" — só rodou hoje; frontends antes/depois de deploy podem emitir formatos diferentes
 
-List the load-bearing assumptions. If one fails in production, what breaks?
+Liste as premissas críticas. Se uma falhar em produção, o que quebra?
 
-Example:
-> **Assumption:** parser tested on 5 records in the "Books" category. Other categories (Electronics, Clothing, Furniture) assumed consistent — not verified. Risk: a different category may emit different field names.
+Exemplo:
+> **Premissa:** parser testado em 5 registros da categoria "Livros". Outras categorias (Eletrônicos, Roupas, Móveis) assumidas como consistentes — não verificado. Risco: uma categoria diferente pode emitir nomes de campos diferentes.
 
-### 4. Staleness risk
+### 4. Risco de obsolescência
 
-What about the data / extraction is **time- or context-sensitive** and may invalidate the scraper later:
-- Geo-locked content (prices in $USD when run from US IP, different from EU)
-- Session-dependent state (logged-in vs anonymous viewing)
-- A/B test layouts (different DOM for different user buckets)
-- Frontend build IDs ([[graphql]] persisted queries change on deploy; [[spa-frameworks]] `_next/data/<buildId>` paths invalidate)
-- Date-based content (today's "latest" is not tomorrow's)
-- Counts/totals captured snapshot-in-time
+O que nos dados / na extração é **sensível ao tempo ou ao contexto** e pode invalidar o scraper depois:
+- Conteúdo bloqueado geograficamente (preços em $USD quando executado de IP dos EUA, diferentes da UE)
+- Estado dependente de sessão (visualização logada vs. anônima)
+- Layouts de teste A/B (DOM diferente para buckets de usuários diferentes)
+- IDs de build de frontend (persisted queries de [[graphql]] mudam a cada deploy; caminhos `_next/data/<buildId>` de [[spa-frameworks]] são invalidados)
+- Conteúdo baseado em data (o "mais recente" de hoje não é o de amanhã)
+- Contagens/totais capturados em um instante específico
 
-Example:
-> **Staleness:** prices are geo-locked. This run used a US sticky proxy; same scrape from EU IP returns EUR values via a different `currency` cookie. If user needs multi-region, parametrize the proxy region.
+Exemplo:
+> **Obsolescência:** os preços são bloqueados geograficamente. Esta execução usou um proxy sticky dos EUA; o mesmo scrape a partir de um IP da UE retorna valores em EUR por meio de um cookie `currency` diferente. Se o usuário precisar de múltiplas regiões, parametrize a região do proxy.
 
-### 5. Recommendations
+### 5. Recomendações
 
-**Specific** next steps that would resolve gaps / unvalidated claims / assumptions. Not "re-run everything" — pinpoint the smallest action that closes the biggest unknown.
+Próximos passos **específicos** que resolveriam lacunas / afirmações não validadas / premissas. Não diga "reexecute tudo" — aponte a menor ação que fecha a maior incerteza.
 
-Format as a punch list:
-- One bullet per recommendation
-- Each scoped (which gap/assumption it addresses)
-- Each estimated cost (1 line of code, 1 hour, 1 day)
+Formate como uma lista objetiva:
+- Um bullet por recomendação
+- Cada uma com escopo definido (qual lacuna/premissa ela endereça)
+- Cada uma com custo estimado (1 linha de código, 1 hora, 1 dia)
 
-Example:
-> **Recommendations:**
-> - To close "schema consistency" assumption: re-run parser against a sample of 10 records from Electronics + Furniture categories. ~5 minutes.
-> - To close "pagination beyond page 5" gap: run the existing scraper to completion (all 47 pages) once and compare row count to reported total. ~30 minutes.
-> - To handle frontend-deploy invalidation of doc_id: add a startup hook that extracts the current doc_id from the live JS bundle. ~1 hour. See `../site-patterns/graphql.md`.
+Exemplo:
+> **Recomendações:**
+> - Para fechar a premissa de "consistência de schema": reexecutar o parser contra uma amostra de 10 registros das categorias Eletrônicos + Móveis. ~5 minutos.
+> - Para fechar a lacuna de "paginação além da página 5": rodar o scraper existente até o fim (todas as 47 páginas) uma vez e comparar a contagem de linhas com o total reportado. ~30 minutos.
+> - Para lidar com a invalidação de `doc_id` em deploys de frontend: adicionar um hook de inicialização que extrai o `doc_id` atual do bundle JS em produção. ~1 hora. Veja `../site-patterns/graphql.md`.
 
-## How to output
+## Como apresentar
 
-Self-critique is a **section in the final delivery message** — not a separate artifact. For the three approach levels:
+A autocrítica é uma **seção na mensagem final de entrega** — não um artefato separado. Para os três níveis de abordagem:
 
-**New to scraping** — Plain-language version, no jargon. Frame it as "things to double-check on your side":
-> Before you use this, a few things to know:
-> - I captured 87 records out of an expected ~90. Three were in a category I couldn't read because the source hid the date field. You might want to spot-check those by hand.
-> - I tested the parser on one product category specifically. If you run this on other categories, check a few rows to make sure the columns look right.
-> - The prices on this site vary by country. I scraped from a US connection — if you need other regions, let me know.
+**Iniciante em scraping** — Versão em linguagem simples, sem jargão. Apresente como "coisas para conferir do seu lado":
+> Antes de usar isso, alguns pontos para saber:
+> - Capturei 87 registros de um total esperado de ~90. Três estavam em uma categoria que não consegui ler porque a fonte ocultou o campo de data. Talvez valha conferir esses manualmente.
+> - Testei o parser especificamente em uma categoria de produtos. Se você rodar isso em outras categorias, confira algumas linhas para garantir que as colunas ficaram certas.
+> - Os preços deste site variam por país. Fiz o scrape a partir de uma conexão dos EUA — se precisar de outras regiões, me avise.
 
-**Some experience** — Use the 5-category structure with plain headers. Skip jargon like "load-bearing assumption":
-> ## Self-critique
-> **Gaps:** ...
-> **Unvalidated:** ...
-> **Assumptions:** ...
-> **Staleness:** ...
-> **Recommendations:** ...
+**Alguma experiência** — Use a estrutura de 5 categorias com títulos simples. Evite jargões como "premissa crítica":
+> ## Autocrítica
+> **Lacunas:** ...
+> **Não validado:** ...
+> **Premissas:** ...
+> **Obsolescência:** ...
+> **Recomendações:** ...
 
-**Experienced** — Tight technical version with full vocabulary:
-> ## Self-critique
-> - **Gaps:** created_at missing in 12% (Discontinued category)
-> - **Unvalidated:** pagination beyond page 5; `len(results) == total` not asserted
-> - **Assumptions:** parser tested on Books cat only; schema drift untested across Electronics/Clothing/Furniture
-> - **Staleness:** geo-locked prices (US IP); doc_id pinned for current frontend build
-> - **Recommendations:** sample-test other categories (~5min); add doc_id refresh hook (~1h)
+**Experiente** — Versão técnica enxuta com vocabulário completo:
+> ## Autocrítica
+> - **Lacunas:** `created_at` ausente em 12% (categoria Discontinued)
+> - **Não validado:** paginação além da página 5; `len(results) == total` não validado com assert
+> - **Premissas:** parser testado apenas na categoria Books; schema drift não testado em Electronics/Clothing/Furniture
+> - **Obsolescência:** preços geo-locked (IP dos EUA); `doc_id` fixado para o build atual do frontend
+> - **Recomendações:** testar amostra de outras categorias (~5min); adicionar hook de refresh do `doc_id` (~1h)
 
-## Anti-patterns specific to self-critique
+## Antipadrões específicos da autocrítica
 
-- **Don't pad it.** Five empty sections looks worse than three honest sections + two "none". Be specific or skip.
-- **Don't list trivial gotchas as gaps.** "I didn't extract the page footer" is not a gap unless the user asked for the page footer.
-- **Don't refuse to ship over self-critique.** The critique exists to surface risk, not to gate delivery. Ship bronze + critique together; let the user prioritize.
-- **Don't apologize.** "I unfortunately couldn't..." reads as a status report on you. The user cares about the data and what to do next, not how hard you tried.
+- **Não encha linguiça.** Cinco seções vazias ficam piores do que três seções honestas + duas "nenhuma". Seja específico ou pule.
+- **Não liste trivialidades como lacunas.** "Não extraí o rodapé da página" não é uma lacuna, a menos que o usuário tenha pedido o rodapé da página.
+- **Não se recuse a entregar por causa da autocrítica.** A autocrítica existe para expor risco, não para travar a entrega. Entregue bronze + autocrítica juntos; deixe o usuário priorizar.
+- **Não peça desculpas.** "Infelizmente não consegui..." soa como relatório de esforço seu. O usuário se importa com os dados e o que fazer a seguir, não com o quanto você tentou.
 
-## Related
+## Relacionados
 
-- `medallion-architecture.md` — self-critique is part of the bronze handoff; silver/gold proposals come after
-- `anti-patterns.md` — most "gaps" map to one of the listed anti-patterns (e.g. "one-record validation" → schema drift gap)
+- `medallion-architecture.md` — a autocrítica faz parte da entrega de bronze; propostas de silver/gold vêm depois
+- `anti-patterns.md` — a maioria das "lacunas" mapeia para um dos antipadrões listados (ex.: "validação de um único registro" → lacuna de schema drift)

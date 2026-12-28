@@ -1,8 +1,8 @@
-# Concurrency with `curl_cffi` — the per-thread session pattern
+# Concorrência com `curl_cffi` — o padrão de sessão por thread
 
-A non-obvious gotcha: a naïve `ThreadPoolExecutor` with `curl_cffi` looks parallel but is essentially **serial**. Each thread submits work, but the underlying libcurl handle serializes requests on the shared `Session` object.
+Uma pegadinha nada óbvia: um `ThreadPoolExecutor` ingênuo com `curl_cffi` parece paralelo, mas na prática é **serial**. Cada thread envia trabalho, mas o handle subjacente da libcurl serializa as requisições no objeto `Session` compartilhado.
 
-## Symptom
+## Sintoma
 
 ```python
 # Looks concurrent, but isn't
@@ -13,17 +13,17 @@ with ThreadPoolExecutor(max_workers=10) as ex:
         ...
 ```
 
-You set `max_workers=10`, expect a 10× speedup, and get maybe 1.1×. Each request still feels like 1 second because libcurl serializes them on the shared handle.
+Você define `max_workers=10`, espera um ganho de 10× e obtém talvez 1.1×. Cada requisição ainda parece levar 1 segundo porque a libcurl as serializa no handle compartilhado.
 
-## The cause
+## A causa
 
-`curl_cffi.Session()` wraps a single libcurl `CurlMulti` handle. Concurrent `.get()` / `.post()` calls on the same session serialize through that handle.
+`curl_cffi.Session()` encapsula um único handle `CurlMulti` da libcurl. Chamadas `.get()` / `.post()` concorrentes na mesma sessão são serializadas através desse handle.
 
-This is **different** from `requests.Session()`, which is also not thread-safe but for different reasons (cookie jar contention, connection pool).
+Isso é **diferente** de `requests.Session()`, que também não é thread-safe, mas por outros motivos (contenção no cookie jar, pool de conexões).
 
-## The fix — one session per thread, via `threading.local()`
+## A solução — uma sessão por thread, via `threading.local()`
 
-Each worker thread gets its own `curl_cffi.Session()`. Auth cookies established during a "boot" sequence are copied from the boot session into each thread-local session on first use.
+Cada thread worker recebe sua própria `curl_cffi.Session()`. Cookies de autenticação estabelecidos durante uma sequência de "boot" são copiados da sessão de boot para cada sessão thread-local no primeiro uso.
 
 ```python
 import threading
@@ -64,34 +64,34 @@ with ThreadPoolExecutor(max_workers=10) as ex:
         ...
 ```
 
-The key points:
-- `threading.local()` gives each thread its own `session` attribute
-- Threads only create a new `Session` on their first call (cached after that)
-- Cookies from the boot are copied so each thread inherits authentication
-- All threads share the same `sticky_header` (Zyte session ID) so they exit through the same IP — see `../networking/proxy-zyte.md`
+Os pontos-chave:
+- `threading.local()` dá a cada thread seu próprio atributo `session`
+- As threads só criam uma nova `Session` na primeira chamada (fica em cache depois disso)
+- Os cookies do boot são copiados para que cada thread herde a autenticação
+- Todas as threads compartilham o mesmo `sticky_header` (ID de sessão da Zyte) para saírem pelo mesmo IP — veja `../networking/proxy-zyte.md`
 
-## Benchmark — real numbers
+## Benchmark — números reais
 
-Tested on a target with ~100 records per page, behind Zyte residential AU proxy:
+Testado em um alvo com ~100 registros por página, atrás de proxy residencial AU da Zyte:
 
-| Concurrency | Time / record | Speedup |
+| Concorrência | Tempo / registro | Speedup |
 |---|---|---|
 | 1 (serial) | 2.48 s | 1.0× |
 | 5 | 0.83 s | 3.0× |
 | 10 | 0.70 s | **3.5×** |
-| 20 | 0.65 s | 3.8× (diminishing) |
+| 20 | 0.65 s | 3.8× (decrescente) |
 
-Speedup plateaus around 10-15 workers. Beyond that, proxy provider rate limits and target server response time dominate.
+O speedup estabiliza por volta de 10–15 workers. Acima disso, o rate limit do provedor de proxy e o tempo de resposta do servidor alvo dominam.
 
-## When NOT to use this pattern
+## Quando NÃO usar este padrão
 
-- **Stateful navigation between requests** — if request N depends on the response of request N-1 (cookies set, VIEWSTATE updated), you cannot parallelize. Most ASP.NET WebForms search-page interactions are serial by nature; only the detail-page batch is parallelizable.
-- **Strict per-IP rate limits** — if the target rate-limits per-IP at, say, 5 req/min, more than ~5 concurrent threads will all hit 429 simultaneously.
-- **Small batches** — overhead of thread creation isn't worth it for fewer than ~20 items.
+- **Navegação stateful entre requisições** — se a requisição N depende da resposta da requisição N-1 (cookies definidos, VIEWSTATE atualizado), você não pode paralelizar. A maioria das interações de página de busca em ASP.NET WebForms é serial por natureza; apenas o lote de páginas de detalhe é paralelizável.
+- **Rate limits rígidos por IP** — se o alvo aplica rate limit por IP de, digamos, 5 req/min, mais de ~5 threads concorrentes vão todas receber 429 simultaneamente.
+- **Lotes pequenos** — o overhead de criar threads não vale a pena para menos de ~20 itens.
 
-## Pagination is still serial
+## A paginação continua serial
 
-Pagination is almost always serial — page N+1 needs state from page N (cookies, hidden form fields, pagination tokens). Parallelize the **detail fetches per page**, not the pagination loop:
+A paginação é quase sempre serial — a página N+1 precisa de estado da página N (cookies, campos ocultos de formulário, tokens de paginação). Paralelize as **buscas de detalhe por página**, não o loop de paginação:
 
 ```python
 for page in range(1, last_page + 1):
@@ -104,28 +104,28 @@ for page in range(1, last_page + 1):
             yield f.result()
 ```
 
-## Concurrency knob — exposed to operator
+## Controle de concorrência — exposto ao operador
 
-Always expose `detail_concurrency` (or similar) as a parameter, defaulting to 10:
+Sempre exponha `detail_concurrency` (ou similar) como parâmetro, com padrão 10:
 
 ```python
 def crawl(detail_concurrency: int = 10, ...) -> Iterator[Record]:
     ...
 ```
 
-If proxy provider starts rate-limiting or target gets sensitive, the operator drops it without code changes.
+Se o provedor de proxy começar a aplicar rate limit ou o alvo ficar sensível, o operador reduz o valor sem alterar código.
 
-## Always ask the user before turning on concurrency
+## Sempre pergunte ao usuário antes de ativar concorrência
 
-For unfamiliar targets, ask before enabling parallel fetches:
+Para alvos desconhecidos, pergunte antes de habilitar buscas paralelas:
 
-> Multi-threading will run X parallel requests through the proxy.
-> Risks: provider rate limit, target detecting burst pattern, IP ban.
-> Expected speedup at concurrency=10: ~3-4× based on the per-thread session pattern.
+> O multi-threading vai rodar X requisições paralelas pelo proxy.
+> Riscos: rate limit do provedor, alvo detectar padrão de rajada, banimento de IP.
+> Speedup esperado com concurrency=10: ~3–4× com base no padrão de sessão por thread.
 >
-> Want me to enable it? Default off is also fine.
+> Quer que eu ative? Deixar desativado por padrão também funciona.
 
-## Related
+## Relacionados
 
-- `../networking/proxy-zyte.md` — sticky session must be shared across threads (same exit IP)
-- `../anti-bot/error-decoders.md` — what to do when concurrency triggers 429 or 503
+- `../networking/proxy-zyte.md` — a sticky session precisa ser compartilhada entre threads (mesmo IP de saída)
+- `../anti-bot/error-decoders.md` — o que fazer quando a concorrência dispara 429 ou 503

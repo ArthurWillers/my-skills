@@ -1,33 +1,33 @@
-# CKAN / DKAN — open-data catalog API
+# CKAN / DKAN — API de catálogo de dados abertos
 
-CKAN is the open-source platform powering thousands of government and institutional open-data portals worldwide (national, regional, and city-level data.gov-style sites, EU member-state portals, university research catalogs). DKAN is its PHP/Drupal sibling, used by some US state and city portals. Both expose a stable REST API with the same shape — `/api/3/action/<action>` returning a JSON envelope.
+O CKAN é a plataforma open-source que sustenta milhares de portais governamentais e institucionais de dados abertos no mundo todo (sites no estilo data.gov nacionais, regionais e municipais, portais de estados-membros da UE, catálogos de pesquisa universitária). O DKAN é seu irmão em PHP/Drupal, usado por alguns portais estaduais e municipais dos EUA. Ambos expõem uma API REST estável com o mesmo formato — `/api/3/action/<action>` retornando um envelope JSON.
 
-If your target is "a portal listing thousands of datasets, each with downloadable CSV/XLSX/JSON files", check for CKAN first before writing an HTML scraper. The API saves days.
+Se o seu alvo é "um portal listando milhares de datasets, cada um com arquivos CSV/XLSX/JSON para download", verifique primeiro se há CKAN antes de escrever um scraper HTML. A API economiza dias.
 
-## When you see this
+## Quando você vir isso
 
-- Dataset URLs at `/dataset/<slug>` and resource (file) URLs at `/dataset/<slug>/resource/<uuid>`
-- Footer or "About" page mentions "CKAN" or "DKAN" by name
-- `/api/3/action/<action>` paths return JSON with shape `{"success": true, "help": "...", "result": {...}}`
-- The HTML page source includes a `<meta>` tag or footer link to ckan.org / getdkan.org
-- A meta-catalog variant: `data.europa.eu/api/hub/search/search` (EU-wide aggregation of national CKAN catalogs) uses a slightly different envelope but the same conceptual model
+- URLs de datasets em `/dataset/<slug>` e URLs de recursos (arquivos) em `/dataset/<slug>/resource/<uuid>`
+- Rodapé ou página "About" menciona "CKAN" ou "DKAN" pelo nome
+- Caminhos `/api/3/action/<action>` retornam JSON no formato `{"success": true, "help": "...", "result": {...}}`
+- O código-fonte HTML inclui uma tag `<meta>` ou link no rodapé para ckan.org / getdkan.org
+- Uma variante de metacatálogo: `data.europa.eu/api/hub/search/search` (agregação em toda a UE de catálogos CKAN nacionais) usa um envelope ligeiramente diferente, mas o mesmo modelo conceitual
 
-## How it works
+## Como funciona
 
-CKAN exposes about thirty named "actions" via `/api/3/action/<action>`. The ones you need for scraping:
+O CKAN expõe cerca de trinta "actions" nomeadas via `/api/3/action/<action>`. As que você precisa para scraping:
 
-| Action | Purpose |
+| Action | Finalidade |
 |---|---|
-| `package_search` | Full-text + facet search across datasets; returns dataset metadata and resource (file) URLs |
-| `package_show?id=<slug-or-uuid>` | Full metadata for a single dataset |
-| `package_list` | List of all dataset slugs (use sparingly on large portals — can be very long) |
-| `resource_show?id=<resource-uuid>` | Metadata for a specific file resource |
-| `datastore_search` | Query a tabular resource that the portal has indexed into its DataStore (Postgres-backed) — returns rows |
-| `group_list`, `organization_list`, `tag_list` | Browse by taxonomy |
+| `package_search` | Busca full-text + por facet nos datasets; retorna metadados do dataset e URLs dos recursos (arquivos) |
+| `package_show?id=<slug-or-uuid>` | Metadados completos de um único dataset |
+| `package_list` | Lista de todos os slugs de datasets (use com moderação em portais grandes — pode ser muito longa) |
+| `resource_show?id=<resource-uuid>` | Metadados de um recurso de arquivo específico |
+| `datastore_search` | Faz query em um recurso tabular que o portal indexou em seu DataStore (baseado em Postgres) — retorna linhas |
+| `group_list`, `organization_list`, `tag_list` | Navegar por taxonomia |
 
-All actions accept GET with query string OR POST with JSON body. Authentication is rarely needed for read access; when it is, the header is `Authorization: <api-key>`.
+Todas as actions aceitam GET com query string OU POST com body JSON. Autenticação raramente é necessária para leitura; quando for, o header é `Authorization: <api-key>`.
 
-## Pattern — walk all datasets
+## Padrão — percorrer todos os datasets
 
 ```python
 import httpx
@@ -68,7 +68,7 @@ def iter_resources(dataset: dict):
         }
 ```
 
-`package_search` is the workhorse — most portals support filters via `fq=` (Solr filter query) and faceting via `facet.field=`:
+`package_search` é o cavalo de batalha — a maioria dos portais suporta filtros via `fq=` (filter query do Solr) e faceting via `facet.field=`:
 
 ```python
 params = {
@@ -80,9 +80,9 @@ params = {
 }
 ```
 
-## Querying DataStore (when the resource has been indexed)
+## Consultando o DataStore (quando o recurso foi indexado)
 
-Some resources are imported into CKAN's DataStore, making them queryable via SQL-like access:
+Alguns recursos são importados para o DataStore do CKAN, permitindo consulta com acesso estilo SQL:
 
 ```python
 r = client.get(f"{BASE}/datastore_search", params={
@@ -94,7 +94,7 @@ r = client.get(f"{BASE}/datastore_search", params={
 records = r["result"]["records"]
 ```
 
-Or full SQL when the portal allows it:
+Ou SQL completo quando o portal permite:
 
 ```python
 r = client.get(f"{BASE}/datastore_search_sql", params={
@@ -102,27 +102,27 @@ r = client.get(f"{BASE}/datastore_search_sql", params={
 }).json()
 ```
 
-DataStore availability is per-resource — check `dataset["resources"][i]["datastore_active"]`. Many resources are file-only (CSV download links) with no indexed rows.
+A disponibilidade do DataStore é por recurso — verifique `dataset["resources"][i]["datastore_active"]`. Muitos recursos são apenas arquivos (links de download de CSV) sem linhas indexadas.
 
-## Meta-catalogs (cross-portal search)
+## Metacatálogos (busca entre portais)
 
-A few hubs aggregate metadata from many CKAN instances:
+Alguns hubs agregam metadados de várias instâncias CKAN:
 
-- `data.europa.eu/api/hub/search/search` — EU-wide. Body: `{"limit": 100, "page": 0, "facets": {"country": ["DE"]}, "filter": "dataset"}`. Returns dataset records that point back to the originating national portal.
-- `commondatastorage.googleapis.com/...` and `dataverse.harvard.edu/api/search` — similar pattern for research data.
+- `data.europa.eu/api/hub/search/search` — abrangência da UE. Body: `{"limit": 100, "page": 0, "facets": {"country": ["DE"]}, "filter": "dataset"}`. Retorna registros de datasets que apontam de volta para o portal nacional de origem.
+- `commondatastorage.googleapis.com/...` e `dataverse.harvard.edu/api/search` — padrão semelhante para dados de pesquisa.
 
-These return references, not the data itself — you still pull the actual file from the dataset's home portal.
+Eles retornam referências, não os dados em si — você ainda precisa baixar o arquivo real do portal de origem do dataset.
 
-## Resource file handling
+## Tratamento de arquivos de recursos
 
-The `resources[*].url` field points to the actual file (CSV, XLSX, PDF, GeoJSON, ZIP, etc.). Two complications:
+O campo `resources[*].url` aponta para o arquivo real (CSV, XLSX, PDF, GeoJSON, ZIP, etc.). Duas complicações:
 
-1. **Some `url` fields point off-site** — to a hosted Excel file on a ministry's own CMS, not to CKAN's own storage. These external links rot. Check the HTTP status; if 404, look for an archived copy on the Internet Archive Wayback Machine via `https://archive.org/wayback/available?url=<url>`.
-2. **Format detection by extension is unreliable** — `format: "CSV"` resources sometimes deliver XLSX with the wrong content-type. Trust the file's actual bytes (`python-magic`, sniff the first 8 bytes) over the metadata.
+1. **Alguns campos `url` apontam para fora do site** — para um arquivo Excel hospedado no próprio CMS de um ministério, e não no armazenamento do CKAN. Esses links externos quebram com o tempo. Verifique o status HTTP; se for 404, procure uma cópia arquivada no Internet Archive Wayback Machine via `https://archive.org/wayback/available?url=<url>`.
+2. **Detecção de formato por extensão não é confiável** — recursos com `format: "CSV"` às vezes entregam XLSX com o content-type errado. Confie nos bytes reais do arquivo (`python-magic`, inspecione os primeiros 8 bytes) em vez dos metadados.
 
-## Selecting the right resource by parsing its name (period/year discovery)
+## Selecionando o recurso certo ao fazer parse do nome (descoberta de período/ano)
 
-A very common real-world shape: one dataset holds many yearly/monthly files as separate resources, and the *only* reliable way to tell them apart is the resource **name** or **URL** (the `format` is identical, the `created` date is unreliable). Discover the file you want by parsing the period out of the name — don't hardcode a resource UUID that changes each vintage.
+Um formato muito comum no mundo real: um único dataset guarda vários arquivos anuais/mensais como recursos separados, e a *única* maneira confiável de diferenciá-los é pelo **nome** ou pela **URL** do recurso (o `format` é idêntico, a data `created` não é confiável). Descubra o arquivo desejado fazendo parse do período a partir do nome — não fixe no código um UUID de recurso que muda a cada edição.
 
 ```python
 import re
@@ -141,24 +141,24 @@ def resource_for_year(dataset: dict, year: int, fmt: str = "xlsx") -> dict | Non
     return max(candidates, key=lambda r: r.get("last_modified") or "", default=None)
 ```
 
-A common pattern on government open-data portals: pick the current-year file (e.g. an XLSB export) from the portal's dataset listing, and tolerate a **404 on the current year** (the portal often lags — this year's file may not be published yet); fall back to the latest available year and record the gap rather than crashing.
+Um padrão comum em portais governamentais de dados abertos: selecione o arquivo do ano atual (ex.: uma exportação XLSB) na listagem de datasets do portal e tolere um **404 no ano atual** (o portal costuma atrasar — o arquivo deste ano pode ainda não ter sido publicado); faça fallback para o último ano disponível e registre a lacuna em vez de quebrar.
 
-## Gotchas
+## Pegadinhas
 
-- **`success: false` returns HTTP 200** — the envelope reports the error. Always check `payload["success"]` before reading `payload["result"]`.
-- **`rows` cap is portal-configurable** — typically 1000 but sometimes 100. Asking for more silently caps. Test by requesting 10 000 and seeing what you get.
-- **Pagination uses `start` (offset), not `page`.** Off-by-one errors here are common — `start=100, rows=100` returns rows 100–199 (zero-indexed).
-- **Slug vs UUID** — `package_show?id=<slug>` and `package_show?id=<uuid>` both work, but slugs can change (renames) while UUIDs are stable. For long-term scrapers, key on UUID.
-- **`fq` (filter query) syntax is Solr-style** — `fq=tags:transport` works, `fq=tags="transport"` does not. Quotes only needed for values with spaces.
-- **`facet.field` parameter must be JSON-encoded** when passed via query string — `facet.field=["tags"]`, not `facet.field=tags`. CKAN parses it as JSON.
-- **DKAN compatibility is partial.** Most DKAN deployments support `package_search` and `package_show` but not `datastore_search_sql`. Check by hitting the SQL endpoint and seeing if it errors.
-- **CORS-restricted endpoints** — a few portals expose `/api/3/action/...` only with a specific `Origin` header. If you get 403, try mirroring the portal's own Origin.
-- **No /etag, no /last-modified for the API** — incremental sync requires keying on `metadata_modified` per dataset and filtering with `fq=metadata_modified:[<ISO>:* TO *]` (Solr range syntax). The portal's HTTP layer doesn't help with caching.
-- **Datasets that look big can be empty.** A "dataset" in CKAN is metadata; the actual data may be zero resources, broken links, or an HTML "see methodology document" page. Always check `len(dataset["resources"])` before assuming you have data.
+- **`success: false` retorna HTTP 200** — o envelope reporta o erro. Sempre verifique `payload["success"]` antes de ler `payload["result"]`.
+- **O limite de `rows` é configurável por portal** — tipicamente 1000, mas às vezes 100. Pedir mais limita silenciosamente. Teste pedindo 10 000 e veja quanto vem de volta.
+- **Pagination usa `start` (offset), não `page`.** Erros de off-by-one são comuns aqui — `start=100, rows=100` retorna as linhas 100–199 (base zero).
+- **Slug vs UUID** — `package_show?id=<slug>` e `package_show?id=<uuid>` funcionam ambos, mas slugs podem mudar (renomeações), enquanto UUIDs são estáveis. Para scrapers de longo prazo, use UUID como chave.
+- **A sintaxe de `fq` (filter query) é no estilo Solr** — `fq=tags:transport` funciona, `fq=tags="transport"` não funciona. Aspas só são necessárias para valores com espaços.
+- **O parâmetro `facet.field` precisa estar encodado em JSON** quando passado na query string — `facet.field=["tags"]`, não `facet.field=tags`. O CKAN faz parse dele como JSON.
+- **A compatibilidade do DKAN é parcial.** A maioria das implantações DKAN suporta `package_search` e `package_show`, mas não `datastore_search_sql`. Verifique chamando o endpoint SQL e vendo se retorna erro.
+- **Endpoints restritos por CORS** — alguns poucos portais expõem `/api/3/action/...` apenas com um header `Origin` específico. Se receber 403, tente espelhar o `Origin` do próprio portal.
+- **Sem /etag, sem /last-modified na API** — sincronização incremental exige usar `metadata_modified` por dataset e filtrar com `fq=metadata_modified:[<ISO>:* TO *]` (sintaxe de intervalo do Solr). A camada HTTP do portal não ajuda com cache.
+- **Datasets que parecem grandes podem estar vazios.** Um "dataset" no CKAN é metadado; os dados reais podem ser zero recursos, links quebrados ou uma página HTML dizendo "veja o documento de metodologia". Sempre verifique `len(dataset["resources"])` antes de assumir que há dados.
 
-## Related
+## Relacionados
 
-- `paginated-facet-search-api.md` — CKAN's `package_search` is itself a facet-search API; the offset-cap and facet-slice tricks may apply if you outgrow `start=10000`
-- `sdmx-jsonstat.md` — statistics offices often list datasets in CKAN but serve the actual numbers via SDMX/JSON-stat; follow the resource URL to know which
-- `../parsing/document-extraction.md` — when the resources are PDFs/XLSX rather than queryable data
-- `../reliability/concurrency-curl-cffi.md` — large catalogs (10k+ datasets) benefit from concurrent metadata pulls
+- `paginated-facet-search-api.md` — o próprio `package_search` do CKAN é uma API de busca por facet; os truques de limite de offset e fatiamento por facet podem se aplicar se você ultrapassar `start=10000`
+- `sdmx-jsonstat.md` — institutos de estatística costumam listar datasets no CKAN, mas servem os números reais via SDMX/JSON-stat; siga a URL do recurso para saber qual é o caso
+- `../parsing/document-extraction.md` — quando os recursos são PDFs/XLSX em vez de dados consultáveis
+- `../reliability/concurrency-curl-cffi.md` — catálogos grandes (10k+ datasets) se beneficiam de coletas concorrentes de metadados

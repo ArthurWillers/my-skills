@@ -1,26 +1,26 @@
-# Approach — intake flows by experience level
+# Abordagem — fluxos de intake por nível de experiência
 
-**Scope:** Step 0 of the skill (intake) is gated by the user's self-reported experience level. Each file in this folder is one intake flow.
+**Escopo:** o Passo 0 da skill (intake) é direcionado pelo nível de experiência autodeclarado pelo usuário. Cada arquivo nesta pasta corresponde a um fluxo de intake.
 
-`SKILL.md` always asks the experience question first (Q1, alone), then loads the matching flow from here.
+`SKILL.md` sempre faz primeiro a pergunta sobre experiência (Q1, isolada) e depois carrega o fluxo correspondente daqui.
 
-## Files
+## Arquivos
 
-| File | When to use | Style |
+| Arquivo | Quando usar | Estilo |
 |---|---|---|
-| `new-to-scraping.md` | User picked "New to scraping" (first time or close to it) | One question per message; explain what / why / how; define every technical term inline |
-| `some-experience.md` | User picked "Some experience" (has built a scraper before) | All six questions in one message with short context lines |
-| `experienced.md` | User picked "Experienced" (knows curl, HAR, TLS impersonation, proxies) | All six questions in one terse message, no explanations |
+| `new-to-scraping.md` | Usuário escolheu "Iniciante em scraping" (primeira vez ou quase) | Uma pergunta por mensagem; explique o quê / por quê / como; defina todo termo técnico inline |
+| `some-experience.md` | Usuário escolheu "Alguma experiência" (já construiu um scraper antes) | Todas as seis perguntas em uma mensagem com linhas curtas de contexto |
+| `experienced.md` | Usuário escolheu "Experiente" (conhece curl, HAR, TLS impersonation, proxies) | Todas as seis perguntas em uma mensagem enxuta, sem explicações |
 
-## What the intake covers
+## O que o intake cobre
 
-All three flows ask the same six things (in different depths):
+Todos os três fluxos perguntam as mesmas seis coisas (em profundidades diferentes):
 
-1. Target URL
-2. Data needed
-3. Volume (rough record count)
-4. curl or HAR (preferred capture; or autonomous discovery)
-5. Authentication
-6. Output format (CSV / JSON / Excel / database)
+1. URL alvo
+2. Dados necessários
+3. Volume (contagem aproximada de registros)
+4. curl ou HAR (captura preferida; ou descoberta autônoma)
+5. Autenticação
+6. Formato de saída (CSV / JSON / Excel / banco de dados)
 
-**What the intake does NOT ask:** frequency / recurring schedule. Recurring runs require infrastructure (cron, Prefect, Airflow, GitHub Actions) you cannot set up or maintain for the user. Build a one-shot script; the user schedules it themselves.
+**O que o intake NÃO pergunta:** frequência / agendamento recorrente. Execuções recorrentes exigem infraestrutura (cron, Prefect, Airflow, GitHub Actions) que você não consegue configurar nem manter para o usuário. Construa um script one-shot; o próprio usuário cuida do agendamento.
