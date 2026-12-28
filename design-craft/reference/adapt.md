@@ -240,28 +240,12 @@ Não corra atrás de tamanhos de dispositivo; deixe o conteúdo dizer onde quebr
 
 **Crítico**: Não dependa de hover para funcionalidade. Usuários de toque não fazem hover.
 
-#### Safe areas: lide com o notch
+#### Safe areas, espaçamento mobile e armadilhas de iOS/Android
 
-Celulares modernos têm notches, cantos arredondados e indicadores de início. Use `env()`:
-
-```css
-body {
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
-}
-
-/* With fallback */
-.footer {
-  padding-bottom: max(1rem, env(safe-area-inset-bottom));
-}
-```
-
-**Habilite viewport-fit** na sua meta tag:
-```html
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-```
+Consulte os guias dedicados (evite aplicar `env(safe-area-inset-*)` direto no `body`):
+- **Base mobile web/PWA:** [mobile-web.md](mobile-web.md) (escala compacta `16px` lateral / `10–12px` entre cards, toque, inputs `≥16px`, `dvh`, `overscroll-behavior`).
+- **iPhone / Safari / PWA:** [mobile-web-ios.md](mobile-web-ios.md) (Dynamic Island, notch, home indicator, cantos arredondados, bugs de `100dvh` e `standalone`).
+- **Android / Chrome / One UI:** [mobile-web-android.md](mobile-web-android.md) (edge-to-edge, punch-hole, barra de gestos, predictive back, teclado `interactive-widget`).
 
 #### Imagens responsivas: faça direito
 
