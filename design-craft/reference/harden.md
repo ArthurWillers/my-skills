@@ -1,42 +1,42 @@
-Designs that only work with perfect data aren't production-ready. Harden the interface against the inputs, errors, languages, and network conditions that real users will throw at it.
+Designs que só funcionam com dados perfeitos não estão prontos para produção. Endureça a interface contra entradas, erros, idiomas e condições de rede que usuários reais vão jogar nela.
 
-## Assess Hardening Needs
+## Avalie as necessidades de endurecimento
 
-Identify weaknesses and edge cases:
+Identifique fraquezas e casos de borda:
 
-1. **Test with extreme inputs**:
-   - Very long text (names, descriptions, titles)
-   - Very short text (empty, single character)
-   - Special characters (emoji, RTL text, accents)
-   - Large numbers (millions, billions)
-   - Many items (1000+ list items, 50+ options)
-   - No data (empty states)
+1. **Teste com entradas extremas**:
+   - Texto muito longo (nomes, descrições, títulos)
+   - Texto muito curto (vazio, um único caractere)
+   - Caracteres especiais (emoji, texto RTL, acentos)
+   - Números grandes (milhões, bilhões)
+   - Muitos itens (1000+ itens em lista, 50+ opções)
+   - Sem dados (empty states)
 
-2. **Test error scenarios**:
-   - Network failures (offline, slow, timeout)
-   - API errors (400, 401, 403, 404, 500)
-   - Validation errors
-   - Permission errors
+2. **Teste cenários de erro**:
+   - Falhas de rede (offline, lento, timeout)
+   - Erros de API (400, 401, 403, 404, 500)
+   - Erros de validação
+   - Erros de permissão
    - Rate limiting
-   - Concurrent operations
+   - Operações concorrentes
 
-3. **Test internationalization**:
-   - Long translations (German is often 30% longer than English)
-   - RTL languages (Arabic, Hebrew)
-   - Character sets (Chinese, Japanese, Korean, emoji)
-   - Date/time formats
-   - Number formats (1,000 vs 1.000)
-   - Currency symbols
+3. **Teste internacionalização**:
+   - Traduções longas (alemão costuma ser 30% maior que inglês)
+   - Idiomas RTL (árabe, hebraico)
+   - Conjuntos de caracteres (chinês, japonês, coreano, emoji)
+   - Formatos de data/hora
+   - Formatos de número (1,000 vs 1.000)
+   - Símbolos de moeda
 
-Designs that only work with perfect data aren't production-ready.
+Designs que só funcionam com dados perfeitos não estão prontos para produção.
 
-## Hardening Dimensions
+## Dimensões de endurecimento
 
-Systematically improve resilience:
+Melhore a resiliência de forma sistemática:
 
-### Text Overflow & Wrapping
+### Overflow e quebra de texto
 
-**Long text handling**:
+**Tratamento de texto longo**:
 ```css
 /* Single line with ellipsis */
 .truncate {
@@ -61,7 +61,7 @@ Systematically improve resilience:
 }
 ```
 
-**Flex/Grid overflow**:
+**Overflow em Flex/Grid**:
 ```css
 /* Prevent flex items from overflowing */
 .flex-item {
@@ -76,19 +76,19 @@ Systematically improve resilience:
 }
 ```
 
-**Responsive text sizing**:
-- Use `clamp()` for fluid typography
-- Set minimum readable sizes (16px body on mobile, the same floor the typography guidance sets; 14px only for genuinely secondary text. iOS Safari force-zooms focused inputs under 16px, which breaks form layouts)
-- Test text scaling (zoom to 200%)
-- Ensure containers expand with text
+**Tamanho de texto responsivo**:
+- Use `clamp()` para tipografia fluida
+- Defina tamanhos mínimos legíveis (16px para corpo no mobile, o mesmo piso definido na orientação de tipografia; 14px apenas para texto genuinamente secundário. O iOS Safari força zoom em inputs focados abaixo de 16px, o que quebra layouts de formulário)
+- Teste escala de texto (zoom até 200%)
+- Garanta que containers cresçam com o texto
 
-### Internationalization (i18n)
+### Internacionalização (i18n)
 
-**Text expansion**:
-- Add 30-40% space budget for translations
-- Use flexbox/grid that adapts to content
-- Test with longest language (usually German)
-- Avoid fixed widths on text containers
+**Expansão de texto**:
+- Reserve uma folga de 30-40% de espaço para traduções
+- Use flexbox/grid que se adapte ao conteúdo
+- Teste com o idioma mais longo (geralmente alemão)
+- Evite larguras fixas em containers de texto
 
 ```jsx
 // ❌ Bad: Assumes short English text
@@ -98,7 +98,7 @@ Systematically improve resilience:
 <button className="px-4 py-2">Submit</button>
 ```
 
-**RTL (Right-to-Left) support**:
+**Suporte a RTL (Right-to-Left)**:
 ```css
 /* Use logical properties */
 margin-inline-start: 1rem; /* Not margin-left */
@@ -109,10 +109,10 @@ border-inline-end: 1px solid; /* Not border-right */
 [dir="rtl"] .arrow { transform: scaleX(-1); }
 ```
 
-**Arabic-script specifics** (Arabic, Persian, Urdu, Pashto, Kurdish):
-- Preserve Zero-Width Non-Joiner (U+200C). Persian and Kurdish use ZWNJ between compound-word parts to break cursive joining while keeping the word together. A filter or sanitizer that strips it changes meaning. Never normalize it away.
-- Handle Yeh and Kaf variants. Persian uses ی (U+06CC) and ک (U+06A9), while Arabic uses ي (U+064A) and ك (U+0643). Preserve the original form in storage. For search and validation, treat the corresponding letters as equivalent so that Arabic-keyboard input matches Persian text. Rejecting one variant locks out users whose keyboard sends the other.
-- Support locale-aware digits. Persian (`fa-IR`) and Arabic locales use Eastern Arabic-Indic numerals (۰-۹ and ٠-٩). Use `Intl.NumberFormat` with the correct locale rather than hardcoding Western digits.
+**Especificidades de escrita árabe** (árabe, persa, urdu, pashto, curdo):
+- Preserve o Zero-Width Non-Joiner (U+200C). Persa e curdo usam ZWNJ entre partes de palavras compostas para quebrar a ligação cursiva mantendo a palavra junta. Um filtro ou sanitizador que remove isso altera o significado. Nunca normalize para fora.
+- Trate variantes de Yeh e Kaf. Persa usa ی (U+06CC) e ک (U+06A9), enquanto árabe usa ي (U+064A) e ك (U+0643). Preserve a forma original no armazenamento. Na busca e validação, trate as letras correspondentes como equivalentes para que entradas de teclado árabe casem com texto persa. Rejeitar uma variante tranca fora usuários cujo teclado envia a outra.
+- Suporte dígitos conforme o locale. Locales persa (`fa-IR`) e árabes usam numerais indo-arábicos orientais (۰-۹ e ٠-٩). Use `Intl.NumberFormat` com o locale correto em vez de fixar dígitos ocidentais.
 
 ```javascript
 // ✅ Locale-aware digit formatting
@@ -120,7 +120,7 @@ new Intl.NumberFormat('fa-IR').format(1234); // ۱٬۲۳۴
 new Intl.NumberFormat('ar-SA').format(1234); // ١٬٢٣٤
 ```
 
-- Respect calendar systems. Persian users expect the Solar Hijri (Jalali) calendar; many Arabic-speaking users expect the Hijri (Islamic) calendar. Use `Intl.DateTimeFormat` with the appropriate locale or calendar parameter.
+- Respeite sistemas de calendário. Usuários persas esperam o calendário Solar Hijri (Jalali); muitos usuários de língua árabe esperam o calendário Hijri (islâmico). Use `Intl.DateTimeFormat` com o locale ou parâmetro de calendário apropriado.
 
 ```javascript
 // ✅ Locale-appropriate calendar
@@ -128,23 +128,23 @@ new Intl.DateTimeFormat('fa-IR').format(new Date());
 new Intl.DateTimeFormat('ar-SA-u-ca-islamic').format(new Date());
 ```
 
-**Turkish and Azerbaijani casing**: `i` uppercases to `İ`, and `I` lowercases to `ı`. Default casing gets both wrong.
-- Set `lang="tr"` or `lang="az"` on the text so CSS `text-transform` follows the rule.
-- Pass the locale when changing displayed text in code.
-- Where existing rules require lowercase identifiers or keys, keep plain `toLowerCase()` rather than locale-aware casing. Never re-case identifiers, keys, or URL paths and query values that are case-sensitive.
+**Maiúsculas e minúsculas em turco e azerbaijano**: `i` vira `İ` em maiúscula e `I` vira `ı` em minúscula. A conversão padrão erra nos dois casos.
+- Defina `lang="tr"` ou `lang="az"` no texto para que o `text-transform` do CSS siga a regra.
+- Passe o locale ao alterar texto exibido em código.
+- Onde regras existentes exigirem identificadores ou chaves em minúscula, mantenha `toLowerCase()` simples em vez de conversão por locale. Nunca altere a caixa de identificadores, chaves ou caminhos e parâmetros de URL que são case-sensitive.
 
 ```javascript
 'istanbul'.toUpperCase(); // ❌ ISTANBUL
 'istanbul'.toLocaleUpperCase('tr'); // ✅ İSTANBUL
 ```
 
-**Character set support**:
-- Use UTF-8 encoding everywhere
-- Test with Chinese/Japanese/Korean (CJK) characters
-- Test with emoji (they can be 2-4 bytes)
-- Handle different scripts (Latin, Cyrillic, Arabic, etc.)
+**Suporte a conjuntos de caracteres**:
+- Use codificação UTF-8 em tudo
+- Teste com caracteres chineses/japoneses/coreanos (CJK)
+- Teste com emoji (podem ocupar de 2 a 4 bytes)
+- Trate escritas diferentes (latino, cirílico, árabe etc.)
 
-**Date/Time formatting**:
+**Formatação de data/hora**:
 ```javascript
 // ✅ Use Intl API for proper formatting
 new Intl.DateTimeFormat('en-US').format(date); // 1/15/2024
@@ -156,7 +156,7 @@ new Intl.NumberFormat('en-US', {
 }).format(1234.56); // $1,234.56
 ```
 
-**Pluralization**:
+**Pluralização**:
 ```javascript
 // ❌ Bad: Assumes English pluralization
 `${count} item${count !== 1 ? 's' : ''}`
@@ -165,14 +165,14 @@ new Intl.NumberFormat('en-US', {
 t('items', { count }) // Handles complex plural rules
 ```
 
-### Error Handling
+### Tratamento de erros
 
-**Network errors**:
-- Show clear error messages
-- Provide retry button
-- Explain what happened
-- Offer offline mode (if applicable)
-- Handle timeout scenarios
+**Erros de rede**:
+- Mostre mensagens de erro claras
+- Ofereça botão para tentar novamente
+- Explique o que aconteceu
+- Ofereça modo offline (se aplicável)
+- Trate cenários de timeout
 
 ```jsx
 // Error states with recovery
@@ -184,89 +184,89 @@ t('items', { count }) // Handles complex plural rules
 )}
 ```
 
-**Form validation errors**:
-- Inline errors near fields
-- Clear, specific messages
-- Suggest corrections
-- Don't block submission unnecessarily
-- Preserve user input on error
+**Erros de validação de formulário**:
+- Erros inline próximos aos campos
+- Mensagens claras e específicas
+- Sugira correções
+- Não bloqueie o envio sem necessidade
+- Preserve o que o usuário digitou em caso de erro
 
-**API errors**:
-- Handle each status code appropriately
-  - 400: Show validation errors
-  - 401: Redirect to login
-  - 403: Show permission error
-  - 404: Show not found state
-  - 429: Show rate limit message
-  - 500: Show generic error, offer support
+**Erros de API**:
+- Trate cada status code adequadamente
+  - 400: mostre erros de validação
+  - 401: redirecione para login
+  - 403: mostre erro de permissão
+  - 404: mostre estado de não encontrado
+  - 429: mostre mensagem de rate limit
+  - 500: mostre erro genérico e ofereça suporte
 
-**Graceful degradation**:
-- Core functionality works without JavaScript
-- Images have alt text
+**Degradação graciosa**:
+- A funcionalidade principal funciona sem JavaScript
+- Imagens têm texto alternativo (`alt`)
 - Progressive enhancement
-- Fallbacks for unsupported features
+- Fallbacks para recursos não suportados
 
-### Edge Cases & Boundary Conditions
+### Casos de borda e condições limite
 
 **Empty states**:
-- No items in list
-- No search results
-- No notifications
-- No data to display
-- Provide clear next action
+- Nenhum item na lista
+- Nenhum resultado na busca
+- Nenhuma notificação
+- Nenhum dado para exibir
+- Ofereça uma próxima ação clara
 
-**Loading states**:
-- Initial load
-- Pagination load
-- Refresh
-- Show what's loading ("Loading your projects...")
-- Time estimates for long operations
+**Estados de carregamento**:
+- Carregamento inicial
+- Carregamento de paginação
+- Atualização (refresh)
+- Mostre o que está carregando ("Carregando seus projetos...")
+- Estimativas de tempo para operações longas
 
-**Large datasets**:
-- Pagination or virtual scrolling
-- Search/filter capabilities
-- Performance optimization
-- Don't load all 10,000 items at once
+**Grandes volumes de dados**:
+- Paginação ou virtual scrolling
+- Recursos de busca/filtro
+- Otimização de performance
+- Não carregue todos os 10.000 itens de uma vez
 
-**Concurrent operations**:
-- Prevent double-submission (disable button while loading)
-- Handle race conditions
-- Optimistic updates with rollback
-- Conflict resolution
+**Operações concorrentes**:
+- Evite envio duplicado (desabilite o botão durante o carregamento)
+- Trate race conditions
+- Atualizações otimistas com rollback
+- Resolução de conflitos
 
-**Interrupted gestures** (custom sliders, drag surfaces, scrollable control strips):
-- A second finger or pointer lands mid-drag: the first drag keeps its pointer or ends cleanly, never jumps to the new one
-- The browser cancels the gesture to scroll (`pointercancel`), capture is lost (`lostpointercapture`), the pointer is released outside the control, or the window loses focus (`blur`) mid-drag: clear the dragging state and release capture
-- After each of these, the next tap or drag works without a reload
+**Gestos interrompidos** (sliders customizados, superfícies de drag, barras de controle roláveis):
+- Um segundo dedo ou pointer toca no meio do drag: o primeiro drag mantém seu pointer ou encerra limpo, nunca salta para o novo
+- O browser cancela o gesto para rolar (`pointercancel`), a captura é perdida (`lostpointercapture`), o pointer é solto fora do controle ou a janela perde o foco (`blur`) no meio do drag: limpe o estado de arrasto e libere a captura
+- Depois de qualquer um desses casos, o próximo toque ou drag funciona sem recarregar a página
 
-**Permission states**:
-- No permission to view
-- No permission to edit
-- Read-only mode
-- Clear explanation of why
+**Estados de permissão**:
+- Sem permissão para visualizar
+- Sem permissão para editar
+- Modo somente leitura
+- Explicação clara do motivo
 
-**Browser compatibility**:
-- Polyfills for modern features
-- Fallbacks for unsupported CSS
-- Feature detection (not browser detection)
-- Test in target browsers
+**Compatibilidade de browsers**:
+- Polyfills para recursos modernos
+- Fallbacks para CSS não suportado
+- Detecção de recurso (não detecção de browser)
+- Teste nos browsers-alvo
 
-### Input Validation & Sanitization
+### Validação e sanitização de entradas
 
-**Client-side validation**:
-- Required fields
-- Format validation (email, phone, URL)
-- Length limits
-- Pattern matching
-- Custom validation rules
+**Validação no cliente**:
+- Campos obrigatórios
+- Validação de formato (e-mail, telefone, URL)
+- Limites de tamanho
+- Validação por padrão (pattern)
+- Regras customizadas de validação
 
-**Server-side validation** (always):
-- Never trust client-side only
-- Validate and sanitize all inputs
-- Protect against injection attacks
+**Validação no servidor** (sempre):
+- Nunca confie apenas no cliente
+- Valide e sanitize todas as entradas
+- Proteja contra ataques de injeção
 - Rate limiting
 
-**Constraint handling**:
+**Tratamento de restrições**:
 ```html
 <!-- Set clear constraints -->
 <input 
@@ -281,40 +281,40 @@ t('items', { count }) // Handles complex plural rules
 </small>
 ```
 
-### Accessibility Resilience
+### Resiliência de acessibilidade
 
-**Keyboard navigation**:
-- All functionality accessible via keyboard
-- Logical tab order
-- Focus management in modals
-- Skip links for long content
+**Navegação por teclado**:
+- Toda funcionalidade acessível via teclado
+- Ordem lógica de Tab
+- Gerenciamento de foco em modais
+- Skip links para conteúdo longo
 
-**Screen reader support**:
-- Proper ARIA labels
-- Announce dynamic changes (live regions)
-- Descriptive alt text
-- Semantic HTML
+**Suporte a leitores de tela**:
+- Labels ARIA adequados
+- Anuncie mudanças dinâmicas (live regions)
+- Texto alternativo (`alt`) descritivo
+- HTML semântico
 
-**High contrast mode**:
-- Test in Windows high contrast mode
-- Don't rely only on color
-- Provide alternative visual cues
+**Modo de alto contraste**:
+- Teste no modo de alto contraste do Windows
+- Não dependa apenas de cor
+- Forneça sinais visuais alternativos
 
-### Performance Resilience
+### Resiliência de performance
 
-**Slow connections**:
-- Progressive image loading
+**Conexões lentas**:
+- Carregamento progressivo de imagens
 - Skeleton screens
-- Optimistic UI updates
-- Offline support (service workers)
+- Atualizações otimistas de UI
+- Suporte offline (service workers)
 
-**Memory leaks**:
-- Clean up event listeners
-- Cancel subscriptions
-- Clear timers/intervals
-- Abort pending requests on unmount
+**Vazamentos de memória**:
+- Limpe event listeners
+- Cancele subscriptions
+- Limpe timers/intervals
+- Aborte requisições pendentes ao desmontar
 
-**Throttling & Debouncing**:
+**Throttling e Debouncing**:
 ```javascript
 // Debounce search input
 const debouncedSearch = debounce(handleSearch, 300);
@@ -323,50 +323,50 @@ const debouncedSearch = debounce(handleSearch, 300);
 const throttledScroll = throttle(handleScroll, 100);
 ```
 
-## Testing Strategies
+## Estratégias de teste
 
-**Manual testing**:
-- Test with extreme data (very long, very short, empty)
-- Test in different languages
-- Test offline
-- Test slow connection (throttle to 3G)
-- Test with screen reader
-- Test keyboard-only navigation
-- Test on old browsers
+**Testes manuais**:
+- Teste com dados extremos (muito longos, muito curtos, vazios)
+- Teste em diferentes idiomas
+- Teste offline
+- Teste em conexão lenta (throttle para 3G)
+- Teste com leitor de tela
+- Teste navegando só pelo teclado
+- Teste em browsers antigos
 
-**Automated testing**:
-- Unit tests for edge cases
-- Integration tests for error scenarios
-- E2E tests for critical paths
-- A behavioral regression for each confirmed gesture fix, when the project's test runner can drive input
-- Visual regression tests
-- Accessibility tests (axe, WAVE)
+**Testes automatizados**:
+- Testes unitários para casos de borda
+- Testes de integração para cenários de erro
+- Testes E2E para caminhos críticos
+- Uma regressão comportamental para cada correção confirmada de gesto, quando o runner de testes do projeto conseguir simular entrada
+- Testes de regressão visual
+- Testes de acessibilidade (axe, WAVE)
 
-**Avoid**:
-- Assume perfect input (validate everything)
-- Ignore internationalization (design for global)
-- Leave error messages generic ("Error occurred")
-- Forget offline scenarios
-- Trust client-side validation alone
-- Use fixed widths for text
-- Assume English-length text
-- Block entire interface when one component errors
+**Evite**:
+- Assumir entrada perfeita (valide tudo)
+- Ignorar internacionalização (projete para o global)
+- Deixar mensagens de erro genéricas ("Ocorreu um erro")
+- Esquecer cenários offline
+- Confiar apenas na validação do cliente
+- Usar larguras fixas para texto
+- Assumir texto do tamanho do inglês
+- Travar a interface inteira quando um único componente dá erro
 
-## Verify Hardening
+## Verifique o endurecimento
 
-Test thoroughly with edge cases:
+Teste a fundo com casos de borda:
 
-- **Long text**: Try names with 100+ characters
-- **Emoji**: Use emoji in all text fields
-- **RTL**: Test with Arabic or Hebrew
-- **CJK**: Test with Chinese/Japanese/Korean
-- **Network issues**: Disable internet, throttle connection
-- **Large datasets**: Test with 1000+ items
-- **Concurrent actions**: Click submit 10 times rapidly
-- **Interrupted gestures**: Add a second finger mid-drag, scroll across the control, release outside it, switch windows mid-drag; then drag again
-- **Errors**: Force API errors, test all error states
-- **Empty**: Remove all data, test empty states
+- **Texto longo**: teste nomes com 100+ caracteres
+- **Emoji**: use emoji em todos os campos de texto
+- **RTL**: teste com árabe ou hebraico
+- **CJK**: teste com chinês/japonês/coreano
+- **Problemas de rede**: desligue a internet, limite a velocidade da conexão
+- **Grandes volumes de dados**: teste com 1000+ itens
+- **Ações concorrentes**: clique em enviar 10 vezes seguidas rapidamente
+- **Gestos interrompidos**: adicione um segundo dedo no meio do drag, role por cima do controle, solte fora dele, troque de janela no meio do drag; depois arraste de novo
+- **Erros**: force erros de API, teste todos os estados de erro
+- **Vazio**: remova todos os dados, teste os empty states
 
-For gestures, say what produced the evidence (emulated viewport, synthesized touch, which engine, physical device) and name what stayed untested.
+Para gestos, informe o que produziu a evidência (viewport emulado, toque sintetizado, qual engine, dispositivo físico) e diga o que ficou sem teste.
 
-When edge cases are covered, hand off to `/design-craft polish` for the final pass.
+Quando os casos de borda estiverem cobertos, passe para `/design-craft polish` para o acabamento final.

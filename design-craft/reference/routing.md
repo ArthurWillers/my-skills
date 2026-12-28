@@ -1,24 +1,24 @@
-# Command guidance
+# Orientação de comandos
 
-## Workflow questions
+## Perguntas sobre o fluxo <a id="workflow-questions"></a>
 
-Give advice without executing commands; the menu below is only for bare invocations. Consult relevant command references as needed for prerequisites and scope. If the user also requests execution, follow that request.
+Dê orientação sem executar comandos; o menu abaixo serve apenas para invocações sem argumento. Consulte as referências de comandos relevantes quando precisar de pré-requisitos e escopo. Se o usuário também pedir execução, siga esse pedido.
 
-## No-argument routing: the context-aware menu
+## Roteamento sem argumentos: o menu sensível ao contexto
 
-Read this when the user invokes `/design-craft` with no argument. They are asking "what should I do?" Make the menu context-aware instead of static.
+Leia isto quando o usuário invocar `/design-craft` sem argumento. Ele está perguntando "o que devo fazer?". Monte um menu sensível ao contexto em vez de estático.
 
-Setup has already run `scripts/design-craft context`. If that reported `NO_PRODUCT_MD`, lead the menu with `/design-craft init` (one line on why) and show the rest below; never silently jump into init. Otherwise run `scripts/design-craft signals` once, lead with the **2-3 highest-value next commands** (one-line reason each from signals), then show the full menu by category: Build (`shape`, `init`, `document`, `extract`; `craft` deprecated), Evaluate (`critique`, `audit`), Refine (`polish`, `bolder`, `quieter`, `distill`, `harden`, `onboard`), Enhance (`animate`, `colorize`, `typeset`, `layout`, `delight`, `overdrive`), Fix (`clarify`, `adapt`, `optimize`), Iterate (`live`, `generate`). **Never auto-run a command; wait for confirmation.**
+O setup já rodou `scripts/design-craft context`. Se ele retornou `NO_PRODUCT_MD`, abra o menu com `/design-craft init` (uma linha explicando por quê) e mostre o restante abaixo; nunca entre em `init` silenciosamente. Caso contrário, rode `scripts/design-craft signals` uma vez, abra com os **2-3 próximos comandos de maior valor** (uma linha de motivo para cada um a partir dos sinais) e depois mostre o menu completo por categoria: Build (`shape`, `init`, `document`, `extract`; `craft` depreciado), Evaluate (`critique`, `audit`), Refine (`polish`, `bolder`, `quieter`, `distill`, `harden`, `onboard`), Enhance (`animate`, `colorize`, `typeset`, `layout`, `delight`, `overdrive`), Fix (`clarify`, `adapt`, `optimize`), Iterate (`live`, `generate`). **Nunca execute um comando automaticamente; aguarde confirmação.**
 
-Reason over the signals; there is no score to obey:
+Raciocine sobre os sinais; não existe pontuação para obedecer:
 
-- `setup.hasDesign` false while `setup.hasCode` true → `document` (capture the visual system).
-- `critique.latest` is `null` → the project has never been critiqued; for a set-up project with a real surface, offering `/design-craft critique <surface>` is a strong default.
-- `critique.latest` with a low `score` or non-zero `p0` / `p1` → `polish` (it reads that snapshot as its backlog and closes it when stale or cleared).
-- `git.changedFiles` pointing at one surface → scope `audit` or `polish` to those files specifically, naming them.
-- `devServer.running` true → `live` is available for in-browser iteration, and `generate` for one-shot variant runs on a named element; if false, don't lead with either. **`live`, `generate`, and the bundled `scripts/design-craft detect` are web-only.** If `setup.platform` is `ios`, `android`, or `adaptive`, don't lead with any of them; the browser overlay and the HTML rule engine don't apply to native app code.
-- Otherwise group by intent (build new / improve what's there / iterate visually), tailored to the current surface and `setup.platform`.
+- `setup.hasDesign` false enquanto `setup.hasCode` true → `document` (capturar o sistema visual).
+- `critique.latest` é `null` → o projeto nunca foi criticado; para um projeto já configurado com uma superfície real, oferecer `/design-craft critique <surface>` é um ótimo padrão.
+- `critique.latest` com `score` baixo ou `p0` / `p1` diferente de zero → `polish` (lê esse snapshot como backlog e fecha quando ficar obsoleto ou zerado).
+- `git.changedFiles` apontando para uma superfície → direcione `audit` ou `polish` especificamente para esses arquivos, citando-os.
+- `devServer.running` true → `live` está disponível para iteração no navegador, e `generate` para rodadas pontuais de variantes em um elemento nomeado; se false, não lidere com nenhum dos dois. **`live`, `generate` e o `scripts/design-craft detect` embutido são exclusivos para web.** Se `setup.platform` for `ios`, `android` ou `adaptive`, não lidere com nenhum deles; o overlay de navegador e o motor de regras HTML não se aplicam a código de app nativo.
+- Nos demais casos, agrupe por intenção (construir novo / melhorar o que existe / iterar visualmente), adaptado à superfície atual e a `setup.platform`.
 
-**If `scan.targets` is non-empty and `setup.platform` is not `ios`/`android`/`adaptive`, run `scripts/design-craft detect --json <scan.targets, each single-quoted>` once** (the bundled detector over local files: no network, no npx; it reads HTML/CSS, so skip it for native projects). `scan.via` tells you what they are: `git-changes` (the markup/style files in your dirty tree, the most relevant set), `source-dir` (e.g. `src`, `app`), `html`, or `root`. Fold the hits into your picks: many quality / contrast hits → `audit` or `polish`; a specific slop family → the matching command (gradient text or eyebrows → `quieter` / `typeset`, flat or gray palette → `colorize`, and so on). It's a real, current signal that beats guessing. If detect errors or the tree is large and slow, skip it and recommend the user run `audit` themselves; never block the suggestion on it.
+**Se `scan.targets` não estiver vazio e `setup.platform` não for `ios`/`android`/`adaptive`, rode `scripts/design-craft detect --json <scan.targets, each single-quoted>` uma vez** (o detector embutido em arquivos locais: sem rede, sem npx; ele lê HTML/CSS, então pule em projetos nativos). `scan.via` informa o que eles são: `git-changes` (arquivos de marcação/estilo na sua árvore modificada, o conjunto mais relevante), `source-dir` (ex.: `src`, `app`), `html` ou `root`. Incorpore os achados nas suas escolhas: muitos achados de qualidade / contraste → `audit` ou `polish`; uma família específica de slop → o comando correspondente (texto em gradiente ou eyebrows → `quieter` / `typeset`, paleta chapada ou cinza → `colorize`, e assim por diante). É um sinal real e atual, bem melhor do que chutar. Se o `detect` der erro ou a árvore for grande e lenta, pule e recomende que o usuário rode `audit` por conta própria; nunca bloqueie a sugestão por causa disso.
 
-Keep it to 2-3 pointed picks with the exact command to type. The menu stays the fallback; the recommendation is the lede.
+Mantenha em 2-3 recomendações diretas com o comando exato a digitar. O menu fica como apoio; a recomendação é o destaque.

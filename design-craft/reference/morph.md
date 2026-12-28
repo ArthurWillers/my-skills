@@ -1,94 +1,94 @@
-# Morph, Microinteractions & Measured Refinement
+# Morph, Microinterações e Refinamento Medido
 
-## Thesis
+## Tese
 
-**Morph is the default, not decoration.** Every state change the user tracks must read as the same element transforming, never a hard cut. An element that stays on screen travels; it never teleports.
+**Morph é o padrão, não decoração.** Toda mudança de estado que o usuário acompanha precisa ser lida como o mesmo elemento se transformando, nunca um corte seco. Um elemento que permanece na tela viaja; nunca se teletransporta.
 
-Applies to every mode — including **Operate**. There is no generic brake against motion in operational tools; **the only brake is function**: motion that communicates neither origin, destination, nor change gets cut.
+Vale para todo modo — incluindo **Operate**. Não existe freio genérico contra motion em ferramentas operacionais; **o único freio é função**: motion que não comunica origem, destino nem mudança sai fora.
 
-## Morph Patterns
+## Padrões de Morph
 
-| Pattern | Behavior | Technique | When NOT to use |
+| Padrão | Comportamento | Técnica | Quando NÃO usar |
 |---|---|---|---|
-| **Shared element** | Card becomes page, list item becomes detail panel, thumbnail becomes lightbox — same element interpolates position, size, and radius. | View Transitions API (`startViewTransition` + `view-transition-name`) or FLIP (`getBoundingClientRect` + WAAPI/motion lib). | Unrelated context switches (e.g., global nav to another section) or full workspace switch. |
-| **Morphing filter** (`x.com/seanaiux/status/2135845652164649394`) | Removed rows collapse, survivors slide into place and can expand into richer cards as fewer remain; container animates height; clearing reverses along the same path. | FLIP on survivors + `grid-template-rows: 0fr → 1fr` (or measured height); keep anchor text still while extra detail fades. | Virtualized lists with thousands of rows where most nodes leave the viewport at once (animate counter + short fade). |
-| **Sliding tab** | Active indicator glides between tabs instead of blinking. | Single indicator animated via `transform` (`translateX`/`scaleX` or `layoutId`/FLIP). | Tabs triggering a full page reload that unmounts the shell. |
-| **Collapse on delete** | Deleted item shrinks in height and opacity, pulling neighbors smoothly, with **Undo**; never vanish instantaneously. | `opacity: 0` + `grid-template-rows: 1fr → 0fr` (or measured height/margin) before unmount. | Bulk deletion of dozens of items at once (collapse the block or short fade + counter update). |
-| **Rolling numbers** | Changing values (filter, edit, calculation, live update) roll digits instead of swapping text dry. | `tabular-nums` digit columns rolling via `translateY` inside a masked box (one progress value for both baselines); animate only changed digits. | Static landing-page metrics counting `0→N` on scroll (**B7** in `tells.md`), or updates >5/s. |
-| **Staggered entrance** | List/grid items enter in a short top-down cascade, not one flat block. | 25–45 ms incremental delay per item (cap ~200–250 ms), or 45–85 ms between related structural layers. | Routine re-renders, fast pagination, or repeated marketing section fade-ups (**B7**). |
+| **Elemento compartilhado** | Card vira página, item de lista vira painel de detalhe, miniatura vira lightbox — o mesmo elemento interpola posição, tamanho e raio. | View Transitions API (`startViewTransition` + `view-transition-name`) ou FLIP (`getBoundingClientRect` + WAAPI/lib de motion). | Trocas de contexto sem relação (ex.: navegação global para outra seção) ou troca completa de workspace. |
+| **Filtro com morph** (`x.com/seanaiux/status/2135845652164649394`) | Linhas removidas colapsam, sobreviventes deslizam para o lugar e podem se expandir em cards mais ricos conforme sobram menos; o container anima altura; limpar reverte pelo mesmo caminho. | FLIP nos sobreviventes + `grid-template-rows: 0fr → 1fr` (ou altura medida); mantenha o texto âncora parado enquanto detalhes extras fazem fade. | Listas virtualizadas com milhares de linhas onde a maioria dos nós sai do viewport de uma vez (anime o contador + fade curto). |
+| **Aba deslizante** | O indicador ativo desliza entre abas em vez de piscar. | Indicador único animado via `transform` (`translateX`/`scaleX` ou `layoutId`/FLIP). | Abas que disparam recarregamento completo da página desmontando o shell. |
+| **Colapso ao excluir** | Item excluído encolhe em altura e opacidade, puxando os vizinhos suavemente, com **Desfazer (Undo)**; nunca desaparece instantaneamente. | `opacity: 0` + `grid-template-rows: 1fr → 0fr` (ou altura/margem medida) antes de desmontar. | Exclusão em massa de dezenas de itens de uma vez (colapse o bloco ou fade curto + atualização de contador). |
+| **Rolling numbers** | Valores que mudam (filtro, edição, cálculo, atualização ao vivo) rolam os dígitos em vez de trocar o texto a seco. | Colunas de dígitos com `tabular-nums` rolando via `translateY` dentro de uma caixa mascarada (um único valor de progresso para ambas as linhas de base); anime só os dígitos alterados. | Métricas estáticas de landing page contando `0→N` ao rolar (**B7** em `tells.md`), ou atualizações >5/s. |
+| **Entrada escalonada** | Itens de lista/grid entram em cascata curta de cima para baixo, não em um bloco chapado. | Atraso incremental de 25–45 ms por item (teto ~200–250 ms), ou 45–85 ms entre camadas estruturais relacionadas. | Re-renders rotineiros, paginação rápida ou fade-ups repetidos de seções de marketing (**B7**). |
 
-## Timing & Easing
+## Timing e Easing
 
-Single source of truth for UI durations and curves across `design-craft`. Adjust to distance and consequence, keeping tracked transitions watchable (**right end state with instant jump is a bug**).
+Fonte única de verdade para durações e curvas de UI em todo o `design-craft`. Ajuste à distância e à consequência, mantendo transições acompanhadas observáveis (**estado final certo com salto instantâneo é bug**).
 
-| Role | Starting duration | Behavior |
+| Papel | Duração inicial | Comportamento |
 |---|---:|---|
-| Press response (`:active`) | `90–150 ms` | Small local compression or darken anchored at contact |
-| Icon or color feedback | `160–240 ms` | Continuous interpolation, no flash |
-| Label replacement / rolling text | `240–280 ms` | Old label rises as the new one enters below; button/card stay put |
-| Hover highlight (row follower) | `200–320 ms` | Retarget smoothly from its present bounds |
-| Perceptible morph (sliding tab, collapse, filter reflow, shared element) | `250–450 ms` | Core default (`250–300 ms` short, `300–450 ms` larger travel) |
-| Tab / panel change (multi-layer) | `350–550 ms` | Shared anchor and restrained travel |
-| Object unfolding / reassembly or full-view focal morph | `480–780 ms` | Preserve physical connections and edge alignment |
-| Reading hold | `0.8–2.5 s` | Extend for decisions or long text (toasts hold `4–6 s`) |
+| Resposta de pressão (`:active`) | `90–150 ms` | Pequena compressão local ou escurecimento ancorado no contato |
+| Feedback de ícone ou cor | `160–240 ms` | Interpolação contínua, sem flash |
+| Troca de rótulo / texto rolling | `240–280 ms` | Rótulo antigo sobe enquanto o novo entra por baixo; botão/card ficam parados |
+| Destaque de hover (seguidor de linha) | `200–320 ms` | Redireciona suavemente a partir dos limites atuais |
+| Morph perceptível (aba deslizante, colapso, reflow de filtro, elemento compartilhado) | `250–450 ms` | Padrão central (`250–300 ms` trajeto curto, `300–450 ms` trajeto maior) |
+| Troca de aba / painel (multicamada) | `350–550 ms` | Âncora compartilhada e deslocamento contido |
+| Desdobramento / remontagem de objeto ou morph focal em tela cheia | `480–780 ms` | Preserva conexões físicas e alinhamento de bordas |
+| Tempo de leitura (hold) | `0.8–2.5 s` | Estenda para decisões ou texto longo (toasts ficam `4–6 s`) |
 
-- **Curves:** start with `cubic-bezier(0.22, 0.8, 0.2, 1)` for a confident settle (alongside `cubic-bezier(0.16, 1, 0.3, 1)` for fast-decelerating morph arrivals) and `cubic-bezier(0.4, 0, 0.2, 1)` for local replacements. Exit faster than entrance.
-- **Overshoot & pacing:** overshoot stays rare and forbidden in routine UI (**E9** in `tells.md`). If motion feels rubbery, **remove the overshoot first**. If it feels slow, **cut dead time before speeding it up**. When overshoot is earned, apply it only to the **carrier/container — never to the text glyph**.
-- **Rhythm & dashboards:** one main movement per beat; supporting motion only when it explains direction, contact, hierarchy, or completion. Let the result settle before the next action. In dashboards, **animate the filter/control before updating the chart** ("control flips first, content follows").
+- **Curvas:** comece com `cubic-bezier(0.22, 0.8, 0.2, 1)` para um assentamento firme (junto com `cubic-bezier(0.16, 1, 0.3, 1)` para chegadas de morph com desaceleração rápida) e `cubic-bezier(0.4, 0, 0.2, 1)` para substituições locais. Saída mais rápida que entrada.
+- **Overshoot e ritmo:** overshoot continua raro e proibido em UI rotineira (**E9** em `tells.md`). Se o movimento parecer borrachudo, **remova o overshoot primeiro**. Se parecer lento, **corte tempo morto antes de acelerar**. Quando o overshoot for merecido, aplique apenas ao **carrier/container — nunca ao glifo do texto**.
+- **Cadência e dashboards:** um movimento principal por batida; motion de apoio só quando explica direção, contato, hierarquia ou conclusão. Deixe o resultado assentar antes da próxima ação. Em dashboards, **anime o filtro/controle antes de atualizar o gráfico** ("o controle vira primeiro, o conteúdo acompanha").
 
-## Rules
+## Regras
 
-- **Verify by watching, not screenshots:** watch transitions at normal speed in final size, without sound (`motion-capture` in `animate.md`, normal + reduced). Check **rest, contact, midpoint, settled, expanded, dismissed, and loop-boundary** frames. Overlap, accidental clipping, and visible resets are failures.
-- **Reduced motion:** `prefers-reduced-motion: reduce` delivers a static readable view with manual navigation (short fade `100–150 ms` or direct state/color swap) without breaking the end state or erasing feedback. No exceptions.
-- **Stability:** anchor text stays put during morph (only new detail fades); loading never resizes (`grid-area: 1 / 1`, inactive at `opacity: 0`, fixed width); morph never pushes a neighbor under the pointer; hover never moves the hovered element itself; morph never hides info that wasn't already reachable.
+- **Verifique assistindo, não por screenshots:** assista às transições em velocidade normal no tamanho final, sem som (`motion-capture` em `animate.md`, normal + reduzido). Cheque frames de **repouso, contato, ponto médio, assentado, expandido, dispensado e fronteira de loop**. Sobreposição, recorte acidental e resets visíveis são falhas.
+- **Reduced motion:** `prefers-reduced-motion: reduce` entrega uma visão estática legível com navegação manual (fade curto de `100–150 ms` ou troca direta de estado/cor) sem quebrar o estado final nem apagar feedback. Sem exceções.
+- **Estabilidade:** texto âncora fica parado durante o morph (só o detalhe novo faz fade); loading nunca redimensiona (`grid-area: 1 / 1`, inativo em `opacity: 0`, largura fixa); morph nunca empurra um vizinho para baixo do ponteiro; hover nunca move o próprio elemento sob hover; morph nunca esconde informação que já não estivesse acessível.
 
-## Masked Rolling Labels & Numbers
+## Rótulos e Números Rolling Mascarados
 
-- Measure both strings and clip to the label bounds including ascenders and descenders (give each line its own mask for multi-line copy).
-- Reserve a stable width so the button, adjacent icon, card, and screen stay stationary.
-- Drive both baselines from a **single progress value** (old rises out as new enters from below).
-- For numbers, use `tabular-nums`, preserve separators and units, reserve the widest expected state of the primary value, and animate only changed digits. Do not roll supporting labels when only the value changes.
+- Meça as duas strings e faça o recorte nos limites do rótulo incluindo ascendentes e descendentes (dê a cada linha sua própria máscara em copy multilinha).
+- Reserve uma largura estável para que botão, ícone adjacente, card e tela fiquem parados.
+- Conduza ambas as linhas de base a partir de um **único valor de progresso** (o antigo sobe para fora enquanto o novo entra por baixo).
+- Para números, use `tabular-nums`, preserve separadores e unidades, reserve o estado mais largo esperado do valor principal e anime apenas os dígitos que mudaram. Não role rótulos de apoio quando só o valor muda.
 
-## Interaction States, Interruption & Mechanics
+## Estados de Interação, Interrupção e Mecânica
 
-- **Complete states:** specify `idle`, `focus`, `hover`, `pressed`, `changing`, `settled`, `cancelled`, and `error` — only the states the surface actually uses. Every reachable panel has content and a clear exit.
-- **Interruption & close:** an interrupted animation starts from the current visible state and cancels stale timers and callbacks; rapid repeat clicks never leave the UI stuck between panels. Closing a panel or picker is a first-class state: return focus to the trigger, avoid layout jump, avoid stray text selection, and never reopen on its own.
-- **Activation & feedback:** pick one expressive response per activation — do not stack bounce, glow, ripple, and label roll on every button. Place feedback near the action, keep the original button width, show real success only after the operation succeeds, and offer **Undo** where appropriate.
-- **Hover highlight (row follower):** use a single rounded highlight that interpolates position and size from its current bounds, updating foreground contrast as it passes and restoring the selected row on leave.
-- **Navigation continuity:** keep an anchor still (title, avatar, or selected item), reveal the destination from the control that caused it, and keep unrelated surfaces stable.
+- **Estados completos:** especifique `idle`, `focus`, `hover`, `pressed`, `changing`, `settled`, `cancelled` e `error` — apenas os estados que a superfície realmente usa. Todo painel alcançável tem conteúdo e uma saída clara.
+- **Interrupção e fechamento:** uma animação interrompida parte do estado visível atual e cancela timers e callbacks obsoletos; cliques repetidos rápidos nunca deixam a UI presa entre painéis. Fechar um painel ou picker é estado de primeira classe: devolva o foco ao gatilho, evite salto de layout, evite seleção acidental de texto e nunca reabra sozinho.
+- **Ativação e feedback:** escolha uma resposta expressiva por ativação — não empilhe bounce, glow, ripple e rolling de rótulo em todo botão. Coloque o feedback perto da ação, mantenha a largura original do botão, mostre sucesso real só depois que a operação concluir e ofereça **Desfazer (Undo)** quando couber.
+- **Destaque de hover (seguidor de linha):** use um único destaque arredondado que interpola posição e tamanho a partir dos seus limites atuais, atualizando o contraste do primeiro plano ao passar e restaurando a linha selecionada ao sair.
+- **Continuidade de navegação:** mantenha uma âncora parada (título, avatar ou item selecionado), revele o destino a partir do controle que o causou e mantenha superfícies não relacionadas estáveis.
 
-## Microinteractions
+## Microinterações
 
-Patterns already covered above (shared element/expanding card, morphing filter, sliding tab, collapse on delete, rolling numbers, staggered entrance, no-resize loading) follow **Morph Patterns**.
+Padrões já cobertos acima (elemento compartilhado/card expansível, filtro com morph, aba deslizante, colapso ao excluir, rolling numbers, entrada escalonada, loading sem redimensionamento) seguem **Padrões de Morph**.
 
-| Microinteraction | Behavior | Duration / curve | When to use |
+| Microinteração | Comportamento | Duração / curva | Quando usar |
 |---|---|---|---|
-| **Submenu safe triangle** | Keep submenu open while pointer moves diagonally inside the triangle corridor toward it; switch items only when pointer stops or leaves. | Intent delay ~150–300 ms; open 150–200 ms `ease-out`. | Cascading menus, nested dropdowns, mega-menus. |
-| **Hold to delete** | Holding fills the button until it triggers; releasing early cancels and drains fast. Modal-free confirmation (+ keyboard equivalent). | Fill ~2 s `linear`; release drain ~200 ms `ease-out`. | Frequent or compact destructive actions where a modal breaks flow. |
-| **Concentric corners** | `inner radius = outer radius − padding` (shared center, uniform corner gap). | Static (or interpolated during morph). | Any rounded element nested inside another. |
-| **Immediate press feedback** | Visible `:active` state (`scale(0.97–0.98)` or surface darken) confirming tap/click. | `90–150 ms` `ease-out` (anchored at contact). | Every button, chip, clickable row, and tactile control. |
-| **Layout-stable hover reveal** | Secondary actions fade in inside reserved or overlaid space without shifting text or row height (+ touch/keyboard equivalent). | 120–180 ms `ease-out` (no exit delay). | Table rows, dense lists, cards with secondary actions. |
-| **Custom focus ring** | Intentional `:focus-visible` ring in theme color with consistent `outline-offset`, replacing browser default. | 100–150 ms `ease-out` (or instant). | Every focusable element. |
-| **Content-matched skeleton** | Mirrors exact columns, proportions, and height of real content; crossfades with zero CLS. | Shimmer 1.4–1.8 s `linear` (static in reduced); swap 200–250 ms `ease-out`. | Async blocks, lists, tables, and cards. |
-| **Non-intrusive toast** | Never steals focus (`aria-live="polite"`), pauses on hover/focus, auto-dismisses, includes **Undo** when reversible. | In 250–300 ms `ease-out`; out 180–220 ms `ease-in`; hold 4–6 s. | Action confirmations (never critical errors). |
-| **Validate on blur** | Stay silent on first typing; validate `onBlur`, show specific error beside the field, revalidate live once user edits to fix. | Error entrance 180–220 ms `ease-out`. | Forms (signup, edit, checkout, settings). |
-| **Actionable empty state** | Explains why it's empty and offers the next CTA (create/import/clear filter), never bare "No items". | Entrance 200–250 ms `ease-out`. | Empty tables, lists, inboxes, zero-result searches. |
-| **Drag elevation & drop zone** | Drag follows the pointer directly (pointer capture, clamped range, cancellation handling); item lifts with shadow + `scale(1.02)`; drop zone shows a clear placeholder/line. Easing runs **only on release**, plus a keyboard alternative. | Pickup 150–200 ms `ease-out`; drop settle 250–300 ms `cubic-bezier(0.22, 0.8, 0.2, 1)`. | Reorderable lists, kanban boards, drag-and-drop upload. |
-| **Origin-anchored zoom/expand** | `transform-origin` anchored to trigger or tap point, never screen center. | 250–350 ms `cubic-bezier(0.16, 1, 0.3, 1)` (exit ~200 ms). | Context menus, popovers, lightboxes, anchored previews. |
+| **Triângulo seguro de submenu** | Mantém o submenu aberto enquanto o ponteiro se move na diagonal dentro do corredor triangular em direção a ele; troca de item só quando o ponteiro para ou sai. | Atraso de intenção ~150–300 ms; abertura 150–200 ms `ease-out`. | Menus em cascata, dropdowns aninhados, mega-menus. |
+| **Segurar para excluir** | Segurar preenche o botão até disparar; soltar antes cancela e esvazia rápido. Confirmação sem modal (+ equivalente de teclado). | Preenchimento ~2 s `linear`; esvaziamento ao soltar ~200 ms `ease-out`. | Ações destrutivas frequentes ou compactas onde um modal quebra o fluxo. |
+| **Cantos concêntricos** | `raio interno = raio externo − padding` (centro compartilhado, folga uniforme no canto). | Estático (ou interpolado durante o morph). | Qualquer elemento arredondado aninhado dentro de outro. |
+| **Feedback imediato de pressão** | Estado `:active` visível (`scale(0.97–0.98)` ou escurecimento de superfície) confirmando toque/clique. | `90–150 ms` `ease-out` (ancorado no contato). | Todo botão, chip, linha clicável e controle tátil. |
+| **Revelação no hover sem mover layout** | Ações secundárias surgem em fade dentro de espaço reservado ou sobreposto sem deslocar texto nem altura da linha (+ equivalente de toque/teclado). | 120–180 ms `ease-out` (sem atraso na saída). | Linhas de tabela, listas densas, cards com ações secundárias. |
+| **Anel de foco customizado** | Anel `:focus-visible` intencional na cor do tema com `outline-offset` consistente, substituindo o padrão do navegador. | 100–150 ms `ease-out` (ou instantâneo). | Todo elemento focável. |
+| **Skeleton compatível com o conteúdo** | Espelha exatamente colunas, proporções e altura do conteúdo real; faz crossfade com zero CLS. | Shimmer 1.4–1.8 s `linear` (estático em reduced); troca 200–250 ms `ease-out`. | Blocos assíncronos, listas, tabelas e cards. |
+| **Toast não intrusivo** | Nunca rouba foco (`aria-live="polite"`), pausa em hover/foco, dispensa sozinho, inclui **Desfazer (Undo)** quando reversível. | Entrada 250–300 ms `ease-out`; saída 180–220 ms `ease-in`; permanência 4–6 s. | Confirmações de ação (nunca erros críticos). |
+| **Validar no blur** | Fica silencioso na primeira digitação; valida em `onBlur`, mostra erro específico ao lado do campo, revalida ao vivo assim que o usuário edita para corrigir. | Entrada do erro 180–220 ms `ease-out`. | Formulários (cadastro, edição, checkout, configurações). |
+| **Estado vazio acionável** | Explica por que está vazio e oferece o próximo CTA (criar/importar/limpar filtro), nunca um "Nenhum item" seco. | Entrada 200–250 ms `ease-out`. | Tabelas vazias, listas, caixas de entrada, buscas sem resultado. |
+| **Elevação no drag e zona de soltura** | O drag segue o ponteiro diretamente (pointer capture, faixa limitada, tratamento de cancelamento); o item sobe com sombra + `scale(1.02)`; a zona de soltura mostra placeholder/linha clara. Easing roda **apenas ao soltar**, mais alternativa por teclado. | Pegada 150–200 ms `ease-out`; assentamento ao soltar 250–300 ms `cubic-bezier(0.22, 0.8, 0.2, 1)`. | Listas reordenáveis, quadros kanban, upload arrastar-e-soltar. |
+| **Zoom/expansão ancorado na origem** | `transform-origin` ancorado no gatilho ou ponto de toque, nunca no centro da tela. | 250–350 ms `cubic-bezier(0.16, 1, 0.3, 1)` (saída ~200 ms). | Menus de contexto, popovers, lightboxes, previews ancorados. |
 
-## Measured Refinement (Unslop)
+## Refinamento Medido (Unslop)
 
-Refine one section at a time in order: **color → spacing → icons**, logging computed numbers. Starting values below are adjustable baselines for a compact card (`344–400 px` wide); an approved brief or reference always wins.
+Refine uma seção por vez na ordem: **cor → espaçamento → ícones**, registrando números computados. Os valores iniciais abaixo são linhas de base ajustáveis para um card compacto (`344–400 px` de largura); um brief ou referência aprovada sempre vence.
 
-| Element | Starting range | Rule |
+| Elemento | Faixa inicial | Regra |
 |---|---|---|
-| Outer padding | `20–28 px` | Align header, content, and controls to shared edges |
-| Related items | `6–12 px` | Keep label→field much tighter than between-group gap (ref. `8 px` vs `32 px`) |
-| Sections | `16–28 px` | Use space before adding lines or nested panels |
-| Supporting text | `13–15 px` | Legible at final size |
-| Action & body text | `15–17 px` | Medium/semibold weight for actions; button horizontal padding = `2×` vertical padding |
-| Title | `20–28 px` | Distinct role above metadata |
-| Primary value | `34–48 px` | `tabular-nums`; reserve widest expected state |
-| Avatar | `28–36 px` | Optical alignment with neighboring text |
-| Icon (filled) | `≥18 px` lists / `≥22 px` nav | Follow filled-icon rule in `craft-floor.md` (never thin outline) |
-| Touch target | `≥44×44 px` | Expand hit area without inflating the glyph |
+| Padding externo | `20–28 px` | Alinhe cabeçalho, conteúdo e controles em bordas compartilhadas |
+| Itens relacionados | `6–12 px` | Mantenha rótulo→campo muito mais justo que o vão entre grupos (ref. `8 px` vs `32 px`) |
+| Seções | `16–28 px` | Use espaço antes de adicionar linhas ou painéis aninhados |
+| Texto de apoio | `13–15 px` | Legível no tamanho final |
+| Texto de ação e corpo | `15–17 px` | Peso medium/semibold para ações; padding horizontal do botão = `2×` padding vertical |
+| Título | `20–28 px` | Papel distinto acima dos metadados |
+| Valor principal | `34–48 px` | `tabular-nums`; reserve o estado mais largo esperado |
+| Avatar | `28–36 px` | Alinhamento óptico com o texto vizinho |
+| Ícone (preenchido) | `≥18 px` listas / `≥22 px` nav | Siga a regra de ícone preenchido em `craft-floor.md` (nunca outline fino) |
+| Alvo de toque | `≥44×44 px` | Expanda a área de toque sem inflar o glifo |

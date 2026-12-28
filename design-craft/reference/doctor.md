@@ -1,38 +1,38 @@
 # /design-craft doctor
 
-Report and repair drift between this project's design-craft artifacts (PRODUCT.md, DESIGN.md, `.impeccable/design.json`, `.impeccable/config.json`, surface briefs, and the design hook) and what the installed version reads. This is maintenance, not design: redesign nothing, open only files the report names, and run no other command as a side effect.
+Relate e repare o drift entre os artefatos de design-craft deste projeto (`PRODUCT.md`, `DESIGN.md`, `.impeccable/design.json`, `.impeccable/config.json`, briefs de superfície e o design hook) e o que a versão instalada lê. Isso é manutenção, não design: não redesenhe nada, abra apenas os arquivos que o relatório citar e não rode nenhum outro comando como efeito colateral.
 
-Keep three kinds of drift separate: **tool version** (`UPDATE_AVAILABLE` at boot; fixed by `npx scripts/design-craft update` or the plugin manager, not doctor), **schema drift** (old fields, missing expected fields, retired paths; mostly auto-repaired here), and **truth drift** (code outgrew the docs; hand a specific gap to `document` for DESIGN.md or `init` for PRODUCT.md).
+Mantenha separados três tipos de drift: **versão da ferramenta** (`UPDATE_AVAILABLE` no boot; resolvido por `npx scripts/design-craft update` ou pelo gerenciador de plugins, não pelo doctor), **drift de schema** (campos antigos, campos esperados ausentes, caminhos aposentados; em sua maioria auto-reparados aqui) e **drift de verdade** (o código ultrapassou os docs; encaminhe uma lacuna específica para `document` no caso de `DESIGN.md`, ou `init` no caso de `PRODUCT.md`).
 
-## Step 1: Run the pass
+## Passo 1: Execute a verificação
 
 ```bash
 scripts/design-craft doctor --json
 ```
 
-Pass `--target <path>` for a named monorepo workspace, file, or route so it does not scan the wrong root. Output carries `findings` (`id`, `artifact`, `path`, `severity`, `summary`, `fix`) and monorepo `workspaces`. If `ruleRegistryAvailable: false`, state that ignored rule ids could not be validated. If `findings` is empty, say so in one line and stop.
+Passe `--target <path>` para um workspace nomeado em monorepo, arquivo ou rota, para não escanear a raiz errada. A saída traz `findings` (`id`, `artifact`, `path`, `severity`, `summary`, `fix`) e `workspaces` do monorepo. Se `ruleRegistryAvailable: false`, informe que os IDs de regras ignoradas não puderam ser validados. Se `findings` estiver vazio, diga isso em uma linha e pare.
 
-## Step 2: Act by severity
+## Passo 2: Aja conforme a severidade
 
-Severity prescribes the action, not urgency; report all three groups in one pass (findings are not errors):
-- **`auto`**: run `scripts/design-craft doctor --fix` once without asking permission, then report what moved in one line.
-- **`mention`**: state each finding in one sentence with its offered fix (no decision needed now).
-- **`route`**: name the target command and the exact gap it closes; run it only if asked in this turn (`init` and `document` are interactive, never unattended).
+A severidade determina a ação, não a urgência; relate os três grupos em uma única passada (achados não são erros):
+- **`auto`**: rode `scripts/design-craft doctor --fix` uma vez sem pedir permissão e relate em uma linha o que mudou.
+- **`mention`**: descreva cada achado em uma frase com o fix oferecido (não precisa de decisão agora).
+- **`route`**: informe o comando de destino e a lacuna exata que ele fecha; só rode se for pedido neste turno (`init` e `document` são interativos, nunca autônomos).
 
-## Step 3: Finding-specific rules
+## Passo 3: Regras por tipo de achado
 
-- **Deprecated fields** (`## Register`): binding, not stylistic. Treat the field as absent for all decisions regardless of its value and offer to delete the section.
-- **Truth drift (`design-md-dead-path`, `design-md-color-drift`)**: report the exact missing file or unmatched color token. Never rewrite DESIGN.md as a side effect (`document` or code fixes own it); evaluate the rest of DESIGN.md against current code only when asked.
-- **Inheritance (`workspace-context-inherited`)**: designed behavior, not a defect; whether one PRODUCT.md covers multiple apps is the user's call.
-- **Compaction (`design-md-sprawl`)**: run `scripts/design-craft design-compact` (with Step 1's `--target`) to show the proposed saving, and pass `--write` only after explicit consent (original moves to `.impeccable/design-full.md`).
+- **Campos depreciados** (`## Register`): vinculante, não estilístico. Trate o campo como ausente em todas as decisões, independentemente do valor, e ofereça remover a seção.
+- **Drift de verdade (`design-md-dead-path`, `design-md-color-drift`)**: informe o arquivo ausente ou o token de cor sem correspondência exato. Nunca reescreva `DESIGN.md` como efeito colateral (isso é responsabilidade de `document` ou de correções no código); avalie o restante de `DESIGN.md` contra o código atual apenas se pedido.
+- **Herança (`workspace-context-inherited`)**: comportamento intencional, não defeito; cabe ao usuário decidir se um único `PRODUCT.md` cobre múltiplos apps.
+- **Compactação (`design-md-sprawl`)**: rode `scripts/design-craft design-compact` (com o `--target` do Passo 1) para mostrar a economia proposta e só passe `--write` após consentimento explícito (o original vai para `.impeccable/design-full.md`).
 
-## Monorepo notes
+## Notas sobre monorepo
 
-- `workspace-platform-native-evidence`: a workspace with native build files inheriting a `web` root record never loads [ios.md](ios.md) or [android.md](android.md); fix by creating a child PRODUCT.md in that workspace.
-- `config-project-roots-match-nothing`: every `projectRoots` glob missed, silently falling back to repo root; report the patterns and ask which directories they should match.
-- `config-invalid-build-path` and `config-build-path-unset`: govern `buildPath` (`comp` or `code`) in `.impeccable/config.json` (or local `.impeccable/config.local.json`, which overrides). `buildPath` controls Persuade/Experience surfaces only (Operate/Read stay code-led). Report exact invalid values (unread values do not invert the default); on unset, offer a choice only when image generation exists in your tool surface.
-- Show the `workspaces` table (own context, inherited, or none) before proposing workspace changes.
+- `workspace-platform-native-evidence`: um workspace com arquivos de build nativo herdando um registro raiz `web` nunca carrega [ios.md](ios.md) nem [android.md](android.md); corrija criando um `PRODUCT.md` filho nesse workspace.
+- `config-project-roots-match-nothing`: nenhum glob de `projectRoots` deu match, caindo silenciosamente na raiz do repo; informe os padrões e pergunte quais diretórios eles deveriam casar.
+- `config-invalid-build-path` e `config-build-path-unset`: controlam `buildPath` (`comp` ou `code`) em `.impeccable/config.json` (ou no local `.impeccable/config.local.json`, que sobrescreve). `buildPath` controla apenas superfícies Persuade/Experience (Operate/Read continuam guiadas por código). Informe os valores inválidos exatos (valores não lidos não invertem o padrão); quando não definido, ofereça escolha apenas se houver geração de imagem disponível nas suas ferramentas.
+- Mostre a tabela `workspaces` (contexto próprio, herdado ou nenhum) antes de propor mudanças de workspace.
 
-## Opting out of the boot check
+## Desativando a checagem de boot
 
-`scripts/design-craft context` runs a weekly cheap subset at boot. Silence it via `"stalenessCheck": false` in `.impeccable/config.json` or `IMPECCABLE_NO_STALENESS_CHECK=1` (`doctor` still runs on demand). The launcher uses its bundled or once-downloaded binary with no Node runtime needed.
+`scripts/design-craft context` roda semanalmente um subconjunto leve no boot. Silencie via `"stalenessCheck": false` em `.impeccable/config.json` ou `IMPECCABLE_NO_STALENESS_CHECK=1` (`doctor` continua rodando sob demanda). O launcher usa o binário empacotado ou baixado uma única vez, sem precisar de runtime Node.

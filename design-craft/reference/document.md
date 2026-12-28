@@ -1,10 +1,10 @@
-Generate a root `DESIGN.md` capturing the current visual design system so agents stay on-brand.
+Gere um `DESIGN.md` na raiz capturando o design system visual atual para que os agentes permaneçam fiéis à marca.
 
-DESIGN.md follows the [official DESIGN.md format spec](https://raw.githubusercontent.com/google-labs-code/design.md/main/docs/spec.md): optional YAML frontmatter carrying machine-readable tokens, followed by up to eight markdown sections in canonical order: `## Overview`, `## Colors`, `## Typography`, `## Layout`, `## Elevation & Depth`, `## Shapes`, `## Components`, and `## Do's and Don'ts`. **Tokens in frontmatter are normative; prose explains how and where to apply them.** Omit irrelevant sections rather than inventing rules, keep exact header names for tooling, and preserve unknown sections while putting new guidance in canonical sections.
+`DESIGN.md` segue a [especificação oficial do formato DESIGN.md](https://raw.githubusercontent.com/google-labs-code/design.md/main/docs/spec.md): frontmatter YAML opcional carregando tokens legíveis por máquina, seguido de até oito seções markdown em ordem canônica: `## Overview`, `## Colors`, `## Typography`, `## Layout`, `## Elevation & Depth`, `## Shapes`, `## Components` e `## Do's and Don'ts`. **Os tokens no frontmatter são normativos; a prosa explica como e onde aplicá-los.** Omita seções irrelevantes em vez de inventar regras, mantenha os nomes exatos dos headings para o tooling e preserve seções desconhecidas enquanto coloca novas orientações nas seções canônicas.
 
-## The frontmatter: token schema
+## O frontmatter: schema de tokens
 
-Keep the YAML frontmatter tight so every entry matches a token the project actually uses:
+Mantenha o frontmatter YAML enxuto para que cada entrada corresponda a um token que o projeto realmente usa:
 
 ```yaml
 ---
@@ -37,55 +37,55 @@ components:
 ---
 ```
 
-Frontmatter rules:
-- **Allowed top-level token groups:** Only `colors`, `typography`, `rounded`, `spacing`, and `components` (no top-level `motion:`, `breakpoints:`, or `shadows:`; those belong in the sidecar's `extensions`).
-- **Token references:** Components may reference primitives with `{path.to.token}` (such as `{colors.primary}` or `{rounded.md}`); primitives may not reference each other.
-- **Colors:** Use descriptive slugs (`oxblood-deep`, not `blue-800`). Hex is portable, but keep an incumbent `rgb()`, `hsl()`, `oklch()`, or wide-gamut value when it is the project's canonical source, and never contradict frontmatter values in prose.
-- **Typography:** Include only real props per role (`fontFamily`, `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing`, `fontFeature`, `fontVariation`).
-- **Component sub-tokens:** Limited to 8 props (`backgroundColor`, `textColor`, `typography`, `rounded`, `padding`, `size`, `height`, `width`), with sibling variant keys (`button-primary`, `button-primary-hover`). Carry shadows, motion, focus rings, and `backdrop-filter` in the sidecar instead.
-- **Open scale keys:** Keep the project's existing scale names instead of renaming to Material defaults, and omit empty groups.
+Regras do frontmatter:
+- **Grupos de tokens de topo permitidos:** apenas `colors`, `typography`, `rounded`, `spacing` e `components` (nada de `motion:`, `breakpoints:` ou `shadows:` no topo; isso vai em `extensions` do sidecar).
+- **Referências de tokens:** componentes podem referenciar primitivos com `{path.to.token}` (como `{colors.primary}` ou `{rounded.md}`); primitivos não podem referenciar uns aos outros.
+- **Cores:** use slugs descritivos (`oxblood-deep`, não `blue-800`). Hex é portável, mas mantenha um valor vigente em `rgb()`, `hsl()`, `oklch()` ou wide-gamut quando ele for a fonte canônica do projeto, e nunca contradiga os valores do frontmatter na prosa.
+- **Tipografia:** inclua apenas props reais por papel (`fontFamily`, `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing`, `fontFeature`, `fontVariation`).
+- **Sub-tokens de componentes:** limitados a 8 props (`backgroundColor`, `textColor`, `typography`, `rounded`, `padding`, `size`, `height`, `width`), com chaves irmãs para variantes (`button-primary`, `button-primary-hover`). Coloque sombras, motion, focus rings e `backdrop-filter` no sidecar.
+- **Chaves de escala abertas:** mantenha os nomes de escala já existentes no projeto em vez de renomear para padrões do Material, e omita grupos vazios.
 
-## When to run
+## Quando executar
 
-Run when `new-work` found an undocumented incumbent system, when a new world's first build finishes, when `DESIGN.md` has drifted, or before a major redesign.
+Execute quando `new-work` encontrar um sistema vigente não documentado, quando o primeiro build de um novo world terminar, quando `DESIGN.md` tiver sofrido drift ou antes de um redesign grande.
 
-If `DESIGN.md` already exists, **do not silently overwrite it**. Show the user the existing file first. Ask the user directly before guessing. Offer refresh, overwrite, or merge. The sole exception is the first build on a seeded world, which refreshes automatically without asking.
+Se `DESIGN.md` já existir, **não sobrescreva silenciosamente**. Mostre o arquivo atual ao usuário primeiro. Pergunte direto ao usuário antes de supor. Ofereça atualizar (refresh), sobrescrever ou mesclar (merge). A única exceção é o primeiro build em um world inicializado com seed, que atualiza automaticamente sem perguntar.
 
-A `DESIGN.md` seeded by `scripts/design-craft world` carries `world: "<id>"` in frontmatter and `seededFrom` in its sidecar. Preserve both unchanged across refreshes, overwrites, and merges; drop them only when an explicit redesign replaced that world (its direction roll passed `--replace-world`). They are the only provenance keys kept outside the schemas below.
+Um `DESIGN.md` inicializado com seed por `scripts/design-craft world` traz `world: "<id>"` no frontmatter e `seededFrom` no sidecar. Preserve ambos intactos em refreshes, sobrescritas e merges; só remova quando um redesign explícito substituir esse world (a rolagem de direção passou `--replace-world`). Elas são as únicas chaves de proveniência mantidas fora dos schemas abaixo.
 
-## Two paths
+## Dois caminhos
 
-- **Scan mode (default):** Extract tokens, components, and computed styles from existing code, then confirm qualitative language.
-- **Seed mode:** For pre-implementation projects; ensure PRODUCT.md exists, run new-work's visual-world workshop, and write a directional seed until code exists.
+- **Modo Scan (padrão):** extrai tokens, componentes e estilos computados do código existente e depois confirma a linguagem qualitativa.
+- **Modo Seed:** para projetos pré-implementação; garante que `PRODUCT.md` existe, roda o workshop de visual-world do `new-work` e grava um seed direcional até existir código.
 
-Scan first (Step 1). Offer seed mode only if no tokens, components, or rendered site exist; never switch silently. `/design-craft document --seed` does not authorize replacing coherent incumbent code: offer scan mode or route an explicit redesign through `new-work`.
+Faça o scan primeiro (Passo 1). Só ofereça o modo Seed se não houver tokens, componentes nem site renderizado; nunca troque silenciosamente. `/design-craft document --seed` não autoriza substituir código vigente coerente: ofereça o modo Scan ou encaminhe um redesign explícito via `new-work`.
 
-## Scan mode
+## Modo Scan
 
-### Step 1: Find the design assets
+### Passo 1: Encontre os assets de design
 
-Search in priority order: (1) CSS custom properties (`--color-`, `--font-`, `--spacing-`, `--radius-`, `--shadow-`, `--ease-`, `--duration-`) with file and value; (2) `tailwind.config.{js,ts,mjs}` `theme.extend`; (3) CSS-in-JS themes (`theme.ts`, `tokens.ts`); (4) token files (`tokens.json`, `design-tokens.json`, Style Dictionary, W3C format); (5) core component library files (buttons, cards, inputs, nav, dialogs); (6) root global stylesheet; (7) live computed styles via browser tools when available to catch values tokens miss.
+Busque em ordem de prioridade: (1) custom properties CSS (`--color-`, `--font-`, `--spacing-`, `--radius-`, `--shadow-`, `--ease-`, `--duration-`) com arquivo e valor; (2) `theme.extend` em `tailwind.config.{js,ts,mjs}`; (3) temas CSS-in-JS (`theme.ts`, `tokens.ts`); (4) arquivos de tokens (`tokens.json`, `design-tokens.json`, Style Dictionary, formato W3C); (5) arquivos principais da biblioteca de componentes (botões, cards, inputs, nav, dialogs); (6) folha de estilos global na raiz; (7) estilos computados ao vivo via ferramentas de browser quando disponíveis, para pegar valores que os tokens não cobrem.
 
-### Step 2: Auto-extract tokens and stage frontmatter
+### Passo 2: Extraia os tokens e monte o rascunho do frontmatter
 
-Draft the YAML frontmatter and section facts from discovered tokens:
-- **Colors:** Group by role (Primary, Secondary, Tertiary, Neutral); omit Secondary and Tertiary if only one accent exists.
-- **Typography:** Map observed sizes and weights to display, headline, title, body, and label roles with families and scale ratio.
-- **Elevation, layout, shapes, and components:** Catalogue shadows (or state explicitly if flat with tonal layering), grid, breakpoints, spacing rhythm, radii, borders, and recurring component anatomy (shape, color, padding, and states). Stop at genuinely reused tokens and real components; never invent unused tokens or missing components.
+Rascunhe o frontmatter YAML e os fatos das seções a partir dos tokens encontrados:
+- **Colors:** agrupe por papel (Primary, Secondary, Tertiary, Neutral); omita Secondary e Tertiary se houver apenas um accent.
+- **Typography:** mapeie tamanhos e pesos observados para os papéis display, headline, title, body e label, com famílias e razão de escala.
+- **Elevation, layout, shapes e components:** catalogue sombras (ou declare explicitamente se for flat com camadas tonais), grid, breakpoints, ritmo de espaçamento, raios de borda, bordas e anatomia de componentes recorrentes (forma, cor, padding e estados). Pare nos tokens realmente reutilizados e componentes reais; nunca invente tokens sem uso nem componentes inexistentes.
 
-### Step 3: Ask the user for qualitative language
+### Passo 3: Peça ao usuário a linguagem qualitativa
 
-Ask what cannot be auto-extracted in at most two structured rounds of up to three questions each (respecting lower harness limits), waiting between rounds:
-- **Creative North Star:** One named metaphor (such as "The Editorial Sanctuary" or "The Lab Notebook") with 2 to 3 options honoring PRODUCT.md.
-- **Overview voice:** Mood adjectives, 2 to 3 sentences of aesthetic philosophy, and confirmed visual anti-references.
-- **Color character:** Descriptive names for key colors (suggesting 2 to 3 options per color).
-- **Elevation and component philosophy:** Flat, layered, or lifted (ambient versus structural shadows), and component feel in one phrase.
+Pergunte o que não dá para auto-extrair em no máximo duas rodadas estruturadas de até três perguntas cada (respeitando limites menores do harness), aguardando entre rodadas:
+- **Creative North Star:** uma metáfora nomeada (como "The Editorial Sanctuary" ou "The Lab Notebook") com 2 a 3 opções que honrem `PRODUCT.md`.
+- **Voz do Overview:** adjetivos de atmosfera, 2 a 3 frases de filosofia estética e anti-referências visuais confirmadas.
+- **Caráter das cores:** nomes descritivos para as cores principais (sugerindo 2 a 3 opções por cor).
+- **Filosofia de elevação e componentes:** flat, layered ou lifted (sombras ambientes versus estruturais) e a sensação dos componentes em uma frase.
 
-Carry lines from PRODUCT.md only when they are durable visual constraints; keep page-level strategy in surface briefs.
+Traga linhas de `PRODUCT.md` apenas quando forem restrições visuais duráveis; mantenha estratégia no nível de página nos briefs de superfície.
 
-### Step 4: Write DESIGN.md
+### Passo 4: Escreva o DESIGN.md
 
-Start with the staged YAML frontmatter, then write the markdown body using exact canonical headings:
+Comece com o frontmatter YAML rascunhado e depois escreva o corpo em markdown usando exatamente os headings canônicos:
 
 ```markdown
 # Design System: [Project Title]
@@ -122,17 +122,17 @@ Lead each existing component (Buttons, Chips, Cards, Inputs, Navigation, and any
 Grounded in the incumbent system or confirmed user choices (never task-local rules), under `### Do:` and `### Don't:`, leading each bullet with **Do** or **Don't** and exact established values.
 ```
 
-### Step 4b: Write `.impeccable/design.json` sidecar (extensions only)
+### Passo 4b: Escreva o sidecar `.impeccable/design.json` (apenas extensões)
 
-The sidecar extends frontmatter with what Stitch's schema cannot hold: tonal ramps, shadow, motion, and breakpoint tokens, self-contained component HTML and CSS snippets for shadow DOM rendering, and verbatim narrative. Regenerate it whenever you regenerate `DESIGN.md` (or update only the sidecar when the user requests a sidecar-only refresh).
+O sidecar estende o frontmatter com aquilo que o schema do Stitch não suporta: rampas tonais, tokens de sombra, motion e breakpoints, snippets autocontidos de HTML e CSS de componentes para renderização em shadow DOM e narrativa literal. Regenere sempre que regenerar `DESIGN.md` (ou atualize só o sidecar quando o usuário pedir refresh apenas do sidecar).
 
-After writing or reviewing `.impeccable/design.json` against the final `DESIGN.md`, stamp its content fingerprint:
+Depois de escrever ou revisar `.impeccable/design.json` contra o `DESIGN.md` final, grave o fingerprint do conteúdo:
 
 ```bash
 scripts/design-craft design-sidecar stamp
 ```
 
-Pass the same `--target <path>` used for context when documenting a specific workspace. This engine step writes `designMdFingerprint` (SHA-256 of `DESIGN.md` with CRLF normalized to LF); do not compute or invent the digest yourself, run it after the last `DESIGN.md` edit, and never run it merely to dismiss a stale warning without reviewing the sidecar. Seed mode skips both `.impeccable/design.json` and this command.
+Passe o mesmo `--target <path>` usado para o contexto ao documentar um workspace específico. Essa etapa da engine grava `designMdFingerprint` (SHA-256 de `DESIGN.md` com CRLF normalizado para LF); não calcule nem invente o digest manualmente, rode após a última edição em `DESIGN.md` e nunca rode apenas para dispensar um aviso de desatualização sem revisar o sidecar. O modo Seed pula tanto `.impeccable/design.json` quanto este comando.
 
 ```json
 {
@@ -171,29 +171,29 @@ Pass the same `--target <path>` used for context when documenting a specific wor
 }
 ```
 
-Sidecar rules:
-- **Metadata keys:** Key `colorMeta` and `typographyMeta` entries by the exact matching token name in the frontmatter's `colors` and `typography` groups.
-- **Component snippets (5 to 10 key components):** Include canonical primitives (each button variant separately, inputs, navigation, chips, cards) plus distinctive signature components; skip plain layout wrappers. If no component library exists yet, synthesize canonical primitives from tokens so the panel renders something on day zero.
-- **Shadow DOM self-containment:** Expand all Tailwind utilities to literal CSS, use `var(--token)` when exposed on `:root` (otherwise resolve JS themes to literal values), inline icons as SVG paths (never icon packages or `<img>`), include `:hover`, `:focus-visible`, and `:active` states, omit universal resets, and prefix every class with `ds-`.
-- **Tonal ramps:** Give each color an 8-step `tonalRamp` from dark (~15% lightness) to light (~95%) using existing project scales or OKLCH synthesis with reduced chroma at the ends.
-- **Verbatim narrative:** Copy `northStar`, `overview`, `keyCharacteristics`, every `**The [Name] Rule.**` (tagged by `section`), `dos`, and `donts` directly from `DESIGN.md` without rewording.
+Regras do sidecar:
+- **Chaves de metadados:** indexe `colorMeta` e `typographyMeta` exatamente pelo mesmo nome de token nos grupos `colors` e `typography` do frontmatter.
+- **Snippets de componentes (5 a 10 componentes principais):** inclua primitivos canônicos (cada variante de botão separadamente, inputs, navegação, chips, cards) mais componentes assinatura marcantes; pule wrappers puros de layout. Se ainda não existir biblioteca de componentes, sintetize primitivos canônicos a partir dos tokens para o painel renderizar algo no dia zero.
+- **Autocontenção em Shadow DOM:** expanda todos os utilitários Tailwind para CSS literal, use `var(--token)` quando exposto em `:root` (caso contrário resolva temas JS para valores literais), incorpore ícones inline como paths SVG (nunca pacotes de ícones nem `<img>`), inclua estados `:hover`, `:focus-visible` e `:active`, omita resets universais e prefixe toda classe com `ds-`.
+- **Rampas tonais:** dê a cada cor uma `tonalRamp` de 8 passos, do escuro (~15% de luminosidade) ao claro (~95%), usando escalas já existentes no projeto ou síntese OKLCH com croma reduzido nas pontas.
+- **Narrativa literal:** copie `northStar`, `overview`, `keyCharacteristics`, cada `**The [Name] Rule.**` (etiquetada por `section`), `dos` e `donts` diretamente do `DESIGN.md` sem reescrever.
 
-### Step 5: Confirm and refine
+### Passo 5: Confirme e refine
 
-Show the full `DESIGN.md`, highlight creative naming and rules, note that `.impeccable/design.json` was written for live panel rendering, and offer to refine any section. Your own write is already the freshest source for this session.
+Mostre o `DESIGN.md` completo, destaque os nomes criativos e as regras, avise que `.impeccable/design.json` foi gravado para renderização ao vivo no painel e ofereça refinar qualquer seção. A sua própria escrita já é a fonte mais recente desta sessão.
 
-## Seed mode
+## Modo Seed
 
-For projects with no visual system yet, produce a user-chosen directional scaffold rather than fabricated tokens.
+Para projetos ainda sem sistema visual, produza um esqueleto direcional escolhido pelo usuário em vez de fabricar tokens.
 
-1. Ensure `PRODUCT.md` exists (complete [init.md](init.md) first if missing). Load [new-work.md](new-work.md), use the user's named first surface (or ask what they want to build first), and run **Create or replace the visual world** and **Commit the world** (skip asking again if `new-work` already completed the workshop this session; structured simulated users receive the same choice). Stop before implementation.
-2. Write minimal frontmatter (`name` and `description` only; skip `.impeccable/design.json`) and lead the body with:
+1. Garanta que `PRODUCT.md` existe (complete [init.md](init.md) primeiro se estiver ausente). Carregue [new-work.md](new-work.md), use a primeira superfície nomeada pelo usuário (ou pergunte o que ele quer construir primeiro) e execute **Create or replace the visual world** e **Commit the world** (não pergunte de novo se `new-work` já concluiu o workshop nesta sessão; usuários simulados estruturados recebem a mesma escolha). Pare antes da implementação.
+2. Escreva frontmatter mínimo (apenas `name` e `description`; pule `.impeccable/design.json`) e abra o corpo com:
    `<!-- SEED: established with the user before implementation; re-run /design-craft document once there's code to capture the actual tokens and components. -->`
-3. Use canonical sections: put the visual world thesis, material character, imagery stance, and motion grammar in **Overview** (keep first-surface composition in its surface brief); mark unresolved colors and fonts `[to be resolved during implementation]`; state **Layout**, **Elevation & Depth**, and **Shapes** as directional invariants; omit **Components**; record confirmed durable guardrails in **Do's and Don'ts**.
-4. Show the seed `DESIGN.md`, note it is a seed, and advise rerunning `/design-craft document` once code exists.
+3. Use as seções canônicas: coloque a tese do visual world, caráter material, postura de imagens e gramática de motion em `## Overview` (mantenha a composição da primeira superfície no brief de superfície dela); marque cores e fontes não resolvidas como `[to be resolved during implementation]`; registre `## Layout`, `## Elevation & Depth` e `## Shapes` como invariantes direcionais; omita `## Components`; registre guardrails duráveis confirmados em `## Do's and Don'ts`.
+4. Mostre o `DESIGN.md` seed, avise que é um seed e recomende rodar `/design-craft document` novamente assim que houver código.
 
-## Style guidelines
+## Diretrizes de estilo
 
-- Lead with descriptive language and place exact technical values in parentheses ("Gently curved edges (8px radius)" rather than raw class names like `rounded-lg`), explaining where and why each token is used.
-- Use **Named Rules** (`**The [Name] Rule.**`) for memorable visual doctrines, hard language for real invariants, softer language for provisional choices, and grounded one-sentence audit tests where evidence is solid.
-- Never duplicate `PRODUCT.md` content or redefine frontmatter token values in prose.
+- Comece com linguagem descritiva e coloque valores técnicos exatos entre parênteses ("Cantos suavemente curvados (8px de raio)" em vez de nomes crus de classe como `rounded-lg`), explicando onde e por que cada token é usado.
+- Use **Named Rules** (`**The [Name] Rule.**`) para doutrinas visuais memoráveis, linguagem firme para invariantes reais, linguagem mais suave para escolhas provisórias e testes de auditoria fundamentados em uma frase quando houver evidência sólida.
+- Nunca duplique conteúdo de `PRODUCT.md` nem redefina na prosa valores de tokens que já estão no frontmatter.

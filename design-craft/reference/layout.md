@@ -1,84 +1,84 @@
-Layout turns product priority into reading order, grouping, rhythm, and usable space. Diagnose the structural problem before moving boxes.
+Layout transforma prioridade de produto em ordem de leitura, agrupamento, ritmo e espaço útil. Diagnostique o problema estrutural antes de mover caixas.
 
 ---
 
-## Visitor mode
+## Modo do visitante
 
-- **Persuade + Experience:** composition may be asymmetric, fluid, or intentionally disruptive when the selected world earns it.
-- **Operate + Read:** predictable structure, stable density, and navigable linearity are affordances.
-- **Native:** follow [ios.md](ios.md) or [android.md](android.md) for navigation, insets, adaptation, and touch targets.
+- **Persuade + Experience:** a composição pode ser assimétrica, fluida ou intencionalmente disruptiva quando o mundo escolhido sustenta isso.
+- **Operate + Read:** estrutura previsível, densidade estável e linearidade navegável são affordances.
+- **Nativo:** siga [ios.md](ios.md) ou [android.md](android.md) para navegação, insets, adaptação e alvos de toque.
 
-Preserve the established visual world. A layout command changes structure inside it; identity replacement belongs to [new-work.md](new-work.md).
+Preserve o mundo visual estabelecido. Um comando de layout altera a estrutura dentro dele; substituição de identidade pertence a [new-work.md](new-work.md).
 
-## Two isolated assessments
+## Duas avaliações isoladas
 
-When a sub-agent tool is available and permitted, run these independently; otherwise run them yourself in this order.
+Quando houver uma ferramenta de subagente disponível e permitida, rode-as de forma independente; caso contrário, rode você mesmo nesta ordem.
 
-1. **Layout assessment:** inspect representative states and viewports. Answer every question below with rendered or source evidence:
-   - **Reading order:** Apply the squint test. With detail blurred, can you still identify the primary element, the secondary element, and the major groups in order?
-   - **Grouping:** Are related items close and distinct groups separated, or are containers compensating for weak proximity?
-   - **Rhythm:** Do tight and generous intervals create a deliberate cadence, or is one spacing value repeated until everything has equal weight?
-   - **Structure:** Does the topology match the content and task? Are repeated cards, columns, or sections genuinely equivalent, or merely a framework default?
-   - **Density:** Does the amount of information per region fit use frequency, decision complexity, and visitor mode?
-   - **Adaptation:** At narrow, intermediate, wide, zoomed, and localized states, what reorders, collapses, wraps, scrolls, or remains fixed? Does DOM and focus order still agree with the visual order?
-   - **Extremes:** Do long content, empty states, overlays, sticky elements, safe areas, and small touch targets expose structural failures?
-2. **Mechanical scan:** run:
+1. **Avaliação de layout:** inspecione estados e viewports representativos. Responda a cada pergunta abaixo com evidência renderizada ou de código-fonte:
+   - **Ordem de leitura:** Aplique o teste de semicerrar os olhos (squint test). Com os detalhes borrados, você ainda identifica o elemento primário, o secundário e os grandes grupos em ordem?
+   - **Agrupamento:** Itens relacionados estão próximos e grupos distintos separados, ou containers estão compensando proximidade fraca?
+   - **Ritmo:** Intervalos justos e generosos criam uma cadência deliberada, ou um único valor de espaçamento se repete até tudo ter o mesmo peso?
+   - **Estrutura:** A topologia corresponde ao conteúdo e à tarefa? Cards, colunas ou seções repetidas são genuinamente equivalentes, ou apenas padrão de framework?
+   - **Densidade:** A quantidade de informação por região combina com a frequência de uso, a complexidade da decisão e o modo do visitante?
+   - **Adaptação:** Em estados estreitos, intermediários, largos, com zoom e localizados, o que reordena, colapsa, quebra linha, rola ou fica fixo? A ordem de DOM e foco continua batendo com a ordem visual?
+   - **Extremos:** Conteúdo longo, estados vazios, overlays, elementos sticky, safe areas e alvos de toque pequenos expõem falhas estruturais?
+2. **Varredura mecânica:** execute:
 
 ```bash
 scripts/design-craft detect --json --scope layout [target files or dirs, each single-quoted]
 ```
 
-Also inspect arbitrary spacing, overflow, stacking, and container behavior the detector cannot resolve. Keep mechanical evidence out of the first assessment, then synthesize both passes before editing. A clean scan cannot prove hierarchy or rhythm.
+Inspecione também espaçamento arbitrário, overflow, empilhamento e comportamento de containers que o detector não consegue resolver. Mantenha a evidência mecânica fora da primeira avaliação e só então sintetize os dois passos antes de editar. Uma varredura limpa não prova hierarquia nem ritmo.
 
-## Set the spatial thesis
+## Defina a tese espacial
 
-Before editing, name:
+Antes de editar, nomeie:
 
-- the primary reading or task path;
-- what belongs together and what must separate;
-- which element leads and which supports;
-- the intended density and spacing rhythm;
-- how the structure changes across containers, viewports, input modes, and content extremes.
+- o caminho principal de leitura ou tarefa;
+- o que pertence ao mesmo grupo e o que precisa se separar;
+- qual elemento lidera e qual dá suporte;
+- a densidade e o ritmo de espaçamento pretendidos;
+- como a estrutura muda entre containers, viewports, modos de entrada e extremos de conteúdo.
 
-Choose the simplest structural model that expresses those relationships. Use layout primitives according to the relationships they control, and name reusable spacing and container roles semantically.
+Escolha o modelo estrutural mais simples que expresse essas relações. Use primitivas de layout conforme as relações que controlam e nomeie semanticamente papéis reutilizáveis de espaçamento e container.
 
-## Apply
+## Aplicar
 
-- Group by meaning. Use proximity before adding containers or decoration.
-- Create rhythm through deliberate contrast between tight and generous intervals.
-- Use a documented spacing scale rather than one-off values. A 4-unit base usually provides the useful middle steps that an 8-only scale misses.
-- Let hierarchy follow product priority, not framework defaults.
-- Keep distinct content visually distinct without turning every group into an isolated component.
-- Make responsive behavior structural: reorder, collapse, reflow, or reveal based on what remains important.
-- Prefer container-aware components when the same component appears in different contexts.
-- Use `gap` for sibling rhythm when it expresses the relationship more directly than child margins.
-- Keep touch targets usable even when their visible marks are small.
-- Use depth only when it clarifies state or hierarchy.
-- Make optical corrections only after inspecting the rendered result.
+- Agrupe por significado. Use proximidade antes de adicionar containers ou decoração.
+- Crie ritmo por contraste deliberado entre intervalos justos e generosos.
+- Use uma escala de espaçamento documentada em vez de valores avulsos. Uma base de 4 unidades costuma oferecer os degraus intermediários úteis que uma escala só de 8 perde.
+- Deixe a hierarquia seguir a prioridade do produto, não padrões de framework.
+- Mantenha conteúdo distinto visualmente distinto sem transformar cada grupo em um componente isolado.
+- Torne o comportamento responsivo estrutural: reordene, colapse, redistribua ou revele com base no que continua importante.
+- Prefira componentes cientes do container quando o mesmo componente aparece em contextos diferentes.
+- Use `gap` para ritmo entre irmãos quando expressar a relação mais diretamente do que margens em filhos.
+- Mantenha alvos de toque usáveis mesmo quando suas marcas visíveis são pequenas.
+- Use profundidade apenas quando esclarecer estado ou hierarquia.
+- Faça correções ópticas apenas depois de inspecionar o resultado renderizado.
 
-Variation is not a goal by itself. Repetition should support recognition; break it only when content or priority changes.
+Variação não é um fim em si. Repetição deve apoiar o reconhecimento; quebre-a apenas quando o conteúdo ou a prioridade mudarem.
 
-## Verify
+## Verificar
 
-- The squint test still reveals the primary, secondary, and major groups in order.
-- The reading and task path remains clear at every supported size.
-- Related content groups naturally; unrelated content does not blur together.
-- Tight and generous spacing create intentional rhythm instead of monotonous repetition.
-- Density matches use frequency and content complexity.
-- Long text, empty states, localization, zoom, and dynamic content do not break the structure.
-- Keyboard, touch, and assistive-technology order agree with the visual order.
-- The final mechanical scan has no unexplained findings.
+- O teste de semicerrar os olhos ainda revela o primário, o secundário e os grandes grupos em ordem.
+- O caminho de leitura e tarefa permanece claro em todo tamanho suportado.
+- Conteúdo relacionado se agrupa naturalmente; conteúdo não relacionado não se mistura.
+- Espaçamento justo e generoso criam ritmo intencional em vez de repetição monótona.
+- A densidade corresponde à frequência de uso e à complexidade do conteúdo.
+- Texto longo, estados vazios, localização, zoom e conteúdo dinâmico não quebram a estrutura.
+- A ordem de teclado, toque e tecnologia assistiva concorda com a ordem visual.
+- A varredura mecânica final não tem achados sem explicação.
 
-Answer each item with rendered or source evidence, then rerun the scan. Do not substitute a bare “yes” for verification.
+Responda a cada item com evidência renderizada ou de código-fonte e depois rode a varredura de novo. Não substitua verificação por um simples "sim".
 
-When the structure holds, hand off to `/design-craft polish`.
+Quando a estrutura se sustentar, passe para `/design-craft polish`.
 
-## Live-mode signature params
+## Parâmetros de assinatura do modo live
 
-Every variant declares a coarse `density` parameter and authors spacing against `var(--p-density, 1)`.
+Cada variante declara um parâmetro grosso `density` e escreve o espaçamento em função de `var(--p-density, 1)`.
 
 ```json
 {"id":"density","kind":"range","min":0.6,"max":1.4,"step":0.05,"default":1,"label":"Density"}
 ```
 
-Add one structural parameter only when the topology genuinely branches. Follow [live.md](live.md)'s parameter contract.
+Adicione um parâmetro estrutural apenas quando a topologia realmente ramificar. Siga o contrato de parâmetros de [live.md](live.md).

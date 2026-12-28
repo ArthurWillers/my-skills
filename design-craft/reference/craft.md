@@ -1,5 +1,5 @@
-# Craft (deprecated alias)
+# Craft (alias descontinuado)
 
-`craft` is a deprecated alias for an ordinary request to make new visual work. It adds no setup, interview, checkpoint, tool, or quality behavior. Apply SKILL.md's normal routing: create missing PRODUCT.md through [init.md](init.md), then follow [new-work.md](new-work.md) for visual authority, world and surface decisions, implementation, and finish.
+`craft` é um alias descontinuado para um pedido comum de criar trabalho visual novo. Ele não adiciona nenhum comportamento de setup, entrevista, checkpoint, ferramenta ou qualidade. Aplique o roteamento normal do SKILL.md: crie o PRODUCT.md ausente via [init.md](init.md) e siga [new-work.md](new-work.md) para autoridade visual, decisões de mundo e superfície, implementação e acabamento.
 
-Do not tell users they need to invoke `craft`. Natural requests such as “build this feature,” “make a landing page,” or “redesign this screen” use the same flow.
+Não diga aos usuários que eles precisam invocar `craft`. Pedidos naturais como “construa essa feature”, “faça uma landing page” ou “redesenhe esta tela” usam o mesmo fluxo.

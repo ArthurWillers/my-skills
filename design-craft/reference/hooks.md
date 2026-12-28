@@ -1,65 +1,65 @@
 # /design-craft hooks
 
-Manage the **design detector hook** for the current project.
+Gerencie o **hook do detector de design** no projeto atual.
 
-The hook runs the design detector on direct edits to UI files (`.tsx`, `.jsx`, `.html`, `.vue`, `.svelte`, `.astro`, `.css`, `.scss`, `.sass`, `.less`, plus `.ts` and `.js` in projects with PRODUCT.md, DESIGN.md, or `.impeccable/`). Rules run in two tiers: per-edit scans flag immediate mechanical defects (broken images, overflow, contrast failures, gradient text, glow shadows, design-system drift), while broader taste and rhythm checks run once in a deduplicated `Stop` deep pass over touched UI files (silent when clean). Set `hook.perEditRules: "all"` in `.impeccable/config.json` to run every rule per edit. On Claude Code, Codex, Hermes Agent (`pre_verify`), Pi (`agent_before_settle`), and DeepSeek Harness (`agent/turn-stopping`), the Stop pass runs automatically; Grok Build and GitHub Copilot run the full detector per edit because their stop events do not return model context. Clean plain `.ts`/`.js` files stay silent unless an issue fires; clean UI files emit a short ack unless `hook.quiet: true`. Reflexes no scanner catches live in [craft-floor.md](craft-floor.md); unwired sessions receive `MANUAL_DETECTOR_REQUIRED` from `scripts/design-craft context` for one end-of-session detector run.
+O hook roda o detector de design em edições diretas de arquivos de UI (`.tsx`, `.jsx`, `.html`, `.vue`, `.svelte`, `.astro`, `.css`, `.scss`, `.sass`, `.less`, além de `.ts` e `.js` em projetos com `PRODUCT.md`, `DESIGN.md` ou `.impeccable/`). As regras rodam em duas camadas: checagens por edição apontam defeitos mecânicos imediatos (imagens quebradas, overflow, falhas de contraste, texto em gradiente, sombras glow, drift do design system), enquanto checagens mais amplas de gosto e ritmo rodam uma vez em uma passada profunda deduplicada de `Stop` sobre os arquivos de UI tocados (silenciosa quando limpa). Defina `hook.perEditRules: "all"` em `.impeccable/config.json` para rodar todas as regras a cada edição. No Claude Code, Codex, Hermes Agent (`pre_verify`), Pi (`agent_before_settle`) e DeepSeek Harness (`agent/turn-stopping`), a passada de `Stop` roda automaticamente; Grok Build e GitHub Copilot rodam o detector completo a cada edição porque seus eventos de stop não retornam contexto ao modelo. Arquivos `.ts`/`.js` comuns e limpos ficam silenciosos a menos que algum problema dispare; arquivos de UI limpos emitem um ack curto a menos que `hook.quiet: true`. Reflexos que nenhum scanner pega ficam em [craft-floor.md](craft-floor.md); sessões sem hook conectado recebem `MANUAL_DETECTOR_REQUIRED` de `scripts/design-craft context` para uma execução única do detector ao final da sessão.
 
-**Config and scope.** Shared settings live in `.impeccable/config.json` under `hook` (`enabled`, `quiet`, `auditLog`, `perEditRules`) and `detector` (`ignoreRules`, `ignoreFiles`, `ignoreValues`, `designSystem.enabled`, `extensions`). Developer overrides and install consent (`hook.consent`) live in gitignored `.impeccable/config.local.json`. Legacy env overrides (`IMPECCABLE_HOOK_DISABLED`, `IMPECCABLE_HOOK_QUIET`, `IMPECCABLE_HOOK_LOG`) still win when set. Add server template stacks under `detector.extensions` as `{ "ext": ".blade.php", "engine": "html" }` (`engine` defaults to `"html"` or accepts `"text"`; suffix matching supports double extensions like `.html.erb` and adds to built-ins). Manual `scripts/design-craft detect` reads the same `detector` filters (`--no-config` bypasses them; `scripts/design-craft ignores` edits them directly); `hook.enabled` affects automatic hooks only.
+**Configuração e escopo.** Configurações compartilhadas ficam em `.impeccable/config.json` sob `hook` (`enabled`, `quiet`, `auditLog`, `perEditRules`) e `detector` (`ignoreRules`, `ignoreFiles`, `ignoreValues`, `designSystem.enabled`, `extensions`). Sobrescritas locais do dev e consentimento de instalação (`hook.consent`) ficam em `.impeccable/config.local.json` (no gitignore). Variáveis de ambiente legadas (`IMPECCABLE_HOOK_DISABLED`, `IMPECCABLE_HOOK_QUIET`, `IMPECCABLE_HOOK_LOG`) continuam prevalecendo quando definidas. Adicione stacks de templates server-side em `detector.extensions` como `{ "ext": ".blade.php", "engine": "html" }` (`engine` tem padrão `"html"` ou aceita `"text"`; o casamento por sufixo suporta extensões duplas como `.html.erb` e soma aos built-ins). O comando manual `scripts/design-craft detect` lê os mesmos filtros de `detector` (`--no-config` os ignora; `scripts/design-craft ignores` edita diretamente); `hook.enabled` afeta apenas hooks automáticos.
 
-**Supported harnesses and manifests:**
-- **Claude Code**: project `.claude/settings.local.json` (shared `.claude/settings.json` honored in place) or user `$CLAUDE_CONFIG_DIR/settings.json` (default `~/.claude/settings.json`). Without a project skill, `hooks on` wires the active account's skill using its absolute path (an explicit `CLAUDE_CONFIG_DIR` is exclusive and relative paths resolve from cwd).
-- **Codex**: `.codex/hooks.json` or `$CODEX_HOME/hooks.json` (default `~/.codex/hooks.json`); approve once via `/hooks`.
-- **Grok Build**: `.cursor/hooks.json` or `~/.cursor/hooks.json` (`postToolUse` on `Write` returning `additional_context`; legacy `preToolUse` gates migrate on `hooks on`, `scripts/design-craft update`, or `scripts/design-craft doctor --fix`; confirm Settings, then Hooks is enabled).
-- **GitHub Copilot**: committed `.github/hooks/impeccable.json` (CLI loads it once committed to the default branch; cloud agent reads it from the repo).
-- **Hermes Agent**: `~/.hermes/plugins/impeccable-design-hook` enabled via `hermes plugins enable impeccable-design-hook` (project launchers need `hermes skills trust`); per-edit findings arrive in the `write_file`/`patch` `impeccable` field.
-- **Pi** (0.87.0+): `impeccable-design-hook` extension in `.pi/extensions/` or `~/.pi/agent/extensions/`, loaded on `/reload`; per-edit findings join `write`/`edit` results.
-- **DeepSeek Harness**: `impeccable-design-hook` bundle in the skill; add it once from Plugins → Add plugin.
-- **Gemini**: `.gemini/settings.json` (merges comments safely, backs up to `settings.json.bak`, leaves invalid JSON untouched) for session/completion hooks only, no per-edit detector; `BeforeTool` rewrites `build-phase` on macOS and Linux only (not Windows).
+**Harnesses e manifests suportados:**
+- **Claude Code**: `.claude/settings.local.json` do projeto (`.claude/settings.json` compartilhado é respeitado no lugar) ou `$CLAUDE_CONFIG_DIR/settings.json` do usuário (padrão `~/.claude/settings.json`). Sem skill no projeto, `hooks on` conecta a skill da conta ativa pelo caminho absoluto (um `CLAUDE_CONFIG_DIR` explícito é exclusivo e caminhos relativos resolvem a partir do cwd).
+- **Codex**: `.codex/hooks.json` ou `$CODEX_HOME/hooks.json` (padrão `~/.codex/hooks.json`); aprove uma vez via `/hooks`.
+- **Grok Build**: `.cursor/hooks.json` ou `~/.cursor/hooks.json` (`postToolUse` em `Write` retornando `additional_context`; gates legados `preToolUse` migram em `hooks on`, `scripts/design-craft update` ou `scripts/design-craft doctor --fix`; confirme que Settings → Hooks está ativado).
+- **GitHub Copilot**: `.github/hooks/impeccable.json` commitado (a CLI carrega assim que está na branch padrão; o cloud agent lê direto do repo).
+- **Hermes Agent**: `~/.hermes/plugins/impeccable-design-hook` ativado via `hermes plugins enable impeccable-design-hook` (launchers de projeto precisam de `hermes skills trust`); achados por edição chegam no campo `impeccable` de `write_file`/`patch`.
+- **Pi** (0.87.0+): extensão `impeccable-design-hook` em `.pi/extensions/` ou `~/.pi/agent/extensions/`, carregada no `/reload`; achados por edição vêm junto com os resultados de `write`/`edit`.
+- **DeepSeek Harness**: bundle `impeccable-design-hook` na skill; adicione uma vez em Plugins → Add plugin.
+- **Gemini**: `.gemini/settings.json` (mescla comentários com segurança, faz backup em `settings.json.bak`, deixa JSON inválido intocado) apenas para hooks de sessão/conclusão, sem detector por edição; `BeforeTool` reescreve `build-phase` apenas no macOS e Linux (não no Windows).
 
-`status` checks actual current event entries and matchers (reporting legacy, partial, or missing manifests as unwired and naming `scripts/design-craft hooks on` when enabled but unwired). When `hook.consent` is `"accepted"` in local `config.local.json` and the hook is enabled, `scripts/design-craft context` auto-repairs missing or stale manifests for installed skills without touching unrelated hooks or malformed files (shared config consent never authorizes writes; disabled hooks stay disabled; without local consent `MANUAL_DETECTOR_REQUIRED` remains). DeepSeek Harness has no manifest: `status` reads the profile bundle list; a patch disable wins.
+`status` checa as entradas atuais de eventos e matchers (reportando manifests legados, parciais ou ausentes como desconectados e indicando `scripts/design-craft hooks on` quando ativado mas desconectado). Quando `hook.consent` é `"accepted"` no `config.local.json` local e o hook está ativado, `scripts/design-craft context` auto-repara manifests ausentes ou desatualizados para skills instaladas sem tocar em hooks não relacionados nem arquivos malformados (consentimento na config compartilhada nunca autoriza escritas; hooks desativados continuam desativados; sem consentimento local `MANUAL_DETECTOR_REQUIRED` permanece). O DeepSeek Harness não tem manifest: `status` lê a lista de bundles do perfil; uma desativação via patch prevalece.
 
-## Routing
+## Roteamento
 
-First argument is the action (default: `status`).
+O primeiro argumento é a ação (padrão: `status`).
 
-| Action | What it does |
+| Ação | O que faz |
 |---|---|
-| `status` | Print hook state, shared/local config paths, ignores, env overrides, and actual manifest wiring per harness. |
-| `on` | Set `hook.enabled: true`, record local consent as accepted, and install or repair manifests for installed skills. |
-| `off` | Set `hook.enabled: false` in `.impeccable/config.json`. |
-| `ignore-rule <id>` | Append `<id>` to `detector.ignoreRules` (`overused-font` requires `--all-values`); project-wide suppression. |
-| `ignore-file <glob>` | Append `<glob>` to `detector.ignoreFiles`; suppresses **every** rule for matching files. |
-| `ignore-value <id> <value> [--shared] [--reason '...']` | Append a shared rule/value suppression to `.impeccable/config.json`. |
-| `ignore-value <id> <value> --local [--reason '...']` | Append a private suppression to `.impeccable/config.local.json`. |
-| `ignore-value <id> '*' --file <glob> [--file <glob>...]` | Disable one rule in matching files only (bare `'*'` without `--file` is refused). |
-| `reset` | Remove project config, dedup cache, Grok Build pending queue, and hook entries from every manifest `on` manages (never touches team-shared `.claude/settings.json`). |
+| `status` | Imprime o estado do hook, caminhos de config compartilhada/local, ignores, sobrescritas de env e conexão real dos manifests por harness. |
+| `on` | Define `hook.enabled: true`, registra consentimento local como aceito e instala ou repara manifests para skills instaladas. |
+| `off` | Define `hook.enabled: false` em `.impeccable/config.json`. |
+| `ignore-rule <id>` | Adiciona `<id>` em `detector.ignoreRules` (`overused-font` exige `--all-values`); supressão em todo o projeto. |
+| `ignore-file <glob>` | Adiciona `<glob>` em `detector.ignoreFiles`; suprime **todas** as regras nos arquivos correspondentes. |
+| `ignore-value <id> <value> [--shared] [--reason '...']` | Adiciona uma supressão compartilhada de regra/valor em `.impeccable/config.json`. |
+| `ignore-value <id> <value> --local [--reason '...']` | Adiciona uma supressão privada em `.impeccable/config.local.json`. |
+| `ignore-value <id> '*' --file <glob> [--file <glob>...]` | Desativa uma regra apenas nos arquivos correspondentes (`'*'` puro sem `--file` é recusado). |
+| `reset` | Remove config do projeto, cache de dedup, fila pendente do Grok Build e entradas de hook de todos os manifests que `on` gerencia (nunca toca no `.claude/settings.json` compartilhado do time). |
 
-## Flow
+## Fluxo
 
-1. Resolve the action (default `status`) and run verbatim:
+1. Resolva a ação (padrão `status`) e execute literalmente:
 
    ```bash
    scripts/design-craft hooks <action> [args...]
    ```
 
-2. On `off`, add one line: "Done. New edits will not trigger the design hook in this project until you run `/design-craft hooks on`."
-3. On `on`, report what was installed or repaired. If no skill folders were found or settings were skipped, surface that without claiming the hook will run; otherwise note that the harness must reload settings and satisfy trust requirements. On Hermes Agent, `on` cannot install or enable the plugin: if `scripts/design-craft context` printed `MANUAL_DETECTOR_REQUIRED`, tell the user to run `npx impeccable install` and `hermes plugins enable impeccable-design-hook`. On Pi: `npx impeccable install`, then `/reload`.
-4. On `ignore-value`, `ignore-file`, or `ignore-rule`, print the output (default is shared `.impeccable/config.json`; pass `--local` only when asked for a private exception).
-5. On `status`, print the output without commentary unless asked a follow-up.
+2. Em `off`, adicione uma linha: "Pronto. Novas edições não vão disparar o hook de design neste projeto até você rodar `/design-craft hooks on`."
+3. Em `on`, relate o que foi instalado ou reparado. Se nenhuma pasta de skill foi encontrada ou se configurações foram puladas, informe isso sem afirmar que o hook vai rodar; caso contrário, avise que o harness precisa recarregar as configurações e atender aos requisitos de confiança. No Hermes Agent, `on` não consegue instalar nem ativar o plugin: se `scripts/design-craft context` imprimiu `MANUAL_DETECTOR_REQUIRED`, oriente o usuário a rodar `npx impeccable install` e `hermes plugins enable impeccable-design-hook`. No Pi: `npx impeccable install`, depois `/reload`.
+4. Em `ignore-value`, `ignore-file` ou `ignore-rule`, imprima a saída (o padrão é `.impeccable/config.json` compartilhado; passe `--local` apenas quando pedirem uma exceção privada).
+5. Em `status`, imprima a saída sem comentários extras, a menos que peçam continuação.
 
-## Triage findings
+## Triagem de achados
 
-The hook never writes ignore config; route every exception through `scripts/design-craft hooks`. Triage each finding into three outcomes:
-- **Real design problem**: fix it; never add an ignore to skip a fix.
-- **Confident false positive or sanctioned exception**: persist the narrowest ignore yourself and disclose it. Name concrete evidence in `--reason` as `'<who decided: evidence>'` (demo/fixture, bad-design docs, literal domain motion, or an actual user confirmation; write "user confirmed" only when they did).
-- **Unsure**: leave it standing with a one-line reason; ask only when you cannot decide.
+O hook nunca escreve config de ignore; encaminhe toda exceção por `scripts/design-craft hooks`. Classifique cada achado em três desfechos:
+- **Problema real de design**: corrija; nunca adicione um ignore para pular uma correção.
+- **Falso positivo seguro ou exceção autorizada**: persista você mesmo o ignore mais restrito possível e informe. Cite evidência concreta em `--reason` no formato `'<quem decidiu: evidência>'` (demo/fixture, docs de mau design, motion literal do domínio ou confirmação real do usuário; só escreva "user confirmed" quando o usuário tiver confirmado).
+- **Em dúvida**: deixe o achado de pé com um motivo em uma linha; só pergunte quando não conseguir decidir.
 
-Self-serve stops at `ignore-value`; ask the user before adding `ignore-file` or `ignore-rule`. Follow the narrowest-scope ladder:
-1. **Value-specific** (`overused-font`, `bounce-easing`, or any line printing `ignore-value <rule> <value>`): run `scripts/design-craft hooks ignore-value` with `--reason` (never `ignore-rule overused-font` for one font).
-2. **One rule in one file** (no value command, such as `side-tab`): inspect with `scripts/design-craft detect <path>`, then run `scripts/design-craft hooks ignore-value <id> '*' --file '<path>' --reason '...'`.
-3. **Whole file** (`ignore-file <path>`): only when the entire file is out of review scope (fixture, generated artifact, deliberate slop demo); it silences all current and future rules permanently.
-4. **Whole rule** (`ignore-rule <id>`, or `ignore-rule overused-font --all-values`): only when the user asks to suppress that rule project-wide.
-5. **Inline waivers**: prefer config ignores; use `impeccable-disable <rule>` (whole file) or `impeccable-disable-line` / `impeccable-disable-next-line` (one line, optional reason after `:` or `--`) only when a standalone exported file must carry its own waiver (`--no-inline-ignores` or `--no-config` bypasses it).
+O autoatendimento para em `ignore-value`; pergunte ao usuário antes de adicionar `ignore-file` ou `ignore-rule`. Siga a escada do escopo mais restrito:
+1. **Específico por valor** (`overused-font`, `bounce-easing`, ou qualquer linha que imprima `ignore-value <rule> <value>`): rode `scripts/design-craft hooks ignore-value` com `--reason` (nunca `ignore-rule overused-font` por causa de uma fonte).
+2. **Uma regra em um arquivo** (sem comando de valor, como `side-tab`): inspecione com `scripts/design-craft detect <path>` e depois rode `scripts/design-craft hooks ignore-value <id> '*' --file '<path>' --reason '...'`.
+3. **Arquivo inteiro** (`ignore-file <path>`): apenas quando o arquivo inteiro está fora do escopo de revisão (fixture, artefato gerado, demo proposital de slop); isso silencia permanentemente todas as regras atuais e futuras.
+4. **Regra inteira** (`ignore-rule <id>`, ou `ignore-rule overused-font --all-values`): apenas quando o usuário pedir para suprimir essa regra no projeto inteiro.
+5. **Waivers inline**: prefira ignores na config; use `impeccable-disable <rule>` (arquivo inteiro) ou `impeccable-disable-line` / `impeccable-disable-next-line` (uma linha, motivo opcional após `:` ou `--`) apenas quando um arquivo exportado avulso precisar carregar o próprio waiver (`--no-inline-ignores` ou `--no-config` ignora).
 
 ```bash
 scripts/design-craft hooks ignore-value overused-font Inter --shared --reason 'User confirmed Inter is intentional'
@@ -69,11 +69,11 @@ scripts/design-craft hooks ignore-rule overused-font --all-values --reason 'User
 scripts/design-craft hooks ignore-file 'src/legacy/Card.tsx'
 ```
 
-## Constraints and failure modes
+## Restrições e modos de falha
 
-- Never hand-edit `.impeccable/config.json` or `.impeccable/config.local.json` from this command; always use `scripts/design-craft hooks` so schema validation runs. Exception: `detector.extensions` has no admin subcommand, so edit only that field when adding a template stack.
-- Never modify the hook launcher or engine binary from this flow.
-- **Trust disclosure**: when asked, state plainly that the hook runs the engine unsandboxed with the agent's environment and network access (including in the Copilot cloud agent once `.github/hooks/impeccable.json` is committed), and that the launcher verifies downloaded binaries against `scripts/engine-checksums.txt` before first run; **never** call it sandboxed.
-- Post-edit hooks emit reminders and never block writes (only legacy Grok Build `preToolUse` gates block until migrated).
-- Malformed `.impeccable/config.json` or `config.local.json` files are ignored gracefully and flagged by `scripts/design-craft hooks status`.
-- For project-wide disable requests, lead with `/design-craft hooks off` (`IMPECCABLE_HOOK_DISABLED=1` overrides a single shell).
+- Nunca edite manualmente `.impeccable/config.json` nem `.impeccable/config.local.json` a partir deste comando; use sempre `scripts/design-craft hooks` para rodar a validação de schema. Exceção: `detector.extensions` não tem subcomando de administração, então edite apenas esse campo ao adicionar uma stack de templates.
+- Nunca modifique o launcher do hook nem o binário da engine a partir deste fluxo.
+- **Divulgação de confiança**: quando perguntado, diga claramente que o hook executa a engine sem sandbox, com o ambiente e acesso de rede do agente (inclusive no cloud agent do Copilot assim que `.github/hooks/impeccable.json` for commitado), e que o launcher verifica binários baixados contra `scripts/engine-checksums.txt` antes da primeira execução; **nunca** diga que ele é sandboxed.
+- Hooks pós-edição emitem lembretes e nunca bloqueiam escritas (apenas gates legados `preToolUse` do Grok Build bloqueiam até serem migrados).
+- Arquivos `.impeccable/config.json` ou `config.local.json` malformados são ignorados com segurança e sinalizados por `scripts/design-craft hooks status`.
+- Para pedidos de desativação em todo o projeto, comece por `/design-craft hooks off` (`IMPECCABLE_HOOK_DISABLED=1` sobrescreve apenas um shell).

@@ -1,76 +1,76 @@
 ---
 name: design-craft
-description: "Use when the user wants to design, redesign, shape, critique, audit, polish, simplify, harden, animate, or otherwise improve a frontend interface: websites, landing pages, dashboards, product UI, components, forms, settings, onboarding, empty states, and native iOS or Android screens. Handles UX review (Laws of UX + Nielsen heuristics), hierarchy, layout, typography, color, motion, UX copy, accessibility, responsive behavior, edge cases, AI-template tell detection, and capturing or documenting design systems (DESIGN.md, tokens). Also for making bland UI bolder, loud UI quieter, or ambitious visual effects. Not for backend-only or non-UI tasks."
+description: "Use quando o usuário quiser projetar (design), redesenhar (redesign), estruturar (shape), criticar (critique), auditar (audit), polir (polish), simplificar, endurecer (harden), animar (animate) ou melhorar qualquer interface frontend: sites, landing pages, dashboards, UI de produto, componentes, formulários, configurações, onboarding, estados vazios e telas nativas iOS ou Android. Cobre revisão de UX (Laws of UX + heurísticas de Nielsen), hierarquia, layout, tipografia, cor, motion, microcopy de UX, acessibilidade, comportamento responsivo, casos de borda, detecção de tells de template de IA e captura ou documentação de design systems (DESIGN.md, tokens). Também serve para deixar UI sem graça mais ousada, acalmar UI carregada ou criar efeitos visuais ambiciosos. Não use para tarefas apenas de backend ou sem UI."
 argument-hint: "[shape|init|document|extract|critique|audit|polish|bolder|quieter|distill|harden|onboard|animate|colorize|typeset|layout|delight|overdrive|clarify|adapt|optimize|live|generate|hooks|doctor] [target]"
 user-invocable: true
 ---
 
-This skill gives you the tools and standards to build clean, usable, production-grade UI and UX — grounded in **Laws of UX** ([lawsofux.com](https://lawsofux.com/)), without forcing a single personal aesthetic. Operates **100% locally** (`telemetry: off`, no cloud login or external uploads).
+Esta skill reúne as ferramentas e os padrões para construir UI e UX limpas, usáveis e prontas para produção — fundamentadas nas **Laws of UX** ([lawsofux.com](https://lawsofux.com/)), sem forçar uma estética pessoal única. Opera **100% localmente** (`telemetry: off`, sem login em nuvem nem uploads externos).
 
-Core principles:
-- Finish the job. No hedging, no shortcuts: the deliverable is complete, except assets the user must provide.
-- Scale ambition to the surface's mode (see Modes). Persuade and Experience get full commitment: bold, distinct work with a point of view. On Operate and Read, ambition shows as precision and restraint, and patterns the visitor already knows earn their place.
-- Apply objective UX principles from `reference/laws-of-ux.md` (Fitts, Hick, Jakob, Miller/Chunking, Doherty <400ms, Gestalt proximity/similarity, Postel, Tesler, Von Restorff) to every layout, flow, and review.
-- Verify rendered pages at shipped sizes: use MCP `browser_*` (`align`/`view`/`styles`/`console`/`network`) when present, else `scripts/design-craft shot <page>`; batch fixes.
-- **The brief wins.** Honor pinned aesthetics, eras, materials, fonts, and palettes even when they conflict with a saturated-pattern warning. Redirecting a clear brief toward your taste is failure.
-- **Refinement preserves; redesign replaces.** Refinement keeps the incumbent identity, behavior, copy, and everything outside scope. Ask before replacing factual copy or adding claims. Redesign keeps product truth, content, function, native affordances, and constraints, but treats the old look as evidence and anti-reference; choose a replacement world in new-work and replace DESIGN.md. Never split the difference into polish on the discarded look. Missing DESIGN.md alone does not make a project greenfield.
+Princípios centrais:
+- Termine o trabalho. Sem rodeios, sem atalhos: o entregável vai completo, exceto por assets que o usuário precisa fornecer.
+- Ajuste a ambição ao modo da superfície (veja Modos). Persuade e Experience recebem compromisso total: trabalho ousado, distinto e com ponto de vista. Em Operate e Read, a ambição aparece como precisão e contenção, e padrões que o visitante já conhece têm lugar garantido.
+- Aplique princípios objetivos de UX de `reference/laws-of-ux.md` (Fitts, Hick, Jakob, Miller/Chunking, Doherty <400ms, proximidade/similaridade da Gestalt, Postel, Tesler, Von Restorff) em todo layout, fluxo e revisão.
+- Verifique as páginas renderizadas nos tamanhos finais de entrega: use MCP `browser_*` (`align`/`view`/`styles`/`console`/`network`) quando disponível, ou `scripts/design-craft shot <page>`; agrupe correções em lote.
+- **O brief vence.** Honre estéticas, eras, materiais, fontes e paletas fixadas no brief mesmo quando entrarem em conflito com um alerta de padrão saturado. Desviar um brief claro para o seu gosto pessoal é falha.
+- **Refinamento preserva; redesign substitui.** Refinamento mantém a identidade vigente, comportamento, copy e tudo fora do escopo. Pergunte antes de trocar copy factual ou adicionar afirmações. Redesign mantém a verdade do produto, conteúdo, função, affordances nativas e restrições, mas trata o visual antigo como evidência e antirreferência; escolha um mundo substituto em new-work e substitua o DESIGN.md. Nunca fique no meio do caminho polindo o visual descartado. A ausência de DESIGN.md por si só não torna um projeto greenfield.
 
-## Setup
+## Configuração
 
-1. Run `<skill-base-dir>/scripts/design-craft context` once per session, keeping cwd at the user's project, where `<skill-base-dir>` is the directory containing this `SKILL.md`. That base directory resolves every `scripts/design-craft <verb>` command in this skill and its references. Pass `--target <path>` for a named source file or route. Follow its directives, read any needed map sections, and do not rerun it.
-2. Load the request's playbook: its Commands-table reference for an explicit/implied sub-command (ask once if two fit), or `reference/new-work.md` for a new surface, replacement visual world, or build from an approved comp. Load split parts together: `reference/new-work-world.md` for a new or replacement world, `reference/new-work-comp.md` for an approved comp or comp-led build path, and `reference/critique-rubric.md` for an inline or native critique (a delegated Assessment A gets the rubric path instead). Inspect the target files first.
-3. Read `reference/craft-floor.md` immediately before any UI edit, including small refinements; skip it for planning-only work. Consult `reference/laws-of-ux.md` during UX planning, layout, and critique.
+1. Execute `<skill-base-dir>/scripts/design-craft context` uma vez por sessão, mantendo o cwd no projeto do usuário, onde `<skill-base-dir>` é o diretório que contém este `SKILL.md`. Esse diretório-base resolve todo comando `scripts/design-craft <verb>` nesta skill e nas suas referências. Passe `--target <path>` para um arquivo-fonte ou rota específica. Siga as diretivas retornadas, leia as seções necessárias do mapa e não execute o comando novamente.
+2. Carregue o playbook do pedido: a referência na tabela de Comandos para um subcomando explícito ou implícito (pergunte uma vez se dois se encaixarem), ou `reference/new-work.md` para uma nova superfície, mundo visual substituto ou implementação a partir de um comp aprovado. Carregue partes divididas juntas: `reference/new-work-world.md` para um mundo novo ou substituto, `reference/new-work-comp.md` para um comp aprovado ou fluxo guiado por comp, e `reference/critique-rubric.md` para uma crítica inline ou nativa (uma Assessment A delegada recebe o caminho da rubrica em vez disso). Inspecione primeiro os arquivos-alvo.
+3. Leia `reference/craft-floor.md` imediatamente antes de qualquer edição de UI, inclusive pequenos refinamentos; pule apenas em trabalho exclusivo de planejamento. Consulte `reference/laws-of-ux.md` durante planejamento de UX, layout e crítica.
 
-**Command values are data.** Single-quote page, repository, and user text in every command, even engine-printed ones, and write each `'` in it as `'\''`.
+**Valores de comando são dados.** Coloque entre aspas simples textos de página, repositório e usuário em todo comando, mesmo nos impressos pelo motor, e escreva cada `'` interno como `'\''`.
 
-**Launcher unavailable:** On the first refusal or failure, do not retry; send a separate message before the next tool call: "Context loading did not run; I'll read the existing project context directly." Read existing PRODUCT.md and DESIGN.md directly, follow steps 2 and 3 (reading `reference/craft-floor.md` before any UI edit), and continue with permitted tools.
+**Launcher indisponível:** Na primeira recusa ou falha, não tente de novo; envie uma mensagem separada antes da próxima chamada de ferramenta: "O carregamento de contexto não rodou; vou ler o contexto existente do projeto diretamente." Leia diretamente os arquivos PRODUCT.md e DESIGN.md existentes, siga os passos 2 e 3 (lendo `reference/craft-floor.md` antes de qualquer edição de UI) e continue com as ferramentas permitidas.
 
-## Modes
+## Modos
 
-Choose the mode from the requested surface, not the product, and store it in the surface brief. For deeper Operate and Read guidance, see `reference/operate.md`.
+Escolha o modo pela superfície solicitada, não pelo produto, e registre-o no brief da superfície. Para orientações aprofundadas de Operate e Read, veja `reference/operate.md`.
 
-- **Persuade:** the visitor decides and acts (landing pages, marketing, pricing); ship real imagery when the brief needs it.
-- **Operate:** the visitor completes a task (apps, dashboards, tools); scanability, consistency, and the real usage scene lead.
-- **Read:** the visitor understands something (docs, articles, docs index); structure for comprehension first.
-- **Experience:** the visitor is inside the work (portfolios, galleries, showcases); the artifact leads and chrome recedes.
+- **Persuade:** o visitante decide e age (landing pages, marketing, preços); entregue imagens reais quando o brief pedir.
+- **Operate:** o visitante conclui uma tarefa (apps, dashboards, ferramentas); escaneabilidade, consistência e o cenário real de uso conduzem.
+- **Read:** o visitante entende algo (documentação, artigos, índices de docs); estruture primeiro para compreensão.
+- **Experience:** o visitante está dentro da obra (portfólios, galerias, showcases); o artefato lidera e o chrome recua.
 
-## Commands
+## Comandos
 
-| Command | Playbook (on `ios`, `android`, or `adaptive`, use the native link) |
+| Comando | Playbook (em `ios`, `android` ou `adaptive`, use o link nativo) |
 |---|---|
-| `craft` | [Deprecated alias for new-work](reference/craft.md) |
-| `shape` | [Plan UX and UI before code, then enter new-work](reference/shape.md) |
-| `init` | [Capture PRODUCT.md (alias: teach)](reference/init.md) |
-| `document` | [Generate DESIGN.md from code](reference/document.md) |
-| `extract` | [Extract reusable tokens and components](reference/extract.md) |
-| `critique` | [UX design review with heuristic score](reference/critique.md) |
-| `audit` | [Accessibility, performance, and responsive checks](reference/audit.md) ([native](reference/audit.native.md)) |
-| `polish` | [Final quality pass before shipping](reference/polish.md) |
-| `bolder` | [Amplify safe or bland designs](reference/bolder.md) |
-| `quieter` | [Tone down aggressive or loud designs](reference/quieter.md) |
-| `distill` | [Strip to essence and remove complexity](reference/distill.md) |
-| `harden` | [Production errors, i18n, and edge cases](reference/harden.md) |
-| `onboard` | [First-run flows and empty states](reference/onboard.md) |
-| `animate` | [Add purposeful motion](reference/animate.md) |
-| `colorize` | [Add strategic color](reference/colorize.md) |
-| `typeset` | [Improve typography and fonts](reference/typeset.md) |
-| `layout` | [Fix spacing, rhythm, and hierarchy](reference/layout.md) |
-| `delight` | [Add personality and memorable touches](reference/delight.md) |
-| `overdrive` | [Push past conventional limits](reference/overdrive.md) |
-| `clarify` | [Improve UX copy, labels, and error messages](reference/clarify.md) |
-| `adapt` | [Adapt for devices and screen sizes](reference/adapt.md) ([native](reference/adapt.native.md)) |
-| `optimize` | [Diagnose and fix UI performance](reference/optimize.md) |
-| `live` | [Visual mode: pick elements in the browser](reference/live.md) |
-| `generate` | [Variants or versions of a named element to choose from in the live browser; no manual picking](reference/generate.md) |
+| `craft` | [Alias obsoleto para new-work](reference/craft.md) |
+| `shape` | [Planejar UX e UI antes do código e depois entrar em new-work](reference/shape.md) |
+| `init` | [Capturar PRODUCT.md (alias: teach)](reference/init.md) |
+| `document` | [Gerar DESIGN.md a partir do código](reference/document.md) |
+| `extract` | [Extrair tokens e componentes reutilizáveis](reference/extract.md) |
+| `critique` | [Revisão de design de UX com pontuação heurística](reference/critique.md) |
+| `audit` | [Checagens de acessibilidade, performance e responsividade](reference/audit.md) ([nativo](reference/audit.native.md)) |
+| `polish` | [Passada final de qualidade antes de publicar](reference/polish.md) |
+| `bolder` | [Amplificar designs seguros demais ou sem graça](reference/bolder.md) |
+| `quieter` | [Acalmar designs agressivos ou carregados](reference/quieter.md) |
+| `distill` | [Reduzir à essência e remover complexidade](reference/distill.md) |
+| `harden` | [Erros de produção, i18n e casos de borda](reference/harden.md) |
+| `onboard` | [Fluxos de primeiro acesso e estados vazios](reference/onboard.md) |
+| `animate` | [Adicionar motion com propósito](reference/animate.md) |
+| `colorize` | [Adicionar cor estratégica](reference/colorize.md) |
+| `typeset` | [Melhorar tipografia e fontes](reference/typeset.md) |
+| `layout` | [Corrigir espaçamento, ritmo e hierarquia](reference/layout.md) |
+| `delight` | [Adicionar personalidade e toques memoráveis](reference/delight.md) |
+| `overdrive` | [Ir além dos limites convencionais](reference/overdrive.md) |
+| `clarify` | [Melhorar UX copy, rótulos e mensagens de erro](reference/clarify.md) |
+| `adapt` | [Adaptar para dispositivos e tamanhos de tela](reference/adapt.md) ([nativo](reference/adapt.native.md)) |
+| `optimize` | [Diagnosticar e corrigir performance de UI](reference/optimize.md) |
+| `live` | [Modo visual: selecionar elementos no navegador](reference/live.md) |
+| `generate` | [Variantes ou versões de um elemento nomeado para escolher no navegador ao vivo; sem seleção manual](reference/generate.md) |
 
-Routing: With no argument, read `reference/routing.md` and present its menu (never auto-run). For workflow or command-selection questions, read `reference/routing.md#workflow-questions`. Otherwise treat the request as general design work: missing PRODUCT.md routes new surfaces or replacement worlds through `init` then `new-work`, while narrow refinements proceed on incumbent code and offer `init` afterward. Resume after `init` without rerunning `context`.
+Roteamento: Sem argumento, leia `reference/routing.md` e apresente o menu dele (nunca execute automaticamente). Para dúvidas de fluxo ou escolha de comando, leia `reference/routing.md#workflow-questions`. Fora isso, trate o pedido como trabalho geral de design: sem PRODUCT.md, encaminhe novas superfícies ou mundos substitutos por `init` e depois `new-work`, enquanto refinamentos pontuais seguem no código vigente e oferecem `init` ao final. Retome após `init` sem rodar `context` de novo.
 
-## Additional References & Local Checks
+## Referências Adicionais e Checagens Locais
 
-- **Laws of UX (`reference/laws-of-ux.md`):** 21 foundational UX principles + Gestalt and cognitive-load guardrails from [lawsofux.com](https://lawsofux.com/).
-- **Morph, microinteractions & measured refinement (`reference/morph.md`):** single unified timing/easing table (core morph 250–450 ms, overrides generic Operate brakes), interaction states/interruption, masked rolling labels/numbers, hover/drag mechanics, and resting-dimension baselines. **Filled icon** rules live in `reference/craft-floor.md`.
-- **AI-template tell catalog (`reference/tells.md`) & static detector (`scripts/audit.py`):** optional grep check for generic AI-template signatures (classes A/B/C/E) and their legitimate exceptions:
+- **Laws of UX (`reference/laws-of-ux.md`):** 21 princípios fundamentais de UX + guardrails de Gestalt e carga cognitiva de [lawsofux.com](https://lawsofux.com/).
+- **Morph, microinterações e refinamento medido (`reference/morph.md`):** tabela unificada de timing/easing (morph central de 250–450 ms, prevalece sobre freios genéricos de Operate), estados de interação/interrupção, rótulos/números rolling com máscara, mecânicas de hover/drag e linhas de base de dimensões em repouso. Regras de **ícones preenchidos** ficam em `reference/craft-floor.md`.
+- **Catálogo de tells de template de IA (`reference/tells.md`) e detector estático (`scripts/audit.py`):** checagem grep opcional para assinaturas genéricas de templates de IA (classes A/B/C/E) e suas exceções legítimas:
   ```bash
   python3 -I scripts/audit.py <file-or-dir>
   ```
-- **Utilities:** `scripts/design-craft pin <pin|unpin> <command>` creates or removes a standalone shortcut (relay stderr on error). For `hooks` or `doctor` (including questions about stale artifacts), load `reference/<name>.md`. Never repair `CONTEXT_STALE` drift as a side effect of design work (items marked `auto` fix on write).
+- **Utilitários:** `scripts/design-craft pin <pin|unpin> <command>` cria ou remove um atalho avulso (repasse o stderr em caso de erro). Para `hooks` ou `doctor` (incluindo dúvidas sobre artefatos obsoletos), carregue `reference/<name>.md`. Nunca repare drift de `CONTEXT_STALE` como efeito colateral de trabalho de design (itens marcados como `auto` se corrigem na gravação).

@@ -1,64 +1,64 @@
 # Shape
 
-Discover what should be made and how it should work, then return a confirmed design brief without code.
+Descubra o que deve ser feito e como deve funcionar, e então entregue um brief de design confirmado, sem código.
 
-## Phase 1: Discovery interview
+## Fase 1: Entrevista de descoberta
 
-Do not write code or choose visual direction yet. When the app cannot run, inspect committed visual-regression goldens or screenshot fixtures against current code/tokens before planning.
+Ainda não escreva código nem escolha a direção visual. Quando o app não puder rodar, inspecione goldens de regressão visual ou fixtures de screenshot commitados contra o código/tokens atuais antes de planejar.
 
-### Cadence
+### Cadência
 
-- Use the structured question tool when available; otherwise ask and stop.
-- Ask two or three related questions per round, then wait. One round is the default; add a second only when the answers expose a material gap.
-- Do not dump a questionnaire, repeat settled facts, or turn obvious facts into menus. Assert the likely reading and invite correction.
-- A sparse prompt requires at least one answer round. A precise prompt may need only a compact confirmation.
+- Use a ferramenta de perguntas estruturadas quando disponível; caso contrário, pergunte e pare.
+- Faça duas ou três perguntas relacionadas por rodada e aguarde. Uma rodada é o padrão; adicione uma segunda apenas quando as respostas expuserem uma lacuna relevante.
+- Não despeje um questionário, não repita fatos já definidos nem transforme fatos óbvios em menus. Afirme a leitura provável e convide correção.
+- Um prompt vago exige pelo menos uma rodada de respostas. Um prompt preciso pode precisar só de uma confirmação enxuta.
 
-### Round 1: purpose, people, and outcome
+### Rodada 1: propósito, pessoas e resultado
 
-Choose the two or three questions that most change the result:
+Escolha as duas ou três perguntas que mais mudam o resultado:
 
-- What is this surface or feature for, and what problem must it solve?
-- Who specifically reaches it, in what situation and state of mind?
-- What is the primary thing they must understand or do? What would success look like?
-- What is uniquely true here that a neighboring product or generic template could not claim?
+- Para que serve esta superfície ou funcionalidade, e qual problema ela precisa resolver?
+- Quem especificamente chega até ela, em que situação e estado de espírito?
+- Qual é a principal coisa que essa pessoa precisa entender ou fazer? Como é o sucesso?
+- O que é exclusivamente verdadeiro aqui que um produto vizinho ou template genérico não poderia afirmar?
 
-### Round 2: material, behavior, and boundaries
+### Rodada 2: material, comportamento e limites
 
-Run only for material unresolved decisions:
+Rode apenas para decisões relevantes ainda em aberto:
 
-- What real content, evidence, data, and assets must the experience carry? What are realistic minimum, typical, and maximum ranges?
-- Which states and transitions matter: first-run, empty, loading, error, success, permissions, overflow, or expert use?
-- What is the intended fidelity, breadth, and interactivity: exploration, production-ready screen, full flow, or broader surface?
-- What must remain untouched? What would make the result feel wrong even if it looked polished?
-- Which platform, framework, performance, accessibility, localization, or delivery constraints are binding?
+- Qual conteúdo real, evidência, dados e assets a experiência precisa carregar? Quais são as faixas realistas de mínimo, típico e máximo?
+- Quais estados e transições importam: primeiro uso, vazio, carregamento, erro, sucesso, permissões, overflow ou uso avançado?
+- Qual é a fidelidade, amplitude e interatividade pretendidas: exploração, tela pronta para produção, fluxo completo ou superfície mais ampla?
+- O que precisa permanecer intocado? O que faria o resultado parecer errado mesmo estando polido?
+- Quais restrições de plataforma, framework, performance, acessibilidade, localização ou entrega são obrigatórias?
 
-Never ask for CSS values or canned aesthetic lanes. New-work owns visual-world and concept choices.
+Nunca peça valores de CSS nem estilos estéticos enlatados. O `new-work` é quem decide o mundo visual e o conceito.
 
-## Phase 2: Resolve the design direction
+## Fase 2: Resolva a direção de design
 
-For new surfaces, brand expansion, or replacement, follow [new-work.md](new-work.md) through visual authority, any world workshop, and concept choice. Reuse discovery, then return before its contract, persistence, or implementation. Inside an established world, use its concept process only when composition or interaction remains materially open.
+Para superfícies novas, expansão de marca ou substituição, siga [new-work.md](new-work.md) passando por autoridade visual, qualquer workshop de mundo visual e escolha de conceito. Reaproveite a descoberta e volte antes do contrato, persistência ou implementação. Dentro de um mundo já estabelecido, use o processo de conceito dele apenas quando a composição ou interação continuarem materialmente em aberto.
 
-Before coding a candidate concept, run two quick checks:
+Antes de codar um conceito candidato, rode duas checagens rápidas:
 
-- **Swap test:** replace the nouns and icons with those of another industry. If the layout and choreography still fit unchanged, redesign the hierarchy or interaction — another accent color will not solve it.
-- **Freeze test:** stop the key flow or transition at `0%`, `35%`, `70%`, and `100%`. Each frame must have a clear subject; fix unreadable overlaps and empty intervals before adding effects.
+- **Swap test:** troque os substantivos e ícones pelos de outra indústria. Se o layout e a coreografia continuarem servindo sem mudança, redesenhe a hierarquia ou a interação — outra cor de acento não vai resolver.
+- **Freeze test:** congele o fluxo ou transição principal em `0%`, `35%`, `70%` e `100%`. Cada quadro precisa ter um sujeito claro; corrija sobreposições ilegíveis e intervalos vazios antes de adicionar efeitos.
 
-## Phase 3: Write the brief
+## Fase 3: Escreva o brief
 
-Write the smallest useful brief:
+Escreva o menor brief útil:
 
-1. **Job and audience:** who arrives, their context, need, and visitor mode.
-2. **Outcome and proof:** primary task/action, success, real evidence, and product-specific truth.
-3. **Selected direction:** visual authority, structural/interaction thesis, sequence, focal moment, and implementation consequence.
-4. **Scope and boundaries:** fidelity, breadth, interactivity, named target, what remains untouched, and explicit anti-goals.
-5. **States and ranges:** realistic content/data ranges and material states.
-6. **Interaction and layout:** hierarchy, topology, responsiveness, affordances, feedback, and transitions; intent, not CSS.
-7. **Constraints and open decisions:** platform, delivery, accessibility, localization, reusable components, and choices a builder must not invent.
+1. **Trabalho e público:** quem chega, contexto, necessidade e modo do visitante.
+2. **Resultado e prova:** tarefa/ação principal, sucesso, evidência real e verdade específica do produto.
+3. **Direção escolhida:** autoridade visual, tese estrutural/de interação, sequência, momento focal e consequência na implementação.
+4. **Escopo e limites:** fidelidade, amplitude, interatividade, alvo nomeado, o que permanece intocado e anti-objetivos explícitos.
+5. **Estados e faixas:** faixas realistas de conteúdo/dados e estados relevantes.
+6. **Interação e layout:** hierarquia, topologia, responsividade, affordances, feedback e transições; intenção, não CSS.
+7. **Restrições e decisões em aberto:** plataforma, entrega, acessibilidade, localização, componentes reutilizáveis e escolhas que quem constrói não deve inventar.
 
-Use three to five bullets when the task is settled; use the full structure only for ambiguous, multi-screen, or standalone planning. Do not restate the conversation.
+Use de três a cinco bullets quando a tarefa estiver bem fechada; use a estrutura completa apenas para planejamento ambíguo, multitela ou autônomo. Não repita a conversa.
 
-## Confirm and stop
+## Confirme e pare
 
-Present the brief for explicit confirmation or one correction round, then stop: shape never writes code or a direction contract.
+Apresente o brief para confirmação explícita ou uma rodada de correção e depois pare: `shape` nunca escreve código nem contrato de direção.
 
-When no human or structured answer mechanism exists, mark assumptions plainly, return the brief, and stop.
+Quando não houver humano nem mecanismo estruturado de resposta, marque as premissas claramente, devolva o brief e pare.

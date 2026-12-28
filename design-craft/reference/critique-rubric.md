@@ -1,496 +1,496 @@
-# Critique rubric
+# Rubrica de crítica
 
-Assessment A's rubric in [critique.md](critique.md): cognitive load, the heuristic scores, and personas. The score bands and P0 to P3 severity stay in critique.md, where the report uses them.
+A rubrica da Avaliação A em [critique.md](critique.md): carga cognitiva, notas das heurísticas e personas. As bandas de nota e a severidade P0 a P3 ficam em critique.md, onde o relatório as utiliza.
 
-### Cognitive Load Assessment
+### Avaliação de Carga Cognitiva
 
-Cognitive load is the total mental effort required to use an interface. Overloaded users make mistakes, get frustrated, and leave. This reference helps identify and fix cognitive overload.
-
----
-
-#### Three Types of Cognitive Load
-
-##### Intrinsic Load: The Task Itself
-Complexity inherent to what the user is trying to do. You can't eliminate this, but you can structure it.
-
-**Manage it by**:
-- Breaking complex tasks into discrete steps
-- Providing scaffolding (templates, defaults, examples)
-- Progressive disclosure: show what's needed now, hide the rest
-- Grouping related decisions together
-
-##### Extraneous Load: Bad Design
-Mental effort caused by poor design choices. **Eliminate this ruthlessly.** It's pure waste.
-
-**Common sources**:
-- Confusing navigation that requires mental mapping
-- Unclear labels that force users to guess meaning
-- Visual clutter competing for attention
-- Inconsistent patterns that prevent learning
-- Unnecessary steps between user intent and result
-
-##### Germane Load: Learning Effort
-Mental effort spent building understanding. This is *good* cognitive load; it leads to mastery.
-
-**Support it by**:
-- Progressive disclosure that reveals complexity gradually
-- Consistent patterns that reward learning
-- Feedback that confirms correct understanding
-- Onboarding that teaches through action, not walls of text
+Carga cognitiva é o esforço mental total necessário para usar uma interface. Usuários sobrecarregados erram, se frustram e vão embora. Esta referência ajuda a identificar e corrigir sobrecarga cognitiva.
 
 ---
 
-#### Cognitive Load Checklist
+#### Três tipos de carga cognitiva
 
-Evaluate the interface against these 8 items:
+##### Carga intrínseca: a tarefa em si
+Complexidade inerente ao que o usuário está tentando fazer. Você não consegue eliminar isso, mas pode estruturar.
 
-- [ ] **Single focus**: Can the user complete their primary task without distraction from competing elements?
-- [ ] **Chunking**: Is information presented in digestible groups (≤4 items per group)?
-- [ ] **Grouping**: Are related items visually grouped together (proximity, borders, shared background)?
-- [ ] **Visual hierarchy**: Is it immediately clear what's most important on the screen?
-- [ ] **One thing at a time**: Can the user focus on a single decision before moving to the next?
-- [ ] **Minimal choices**: Are decisions simplified (≤4 visible options at any decision point)?
-- [ ] **Working memory**: Does the user need to remember information from a previous screen to act on the current one?
-- [ ] **Progressive disclosure**: Is complexity revealed only when the user needs it?
+**Como gerenciar**:
+- Quebrar tarefas complexas em passos discretos
+- Oferecer andaimes (templates, padrões, exemplos)
+- Revelação progressiva: mostrar o que é necessário agora, esconder o resto
+- Agrupar decisões relacionadas
 
-**Scoring**: Count the failed items. 0–1 failures = low cognitive load (good). 2–3 = moderate (address soon). 4+ = high cognitive load (critical fix needed).
+##### Carga extrínseca: design ruim
+Esforço mental causado por escolhas ruins de design. **Elimine isso sem dó.** É puro desperdício.
 
----
+**Fontes comuns**:
+- Navegação confusa que exige mapeamento mental
+- Rótulos pouco claros que obrigam o usuário a adivinhar o sentido
+- Poluição visual competindo por atenção
+- Padrões inconsistentes que impedem o aprendizado
+- Passos desnecessários entre a intenção do usuário e o resultado
 
-#### The Working Memory Rule
+##### Carga pertinente: esforço de aprendizado
+Esforço mental gasto construindo entendimento. É carga cognitiva *boa*; leva ao domínio.
 
-**Humans can hold ≤4 items in working memory at once** (Miller's Law revised by Cowan, 2001).
-
-At any decision point, count the number of distinct options, actions, or pieces of information a user must simultaneously consider:
-- **≤4 items**: Within working memory limits, manageable
-- **5–7 items**: Pushing the boundary; consider grouping or progressive disclosure
-- **8+ items**: Overloaded; users will skip, misclick, or abandon
-
-**Practical applications**:
-- Action buttons: 1 primary, 1–2 secondary, group the rest in a menu
-- Navigation menus: ≤5 top-level items (group the rest under clear categories)
-- Long-form articles: one reading path; gather related links into a single block at the end instead of scattering them mid-flow
-- Documentation sidebars: ≤4 sibling choices visible per level before grouping kicks in
-- Portfolio and gallery indexes: one decision per screen (which piece to open), not filter, sort, and tag controls all at once
+**Como apoiar**:
+- Revelação progressiva que mostra a complexidade aos poucos
+- Padrões consistentes que recompensam o aprendizado
+- Feedback que confirma o entendimento correto
+- Onboarding que ensina pela ação, não por paredes de texto
 
 ---
 
-#### Common Cognitive Load Violations
+#### Checklist de Carga Cognitiva
 
-##### 1. The Wall of Options
-**Problem**: Presenting 10+ choices at once with no hierarchy.
-**Fix**: Group into categories, highlight recommended, use progressive disclosure.
+Avalie a interface contra estes 8 itens:
 
-##### 2. The Memory Bridge
-**Problem**: User must remember info from step 1 to complete step 3.
-**Fix**: Keep relevant context visible, or repeat it where it's needed.
+- [ ] **Foco único**: o usuário consegue concluir a tarefa principal sem distração de elementos concorrentes?
+- [ ] **Agrupamento (chunking)**: a informação é apresentada em grupos digeríveis (≤4 itens por grupo)?
+- [ ] **Agrupamento visual**: itens relacionados estão agrupados visualmente (proximidade, bordas, fundo compartilhado)?
+- [ ] **Hierarquia visual**: fica claro de imediato o que é mais importante na tela?
+- [ ] **Uma coisa por vez**: o usuário consegue focar em uma única decisão antes de passar para a próxima?
+- [ ] **Escolhas mínimas**: as decisões estão simplificadas (≤4 opções visíveis em qualquer ponto de decisão)?
+- [ ] **Memória de trabalho**: o usuário precisa lembrar informação de uma tela anterior para agir na atual?
+- [ ] **Revelação progressiva**: a complexidade só aparece quando o usuário precisa dela?
 
-##### 3. The Hidden Navigation
-**Problem**: User must build a mental map of where things are.
-**Fix**: Always show current location (breadcrumbs, active states, progress indicators).
-
-##### 4. The Jargon Barrier
-**Problem**: Technical or domain language forces translation effort.
-**Fix**: Use plain language. If domain terms are unavoidable, define them inline.
-
-##### 5. The Visual Noise Floor
-**Problem**: Every element has the same visual weight; nothing stands out.
-**Fix**: Establish clear hierarchy: one primary element, 2–3 secondary, everything else muted.
-
-##### 6. The Inconsistent Pattern
-**Problem**: Similar actions work differently in different places.
-**Fix**: Standardize interaction patterns. Same type of action = same type of UI.
-
-##### 7. The Multi-Task Demand
-**Problem**: Interface requires processing multiple simultaneous inputs (reading + deciding + navigating).
-**Fix**: Sequence the steps. Let the user do one thing at a time.
-
-##### 8. The Context Switch
-**Problem**: User must jump between screens/tabs/modals to gather info for a single decision.
-**Fix**: Co-locate the information needed for each decision. Reduce back-and-forth.
-
-### Heuristics Scoring Guide
-
-Score each of Nielsen's 10 Usability Heuristics on a 0–4 scale. Be honest: a 4 means genuinely excellent, not "good enough."
-
-#### Nielsen's 10 Heuristics
-
-##### 1. Visibility of System Status
-
-Keep users informed about what's happening through timely, appropriate feedback.
-
-**Check for**:
-- Loading indicators during async operations
-- Confirmation of user actions (save, submit, delete)
-- Progress indicators for multi-step processes
-- Current location in navigation (breadcrumbs, active states)
-- Form validation feedback (inline, not just on submit)
-
-**Scoring**:
-| Score | Criteria |
-|-------|----------|
-| 0 | No feedback; user is guessing what happened |
-| 1 | Rare feedback; most actions produce no visible response |
-| 2 | Partial; some states communicated, major gaps remain |
-| 3 | Good; most operations give clear feedback, minor gaps |
-| 4 | Excellent; every action confirms, progress is always visible |
-
-##### 2. Match Between System and Real World
-
-Speak the user's language. Follow real-world conventions. Information appears in natural, logical order.
-
-**Check for**:
-- Familiar terminology (no unexplained jargon)
-- Logical information order matching user expectations
-- Recognizable icons and metaphors
-- Domain-appropriate language for the target audience
-- Natural reading flow (left-to-right, top-to-bottom priority)
-
-**Scoring**:
-| Score | Criteria |
-|-------|----------|
-| 0 | Pure tech jargon, alien to users |
-| 1 | Mostly confusing; requires domain expertise to navigate |
-| 2 | Mixed; some plain language, some jargon leaks through |
-| 3 | Mostly natural; occasional term needs context |
-| 4 | Speaks the user's language fluently throughout |
-
-##### 3. User Control and Freedom
-
-Users need a clear "emergency exit" from unwanted states without extended dialogue.
-
-**Check for**:
-- Undo/redo functionality
-- Cancel buttons on forms and modals
-- Clear navigation back to safety (home, previous)
-- Easy way to clear filters, search, selections
-- Escape from long or multi-step processes
-
-**Scoring**:
-| Score | Criteria |
-|-------|----------|
-| 0 | Users get trapped; no way out without refreshing |
-| 1 | Difficult exits; must find obscure paths to escape |
-| 2 | Some exits; main flows have escape, edge cases don't |
-| 3 | Good control; users can exit and undo most actions |
-| 4 | Full control; undo, cancel, back, and escape everywhere |
-
-##### 4. Consistency and Standards
-
-Users shouldn't wonder whether different words, situations, or actions mean the same thing.
-
-**Check for**:
-- Consistent terminology throughout the interface
-- Same actions produce same results everywhere
-- Platform conventions followed (standard UI patterns)
-- Visual consistency (colors, typography, spacing, components)
-- Consistent interaction patterns (same gesture = same behavior)
-
-**Scoring**:
-| Score | Criteria |
-|-------|----------|
-| 0 | Inconsistent everywhere; feels like different products stitched together |
-| 1 | Many inconsistencies; similar things look/behave differently |
-| 2 | Partially consistent; main flows match, details diverge |
-| 3 | Mostly consistent; occasional deviation, nothing confusing |
-| 4 | Fully consistent; cohesive system, predictable behavior |
-
-##### 5. Error Prevention
-
-Better than good error messages is a design that prevents problems in the first place.
-
-**Check for**:
-- Confirmation before destructive actions (delete, overwrite)
-- Constraints preventing invalid input (date pickers, dropdowns)
-- Smart defaults that reduce errors
-- Clear labels that prevent misunderstanding
-- Autosave and draft recovery
-
-**Scoring**:
-| Score | Criteria |
-|-------|----------|
-| 0 | Errors easy to make; no guardrails anywhere |
-| 1 | Few safeguards; some inputs validated, most aren't |
-| 2 | Partial prevention; common errors caught, edge cases slip |
-| 3 | Good prevention; most error paths blocked proactively |
-| 4 | Excellent; errors nearly impossible through smart constraints |
-
-##### 6. Recognition Rather Than Recall
-
-Minimize memory load. Make objects, actions, and options visible or easily retrievable.
-
-**Check for**:
-- Visible options (not buried in hidden menus)
-- Contextual help when needed (tooltips, inline hints)
-- Recent items and history
-- Autocomplete and suggestions
-- Labels on icons (not icon-only navigation)
-
-**Scoring**:
-| Score | Criteria |
-|-------|----------|
-| 0 | Heavy memorization; users must remember paths and commands |
-| 1 | Mostly recall; many hidden features, few visible cues |
-| 2 | Some aids; main actions visible, secondary features hidden |
-| 3 | Good recognition; most things discoverable, few memory demands |
-| 4 | Everything discoverable; users never need to memorize |
-
-##### 7. Flexibility and Efficiency of Use
-
-Accelerators, invisible to novices, speed up expert interaction.
-
-**Check for**:
-- Keyboard shortcuts for common actions
-- Customizable interface elements
-- Recent items and favorites
-- Bulk/batch actions
-- Power user features that don't complicate the basics
-
-**Scoring**:
-| Score | Criteria |
-|-------|----------|
-| 0 | One rigid path; no shortcuts or alternatives |
-| 1 | Limited flexibility; few alternatives to the main path |
-| 2 | Some shortcuts; basic keyboard support, limited bulk actions |
-| 3 | Good accelerators; keyboard nav, some customization |
-| 4 | Highly flexible; multiple paths, power features, customizable |
-
-##### 8. Aesthetic and Minimalist Design
-
-Interfaces should not contain irrelevant or rarely needed information. Every element should serve a purpose.
-
-**Check for**:
-- Only necessary information visible at each step
-- Clear visual hierarchy directing attention
-- Purposeful use of color and emphasis
-- No decorative clutter competing for attention
-- Focused, uncluttered layouts
-
-**Scoring**:
-| Score | Criteria |
-|-------|----------|
-| 0 | Overwhelming; everything competes for attention equally |
-| 1 | Cluttered; too much noise, hard to find what matters |
-| 2 | Some clutter; main content clear, periphery noisy |
-| 3 | Mostly clean; focused design, minor visual noise |
-| 4 | Perfectly minimal; every element earns its pixel |
-
-##### 9. Help Users Recognize, Diagnose, and Recover from Errors
-
-Error messages should use plain language, precisely indicate the problem, and constructively suggest a solution.
-
-**Check for**:
-- Plain language error messages (no error codes for users)
-- Specific problem identification ("Email is missing @" not "Invalid input")
-- Actionable recovery suggestions
-- Errors displayed near the source of the problem
-- Non-blocking error handling (don't wipe the form)
-
-**Scoring**:
-| Score | Criteria |
-|-------|----------|
-| 0 | Cryptic errors; codes, jargon, or no message at all |
-| 1 | Vague errors; "Something went wrong" with no guidance |
-| 2 | Clear but unhelpful; names the problem but not the fix |
-| 3 | Clear with suggestions; identifies problem and offers next steps |
-| 4 | Perfect recovery; pinpoints issue, suggests fix, preserves user work |
-
-##### 10. Help and Documentation
-
-Even if the system is usable without docs, help should be easy to find, task-focused, and concise.
-
-**Check for**:
-- Searchable help or documentation
-- Contextual help (tooltips, inline hints, guided tours)
-- Task-focused organization (not feature-organized)
-- Concise, scannable content
-- Easy access without leaving current context
-
-**Scoring**:
-| Score | Criteria |
-|-------|----------|
-| 0 | No help available anywhere |
-| 1 | Help exists but hard to find or irrelevant |
-| 2 | Basic help; FAQ or docs exist, not contextual |
-| 3 | Good documentation; searchable, mostly task-focused |
-| 4 | Excellent contextual help; right info at the right moment |
-
-### Persona-Based Design Testing
-
-Test the interface through the eyes of 5 distinct user archetypes. Each persona exposes different failure modes that a single "design director" perspective would miss.
-
-**How to use**: Select 2–3 personas most relevant to the interface being critiqued. Walk through the primary user action as each persona. Report specific red flags, not generic concerns.
+**Pontuação**: conte os itens que falharam. 0–1 falhas = carga cognitiva baixa (bom). 2–3 = moderada (resolva em breve). 4+ = carga cognitiva alta (correção crítica necessária).
 
 ---
 
-#### 1. Impatient Power User: "Alex"
+#### A regra da memória de trabalho
 
+**Humanos conseguem manter ≤4 itens na memória de trabalho ao mesmo tempo** (Lei de Miller revisada por Cowan, 2001).
 
-**Profile**: Expert with similar products. Expects efficiency, hates hand-holding. Will find shortcuts or leave.
+Em qualquer ponto de decisão, conte quantas opções, ações ou informações distintas o usuário precisa considerar simultaneamente:
+- **≤4 itens**: dentro dos limites da memória de trabalho, gerenciável
+- **5–7 itens**: forçando o limite; considere agrupar ou usar revelação progressiva
+- **8+ itens**: sobrecarregado; usuários vão pular, clicar errado ou abandonar
 
-**Behaviors**:
-- Skips all onboarding and instructions
-- Looks for keyboard shortcuts immediately
-- Tries to bulk-select, batch-edit, and automate
-- Gets frustrated by required steps that feel unnecessary
-- Abandons if anything feels slow or patronizing
-
-**Test Questions**:
-- Can Alex complete the core task in under 60 seconds?
-- Are there keyboard shortcuts for common actions?
-- Can onboarding be skipped entirely?
-- Do modals have keyboard dismiss (Esc)?
-- Is there a "power user" path (shortcuts, bulk actions)?
-
-**Red Flags** (report these specifically):
-- Forced tutorials or unskippable onboarding
-- No keyboard navigation for primary actions
-- Slow animations that can't be skipped
-- One-item-at-a-time workflows where batch would be natural
-- Redundant confirmation steps for low-risk actions
+**Aplicações práticas**:
+- Botões de ação: 1 primário, 1–2 secundários, agrupe o resto em um menu
+- Menus de navegação: ≤5 itens de primeiro nível (agrupe o resto em categorias claras)
+- Artigos longos: um único caminho de leitura; reúna links relacionados em um único bloco no final em vez de espalhá-los no meio do fluxo
+- Sidebars de documentação: ≤4 escolhas irmãs visíveis por nível antes de começar a agrupar
+- Índices de portfólio e galeria: uma decisão por tela (qual trabalho abrir), não controles de filtro, ordenação e tags tudo ao mesmo tempo
 
 ---
 
-#### 2. Confused First-Timer: "Jordan"
+#### Violações comuns de carga cognitiva
 
-**Profile**: Never used this type of product. Needs guidance at every step. Will abandon rather than figure it out.
+##### 1. A parede de opções
+**Problema**: apresentar 10+ escolhas de uma vez sem hierarquia.
+**Conserto**: agrupe em categorias, destaque a recomendada, use revelação progressiva.
 
-**Behaviors**:
-- Reads all instructions carefully
-- Hesitates before clicking anything unfamiliar
-- Looks for help or support constantly
-- Misunderstands jargon and abbreviations
-- Takes the most literal interpretation of any label
+##### 2. A ponte de memória
+**Problema**: o usuário precisa lembrar informação do passo 1 para concluir o passo 3.
+**Conserto**: mantenha o contexto relevante visível ou repita onde for necessário.
 
-**Test Questions**:
-- Is the first action obviously clear within 5 seconds?
-- Are all icons labeled with text?
-- Is there contextual help at decision points?
-- Does terminology assume prior knowledge?
-- Is there a clear "back" or "undo" at every step?
+##### 3. A navegação escondida
+**Problema**: o usuário precisa construir um mapa mental de onde as coisas estão.
+**Conserto**: sempre mostre a localização atual (breadcrumbs, estados ativos, indicadores de progresso).
 
-**Red Flags** (report these specifically):
-- Icon-only navigation with no labels
-- Technical jargon without explanation
-- No visible help option or guidance
-- Ambiguous next steps after completing an action
-- No confirmation that an action succeeded
+##### 4. A barreira de jargão
+**Problema**: linguagem técnica ou de domínio força esforço de tradução.
+**Conserto**: use linguagem simples. Se termos de domínio forem inevitáveis, defina-os inline.
+
+##### 5. O piso de ruído visual
+**Problema**: todo elemento tem o mesmo peso visual; nada se destaca.
+**Conserto**: estabeleça hierarquia clara: um elemento primário, 2–3 secundários, todo o resto contido.
+
+##### 6. O padrão inconsistente
+**Problema**: ações semelhantes funcionam de jeitos diferentes em lugares diferentes.
+**Conserto**: padronize os padrões de interação. Mesmo tipo de ação = mesmo tipo de UI.
+
+##### 7. A demanda multitarefa
+**Problema**: a interface exige processar múltiplas entradas simultâneas (ler + decidir + navegar).
+**Conserto**: sequencie os passos. Deixe o usuário fazer uma coisa de cada vez.
+
+##### 8. A troca de contexto
+**Problema**: o usuário precisa pular entre telas/abas/modais para reunir informação para uma única decisão.
+**Conserto**: reúna no mesmo lugar a informação necessária para cada decisão. Reduza o vai e vem.
+
+### Guia de Pontuação das Heurísticas
+
+Pontue cada uma das 10 Heurísticas de Usabilidade de Nielsen em uma escala de 0–4. Seja honesto: 4 significa genuinamente excelente, não "bom o bastante".
+
+#### As 10 Heurísticas de Nielsen
+
+##### 1. Visibilidade do status do sistema
+
+Mantenha os usuários informados sobre o que está acontecendo por meio de feedback oportuno e apropriado.
+
+**Verifique**:
+- Indicadores de carregamento durante operações assíncronas
+- Confirmação de ações do usuário (salvar, enviar, excluir)
+- Indicadores de progresso para processos em múltiplas etapas
+- Localização atual na navegação (breadcrumbs, estados ativos)
+- Feedback de validação de formulário (inline, não só no envio)
+
+**Pontuação**:
+| Nota | Critério |
+|-------|----------|
+| 0 | Sem feedback; usuário fica adivinhando o que aconteceu |
+| 1 | Feedback raro; a maioria das ações não produz resposta visível |
+| 2 | Parcial; alguns estados são comunicados, restam lacunas grandes |
+| 3 | Bom; a maioria das operações dá feedback claro, lacunas pequenas |
+| 4 | Excelente; toda ação confirma, progresso está sempre visível |
+
+##### 2. Correspondência entre sistema e mundo real
+
+Fale a linguagem do usuário. Siga convenções do mundo real. A informação aparece em ordem natural e lógica.
+
+**Verifique**:
+- Terminologia familiar (sem jargão sem explicação)
+- Ordem lógica das informações alinhada às expectativas do usuário
+- Ícones e metáforas reconhecíveis
+- Linguagem adequada ao domínio do público-alvo
+- Fluxo natural de leitura (prioridade esquerda-direita, cima-baixo)
+
+**Pontuação**:
+| Nota | Critério |
+|-------|----------|
+| 0 | Puro jargão técnico, estranho aos usuários |
+| 1 | Majoritariamente confuso; exige conhecimento de domínio para navegar |
+| 2 | Misto; alguma linguagem simples, algum jargão vaza |
+| 3 | Majoritariamente natural; termo ocasional precisa de contexto |
+| 4 | Fala a linguagem do usuário com fluência do início ao fim |
+
+##### 3. Controle e liberdade do usuário
+
+Usuários precisam de uma "saída de emergência" clara para sair de estados indesejados sem diálogos longos.
+
+**Verifique**:
+- Funcionalidade de desfazer/refazer
+- Botões de cancelar em formulários e modais
+- Navegação clara de volta à segurança (início, anterior)
+- Jeito fácil de limpar filtros, busca, seleções
+- Saída de processos longos ou em múltiplas etapas
+
+**Pontuação**:
+| Nota | Critério |
+|-------|----------|
+| 0 | Usuários ficam presos; não há como sair sem recarregar |
+| 1 | Saídas difíceis; precisa achar caminhos obscuros para escapar |
+| 2 | Algumas saídas; fluxos principais têm escape, edge cases não |
+| 3 | Bom controle; usuários conseguem sair e desfazer a maioria das ações |
+| 4 | Controle total; desfazer, cancelar, voltar e sair em todo lugar |
+
+##### 4. Consistência e padrões
+
+Usuários não deveriam ter dúvida se palavras, situações ou ações diferentes significam a mesma coisa.
+
+**Verifique**:
+- Terminologia consistente por toda a interface
+- Mesmas ações produzem mesmos resultados em todo lugar
+- Convenções da plataforma seguidas (padrões usuais de UI)
+- Consistência visual (cores, tipografia, espaçamento, componentes)
+- Padrões de interação consistentes (mesmo gesto = mesmo comportamento)
+
+**Pontuação**:
+| Nota | Critério |
+|-------|----------|
+| 0 | Inconsistente em tudo; parece vários produtos costurados juntos |
+| 1 | Muitas inconsistências; coisas parecidas têm aparência/comportamento diferente |
+| 2 | Parcialmente consistente; fluxos principais batem, detalhes divergem |
+| 3 | Majoritariamente consistente; desvio ocasional, nada confuso |
+| 4 | Totalmente consistente; sistema coeso, comportamento previsível |
+
+##### 5. Prevenção de erros
+
+Melhor do que boas mensagens de erro é um design que evita problemas desde o início.
+
+**Verifique**:
+- Confirmação antes de ações destrutivas (excluir, sobrescrever)
+- Restrições que impedem entrada inválida (seletores de data, dropdowns)
+- Padrões inteligentes que reduzem erros
+- Rótulos claros que evitam mal-entendidos
+- Salvamento automático e recuperação de rascunho
+
+**Pontuação**:
+| Nota | Critério |
+|-------|----------|
+| 0 | Fácil de errar; nenhuma proteção em lugar nenhum |
+| 1 | Poucas salvaguardas; algumas entradas validadas, a maioria não |
+| 2 | Prevenção parcial; erros comuns são pegos, edge cases escapam |
+| 3 | Boa prevenção; a maioria dos caminhos de erro bloqueada proativamente |
+| 4 | Excelente; erros quase impossíveis graças a restrições inteligentes |
+
+##### 6. Reconhecimento em vez de memorização
+
+Minimize a carga de memória. Torne objetos, ações e opções visíveis ou facilmente recuperáveis.
+
+**Verifique**:
+- Opções visíveis (não enterradas em menus escondidos)
+- Ajuda contextual quando necessária (tooltips, dicas inline)
+- Itens recentes e histórico
+- Autocomplete e sugestões
+- Rótulos nos ícones (não navegação só com ícone)
+
+**Pontuação**:
+| Nota | Critério |
+|-------|----------|
+| 0 | Memorização pesada; usuários precisam decorar caminhos e comandos |
+| 1 | Quase tudo na memória; muitos recursos escondidos, poucas pistas visíveis |
+| 2 | Algumas ajudas; ações principais visíveis, recursos secundários escondidos |
+| 3 | Bom reconhecimento; maioria descobrível, pouca exigência de memória |
+| 4 | Tudo descobrível; usuários nunca precisam memorizar |
+
+##### 7. Flexibilidade e eficiência de uso
+
+Aceleradores, invisíveis para iniciantes, aceleram a interação de especialistas.
+
+**Verifique**:
+- Atalhos de teclado para ações comuns
+- Elementos de interface personalizáveis
+- Itens recentes e favoritos
+- Ações em lote
+- Recursos de power user que não complicam o básico
+
+**Pontuação**:
+| Nota | Critério |
+|-------|----------|
+| 0 | Um caminho rígido; sem atalhos nem alternativas |
+| 1 | Flexibilidade limitada; poucas alternativas ao caminho principal |
+| 2 | Alguns atalhos; suporte básico de teclado, ações em lote limitadas |
+| 3 | Bons aceleradores; navegação por teclado, alguma personalização |
+| 4 | Altamente flexível; múltiplos caminhos, recursos avançados, personalizável |
+
+##### 8. Estética e design minimalista
+
+Interfaces não devem conter informação irrelevante ou raramente necessária. Cada elemento precisa cumprir um propósito.
+
+**Verifique**:
+- Apenas a informação necessária visível em cada etapa
+- Hierarquia visual clara direcionando a atenção
+- Uso intencional de cor e ênfase
+- Sem poluição decorativa competindo por atenção
+- Layouts focados e limpos
+
+**Pontuação**:
+| Nota | Critério |
+|-------|----------|
+| 0 | Avassalador; tudo compete por atenção igualmente |
+| 1 | Poluído; ruído demais, difícil achar o que importa |
+| 2 | Alguma poluição; conteúdo principal claro, periferia barulhenta |
+| 3 | Quase tudo limpo; design focado, pequeno ruído visual |
+| 4 | Perfeitamente minimalista; cada elemento merece seu pixel |
+
+##### 9. Ajudar usuários a reconhecer, diagnosticar e se recuperar de erros
+
+Mensagens de erro devem usar linguagem simples, indicar o problema com precisão e sugerir uma solução construtiva.
+
+**Verifique**:
+- Mensagens de erro em linguagem simples (sem códigos de erro para usuários)
+- Identificação específica do problema ("Falta @ no e-mail", não "Entrada inválida")
+- Sugestões acionáveis de recuperação
+- Erros exibidos perto da origem do problema
+- Tratamento de erro não bloqueante (não apagar o formulário)
+
+**Pontuação**:
+| Nota | Critério |
+|-------|----------|
+| 0 | Erros crípticos; códigos, jargão ou nenhuma mensagem |
+| 1 | Erros vagos; "Algo deu errado" sem orientação |
+| 2 | Claro mas pouco útil; nomeia o problema, não o conserto |
+| 3 | Claro com sugestões; identifica o problema e oferece próximos passos |
+| 4 | Recuperação perfeita; aponta o erro, sugere o conserto, preserva o trabalho do usuário |
+
+##### 10. Ajuda e documentação
+
+Mesmo que o sistema seja usável sem documentação, a ajuda deve ser fácil de achar, focada em tarefas e concisa.
+
+**Verifique**:
+- Ajuda ou documentação pesquisável
+- Ajuda contextual (tooltips, dicas inline, tours guiados)
+- Organização focada em tarefas (não organizada por features)
+- Conteúdo conciso e escaneável
+- Acesso fácil sem sair do contexto atual
+
+**Pontuação**:
+| Nota | Critério |
+|-------|----------|
+| 0 | Nenhuma ajuda disponível em lugar nenhum |
+| 1 | Ajuda existe, mas é difícil de achar ou irrelevante |
+| 2 | Ajuda básica; existe FAQ ou docs, sem contexto |
+| 3 | Boa documentação; pesquisável, majoritariamente focada em tarefas |
+| 4 | Excelente ajuda contextual; informação certa na hora certa |
+
+### Testes de design baseados em personas
+
+Teste a interface pelos olhos de 5 arquétipos distintos de usuários. Cada persona expõe modos de falha diferentes que uma única perspectiva de "diretor de design" deixaria passar.
+
+**Como usar**: selecione 2–3 personas mais relevantes para a interface em crítica. Percorra a ação principal como cada persona. Reporte sinais de alerta específicos, não preocupações genéricas.
 
 ---
 
-#### 3. Accessibility-Dependent User: "Sam"
+#### 1. Power User Impaciente: "Alex"
 
-**Profile**: Uses screen reader (VoiceOver/NVDA), keyboard-only navigation. May have low vision, motor impairment, or cognitive differences.
 
-**Behaviors**:
-- Tabs through the interface linearly
-- Relies on ARIA labels and heading structure
-- Cannot see hover states or visual-only indicators
-- Needs adequate color contrast (4.5:1 minimum)
-- May use browser zoom up to 200%
+**Perfil**: Especialista em produtos parecidos. Espera eficiência, odeia ser carregado no colo. Vai achar atalhos ou sair.
 
-**Test Questions**:
-- Can the entire primary flow be completed keyboard-only?
-- Are all interactive elements focusable with visible focus indicators?
-- Do images have meaningful alt text?
-- Is color contrast WCAG AA compliant (4.5:1 for text)?
-- Does the screen reader announce state changes (loading, success, errors)?
+**Comportamentos**:
+- Pula todo onboarding e instruções
+- Procura atalhos de teclado imediatamente
+- Tenta selecionar em massa, editar em lote e automatizar
+- Se frustra com passos obrigatórios que parecem desnecessários
+- Abandona se qualquer coisa parecer lenta ou condescendente
 
-**Red Flags** (report these specifically):
-- Click-only interactions with no keyboard alternative
-- Missing or invisible focus indicators
-- Meaning conveyed by color alone (red = error, green = success)
-- Unlabeled form fields or buttons
-- Time-limited actions without extension option
-- Custom components that break screen reader flow
+**Perguntas de teste**:
+- Alex consegue concluir a tarefa central em menos de 60 segundos?
+- Existem atalhos de teclado para ações comuns?
+- O onboarding pode ser pulado por completo?
+- Modais fecham pelo teclado (Esc)?
+- Existe um caminho de "power user" (atalhos, ações em lote)?
 
----
-
-#### 4. Deliberate Stress Tester: "Riley"
-
-**Profile**: Methodical user who pushes interfaces beyond the happy path. Tests edge cases, tries unexpected inputs, and probes for gaps in the experience.
-
-**Behaviors**:
-- Tests edge cases intentionally (empty states, long strings, special characters)
-- Submits forms with unexpected data (emoji, RTL text, very long values)
-- Tries to break workflows by navigating backwards, refreshing mid-flow, or opening in multiple tabs
-- Looks for inconsistencies between what the UI promises and what actually happens
-- Documents problems methodically
-
-**Test Questions**:
-- What happens at the edges (0 items, 1000 items, very long text)?
-- Do error states recover gracefully or leave the UI in a broken state?
-- What happens on refresh mid-workflow? Is state preserved?
-- Are there features that appear to work but produce broken results?
-- How does the UI handle unexpected input (emoji, special chars, paste from Excel)?
-
-**Red Flags** (report these specifically):
-- Features that appear to work but silently fail or produce wrong results
-- Error handling that exposes technical details or leaves UI in a broken state
-- Empty states that show nothing useful ("No results" with no guidance)
-- Workflows that lose user data on refresh or navigation
-- Inconsistent behavior between similar interactions in different parts of the UI
+**Sinais de alerta** (reporte estes especificamente):
+- Tutoriais forçados ou onboarding impossível de pular
+- Sem navegação por teclado para ações principais
+- Animações lentas que não podem ser puladas
+- Fluxos um-item-por-vez onde lote seria natural
+- Etapas redundantes de confirmação para ações de baixo risco
 
 ---
 
-#### 5. Distracted Mobile User: "Casey"
+#### 2. Iniciante Confuso: "Jordan"
 
-**Profile**: Using phone one-handed on the go. Frequently interrupted. Possibly on a slow connection.
+**Perfil**: Nunca usou esse tipo de produto. Precisa de orientação em cada passo. Vai abandonar em vez de tentar decifrar.
 
-**Behaviors**:
-- Uses thumb only; prefers bottom-of-screen actions
-- Gets interrupted mid-flow and returns later
-- Switches between apps frequently
-- Has limited attention span and low patience
-- Types as little as possible, prefers taps and selections
+**Comportamentos**:
+- Lê todas as instruções com cuidado
+- Hesita antes de clicar em qualquer coisa desconhecida
+- Procura ajuda ou suporte o tempo todo
+- Interpreta mal jargões e abreviações
+- Leva qualquer rótulo ao pé da letra
 
-**Test Questions**:
-- Are primary actions in the thumb zone (bottom half of screen)?
-- Is state preserved if the user leaves and returns?
-- Does it work on slow connections (3G)?
-- Can forms use autocomplete and smart defaults?
-- Are touch targets at least 44×44pt?
+**Perguntas de teste**:
+- A primeira ação fica óbvia em até 5 segundos?
+- Todos os ícones têm rótulo em texto?
+- Há ajuda contextual nos pontos de decisão?
+- A terminologia pressupõe conhecimento prévio?
+- Existe um "voltar" ou "desfazer" claro em cada passo?
 
-**Red Flags** (report these specifically):
-- Important actions positioned at the top of the screen (unreachable by thumb)
-- No state persistence; progress lost on tab switch or interruption
-- Large text inputs required where selection would work
-- Heavy assets loading on every page (no lazy loading)
-- Tiny tap targets or targets too close together
+**Sinais de alerta** (reporte estes especificamente):
+- Navegação só com ícones sem rótulos
+- Jargão técnico sem explicação
+- Nenhuma opção visível de ajuda ou orientação
+- Próximos passos ambíguos após concluir uma ação
+- Nenhuma confirmação de que uma ação deu certo
 
 ---
 
-#### Selecting Personas
+#### 3. Usuário Dependente de Acessibilidade: "Sam"
 
-Choose personas based on the interface type:
+**Perfil**: Usa leitor de tela (VoiceOver/NVDA), navegação somente por teclado. Pode ter baixa visão, limitação motora ou diferenças cognitivas.
 
-| Interface Type | Primary Personas | Why |
+**Comportamentos**:
+- Navega pela interface com Tab linearmente
+- Depende de rótulos ARIA e estrutura de títulos
+- Não vê estados de hover nem indicadores puramente visuais
+- Precisa de contraste de cor adequado (mínimo 4.5:1)
+- Pode usar zoom do navegador até 200%
+
+**Perguntas de teste**:
+- Todo o fluxo principal pode ser concluído só no teclado?
+- Todos os elementos interativos recebem foco com indicadores visíveis?
+- Imagens têm alt text significativo?
+- O contraste de cor atende WCAG AA (4.5:1 para texto)?
+- O leitor de tela anuncia mudanças de estado (carregando, sucesso, erros)?
+
+**Sinais de alerta** (reporte estes especificamente):
+- Interações somente por clique sem alternativa no teclado
+- Indicadores de foco ausentes ou invisíveis
+- Sentido transmitido apenas por cor (vermelho = erro, verde = sucesso)
+- Campos de formulário ou botões sem rótulo
+- Ações com limite de tempo sem opção de estender
+- Componentes customizados que quebram o fluxo do leitor de tela
+
+---
+
+#### 4. Testador de Estresse Deliberado: "Riley"
+
+**Perfil**: Usuário metódico que empurra a interface além do caminho feliz. Testa edge cases, tenta entradas inesperadas e procura brechas na experiência.
+
+**Comportamentos**:
+- Testa edge cases de propósito (estados vazios, strings longas, caracteres especiais)
+- Envia formulários com dados inesperados (emoji, texto RTL, valores muito longos)
+- Tenta quebrar fluxos voltando no navegador, recarregando no meio do fluxo ou abrindo em várias abas
+- Procura inconsistências entre o que a UI promete e o que realmente acontece
+- Documenta problemas metodicamente
+
+**Perguntas de teste**:
+- O que acontece nos extremos (0 itens, 1000 itens, texto muito longo)?
+- Estados de erro se recuperam bem ou deixam a UI quebrada?
+- O que acontece ao recarregar no meio do fluxo? O estado é preservado?
+- Há recursos que parecem funcionar mas produzem resultados quebrados?
+- Como a UI lida com entrada inesperada (emoji, caracteres especiais, colar do Excel)?
+
+**Sinais de alerta** (reporte estes especificamente):
+- Recursos que parecem funcionar mas falham silenciosamente ou geram resultados errados
+- Tratamento de erro que expõe detalhes técnicos ou deixa a UI quebrada
+- Estados vazios que não mostram nada útil ("Sem resultados" sem orientação)
+- Fluxos que perdem dados do usuário ao recarregar ou navegar
+- Comportamento inconsistente entre interações semelhantes em partes diferentes da UI
+
+---
+
+#### 5. Usuário Mobile Distraído: "Casey"
+
+**Perfil**: Usando o celular com uma mão na rua. Frequentemente interrompido. Possivelmente em conexão lenta.
+
+**Comportamentos**:
+- Usa só o polegar; prefere ações na parte de baixo da tela
+- É interrompido no meio do fluxo e volta depois
+- Alterna entre apps com frequência
+- Tem pouca atenção e baixa paciência
+- Digita o mínimo possível, prefere toques e seleções
+
+**Perguntas de teste**:
+- As ações principais estão na zona do polegar (metade inferior da tela)?
+- O estado é preservado se o usuário sair e voltar?
+- Funciona em conexões lentas (3G)?
+- Formulários usam autocomplete e padrões inteligentes?
+- Alvos de toque têm pelo menos 44×44pt?
+
+**Sinais de alerta** (reporte estes especificamente):
+- Ações importantes posicionadas no topo da tela (fora do alcance do polegar)
+- Sem persistência de estado; progresso perdido ao trocar de aba ou ser interrompido
+- Campos longos de texto obrigatórios onde seleção resolveria
+- Assets pesados carregando em toda página (sem lazy loading)
+- Alvos de toque minúsculos ou próximos demais
+
+---
+
+#### Selecionando personas
+
+Escolha personas conforme o tipo de interface:
+
+| Tipo de interface | Personas principais | Por quê |
 |---------------|-----------------|-----|
-| Landing page / marketing | Jordan, Riley, Casey | First impressions, trust, mobile |
-| Dashboard / admin | Alex, Sam | Power users, accessibility |
-| E-commerce / checkout | Casey, Riley, Jordan | Mobile, edge cases, clarity |
-| Onboarding flow | Jordan, Casey | Confusion, interruption |
-| Data-heavy / analytics | Alex, Sam | Efficiency, keyboard nav |
-| Form-heavy / wizard | Jordan, Sam, Casey | Clarity, accessibility, mobile |
+| Landing page / marketing | Jordan, Riley, Casey | Primeiras impressões, confiança, mobile |
+| Dashboard / admin | Alex, Sam | Power users, acessibilidade |
+| E-commerce / checkout | Casey, Riley, Jordan | Mobile, edge cases, clareza |
+| Fluxo de onboarding | Jordan, Casey | Confusão, interrupção |
+| Dados pesados / analytics | Alex, Sam | Eficiência, navegação por teclado |
+| Formulários / wizard | Jordan, Sam, Casey | Clareza, acessibilidade, mobile |
 
 ---
 
-#### Project-Specific Personas
+#### Personas específicas do projeto
 
-If PRODUCT.md has a `## Users` section (written by `scripts/design-craft init`), derive 1–2 additional personas from it and from `## Brand Commitments`:
+Se PRODUCT.md tiver uma seção `## Users` (escrita por `scripts/design-craft init`), derive 1–2 personas adicionais a partir dela e de `## Brand Commitments`:
 
-1. Read the target audience description
-2. Identify the primary user archetype not covered by the 5 predefined personas
-3. Create a persona following this template:
+1. Leia a descrição do público-alvo
+2. Identifique o arquétipo principal de usuário não coberto pelas 5 personas predefinidas
+3. Crie uma persona seguindo este template:
 
 ```
-##### [Role]: "[Name]"
+##### [Papel]: "[Nome]"
 
-**Profile**: [2-3 key characteristics derived from PRODUCT.md]
+**Perfil**: [2-3 características principais derivadas do PRODUCT.md]
 
-**Behaviors**: [3-4 specific behaviors based on the described audience]
+**Comportamentos**: [3-4 comportamentos específicos baseados no público descrito]
 
-**Red Flags**: [3-4 things that would alienate this specific user type]
+**Sinais de alerta**: [3-4 coisas que afastariam esse tipo específico de usuário]
 ```
 
-Only generate project-specific personas when PRODUCT.md describes real users. Don't invent audience details; use the 5 predefined personas when no context exists.
+Gere personas específicas do projeto apenas quando PRODUCT.md descrever usuários reais. Não invente detalhes do público; use as 5 personas predefinidas quando não houver contexto.

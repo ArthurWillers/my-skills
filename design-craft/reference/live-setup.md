@@ -1,8 +1,8 @@
-One-time live-mode project setup. Loaded from [live.md](live.md) only when boot reports `config_missing` or `config_invalid`, when `configDrift` needs handling, or when the config lacks `cspChecked`.
+Configuração única do projeto para o modo live. Carregado a partir de [live.md](live.md) apenas quando o boot reporta `config_missing` ou `config_invalid`, quando `configDrift` precisa ser tratado ou quando a config não tem `cspChecked`.
 
-## Write the config
+## Escrever a config
 
-Create `.impeccable/live/config.json` (or the `path` boot reported):
+Crie `.impeccable/live/config.json` (ou o `path` reportado pelo boot):
 
 ```json
 {
@@ -14,11 +14,11 @@ Create `.impeccable/live/config.json` (or the `path` boot reported):
 }
 ```
 
-`files` lists literal paths or globs for the HTML files the browser actually loads (tracked or generated; `live-wrap` guards generated files separately). `exclude` (optional) omits matches such as email templates or fixtures. `cspChecked` records that CSP detection ran. Hard-excluded paths (`**/node_modules/**`, `**/.git/**`) cannot be overridden. Glob syntax uses project-root-relative forward slashes (`**` any segments, `*` within a segment, `?` one char).
+`files` lista caminhos literais ou globs dos arquivos HTML que o navegador realmente carrega (versionados ou gerados; `live-wrap` protege arquivos gerados separadamente). `exclude` (opcional) omite correspondências como templates de e-mail ou fixtures. `cspChecked` registra que a detecção de CSP já rodou. Caminhos excluídos de forma fixa (`**/node_modules/**`, `**/.git/**`) não podem ser sobrescritos. A sintaxe de glob usa barras normais relativas à raiz do projeto (`**` qualquer segmento, `*` dentro de um segmento, `?` um caractere).
 
 | Framework | `files` | `insertBefore` | `commentSyntax` |
 |-----------|---------|----------------|-----------------|
-| SPA with single shell (Vite / React / Plain HTML) | `["index.html"]` | `</body>` | `html` |
+| SPA com shell único (Vite / React / HTML simples) | `["index.html"]` | `</body>` | `html` |
 | Next.js (App Router) | `["app/layout.tsx"]` | `</body>` | `jsx` |
 | Next.js (Pages) | `["pages/_document.tsx"]` | `</body>` | `jsx` |
 | Nuxt | `["app.vue"]` | `</body>` | `html` |
@@ -26,46 +26,46 @@ Create `.impeccable/live/config.json` (or the `path` boot reported):
 | TanStack Router (SPA, Vite) | `["index.html"]` | `</body>` | `html` |
 | TanStack Start (SSR) | `["src/routes/__root.tsx"]` | `<Scripts` | `jsx` |
 | Astro | `[" <root layout .astro>"]` | `</body>` | `html` |
-| Multi-page (separate HTML per route) | `["public/**/*.html"]` glob over the served dir | `</body>` | `html` |
+| Multipágina (HTML separado por rota) | `["public/**/*.html"]` glob sobre o diretório servido | `</body>` | `html` |
 
-Pick an anchor present in every matched file (`</body>` or `insertAfter`). Prefer globs for multi-page sites. For generated pages, re-run `/design-craft live` after rebuilds (accept persists to true source via fallback).
+Escolha uma âncora presente em todos os arquivos correspondidos (`</body>` ou `insertAfter`). Prefira globs para sites multipágina. Para páginas geradas, rode `/design-craft live` novamente após rebuilds (o accept persiste na fonte real via fallback).
 
-**Framework adapters (auto-detected).** Every inject journals into `.impeccable/live/inject-journal.json` so subsequent inject or remove calls heal stale artifacts. For SSR shells (SvelteKit, Nuxt, TanStack Start), `impeccable live-inject` routes automatically to a dev-only adapter (`+layout.svelte` root component, `.client.ts` plugin, or `ImpeccableLiveRoot` in `__root`); `files` stays as a detection and CSP hint. Plain TanStack Router SPAs use the standard Vite path.
+**Adaptadores de framework (autodetectados).** Toda injeção é registrada em `.impeccable/live/inject-journal.json` para que chamadas seguintes de inject ou remove limpem artefatos obsoletos. Para shells SSR (SvelteKit, Nuxt, TanStack Start), `impeccable live-inject` roteia automaticamente para um adaptador exclusivo de dev (componente raiz `+layout.svelte`, plugin `.client.ts` ou `ImpeccableLiveRoot` em `__root`); `files` permanece como dica de detecção e CSP. SPAs simples com TanStack Router usam o caminho padrão do Vite.
 
-## Config drift
+## Deriva de config (config drift)
 
-Every boot scans common page roots (`public/`, `src/`, `app/`, `pages/`) for uncovered HTML files and reports them in `configDrift.orphans` (`null` when clean). Tell the user once per session and offer to add them or switch `files` to a glob; never auto-edit the config.
+Todo boot varre raízes comuns de páginas (`public/`, `src/`, `app/`, `pages/`) em busca de arquivos HTML descobertos e os reporta em `configDrift.orphans` (`null` quando limpo). Avise o usuário uma vez por sessão e ofereça adicioná-los ou trocar `files` para um glob; nunca edite a config automaticamente.
 
-## CSP detection (first-time only)
+## Detecção de CSP (apenas na primeira vez)
 
-Keep every CSP allowance development-only; never alter a deployed production CSP for localhost (see [live.md](live.md) for production inspection). Skip this section when `config.cspChecked === true`.
+Mantenha toda permissão de CSP restrita a desenvolvimento; nunca altere um CSP de produção em deploy para localhost (veja [live.md](live.md) para inspeção em produção). Pule esta seção quando `config.cspChecked === true`.
 
 ```bash
 scripts/design-craft detect-csp
 ```
 
-Output `{ shape, signals }` names the patch mechanism:
-- `null`: no CSP; write the config with `cspChecked: true` and stop.
-- `append-arrays`: structured directive arrays (monorepo `additionalScriptSrc`/`additionalConnectSrc`, SvelteKit `kit.csp.directives`, Nuxt `nuxt-security`).
-- `append-string`: literal CSP string (inline `next.config.*` `headers()`, Nuxt `routeRules`).
-- `middleware` / `meta-tag`: not auto-patched; show detected files, ask the user to allow `http://localhost:8400` in `script-src` and `connect-src` manually, then set `cspChecked: true`.
+A saída `{ shape, signals }` nomeia o mecanismo de patch:
+- `null`: sem CSP; escreva a config com `cspChecked: true` e pare.
+- `append-arrays`: arrays estruturados de diretivas (`additionalScriptSrc`/`additionalConnectSrc` em monorepo, SvelteKit `kit.csp.directives`, Nuxt `nuxt-security`).
+- `append-string`: string literal de CSP (`headers()` inline em `next.config.*`, Nuxt `routeRules`).
+- `middleware` / `meta-tag`: não recebe patch automático; mostre os arquivos detectados, peça ao usuário para liberar `http://localhost:8400` em `script-src` e `connect-src` manualmente e então defina `cspChecked: true`.
 
-### Consent prompt (use this phrasing)
+### Prompt de consentimento (use esta redação)
 
-> **CSP patch needed.** I detected a Content Security Policy in your project that blocks `http://localhost:8400`: the live picker won't load without an allowance. Here's the change I'd make:
+> **Patch de CSP necessário.** Detectei uma Content Security Policy no seu projeto que bloqueia `http://localhost:8400`: o seletor do modo live não vai carregar sem uma permissão. Esta é a alteração que eu faria:
 >
 > ```diff
 > [file: <patchTarget>]
 > [exact diff, 2-5 lines]
 > ```
 >
-> It's guarded by `NODE_ENV === "development"` so the extra entry only appears in dev and never reaches production. You can remove it any time by reverting this file. Apply? [y/n]
+> Ela fica protegida por `NODE_ENV === "development"`, então a entrada extra só aparece em dev e nunca vai para produção. Você pode removê-la quando quiser revertendo este arquivo. Aplicar? [y/n]
 
-On "no": skip patching, note that live needs a manual allowance, and still write `cspChecked: true`. On "yes": apply the matching patch below, then write `cspChecked: true`. If the first boot later binds a `serverPort` other than 8400, add that port to the same dev allowance before picking.
+Em "não": pule o patch, avise que o live precisa de permissão manual e ainda assim escreva `cspChecked: true`. Em "sim": aplique o patch correspondente abaixo e depois escreva `cspChecked: true`. Se o primeiro boot depois subir em uma `serverPort` diferente de 8400, adicione essa porta à mesma permissão de dev antes de selecionar elementos.
 
 ### append-arrays
 
-Declare near the top of the CSP config file and spread `...__impeccableLiveDev` into `script-src` and `connect-src` (if `__impeccableLiveDev` already exists, just set `cspChecked: true`):
+Declare perto do topo do arquivo de config de CSP e faça spread de `...__impeccableLiveDev` em `script-src` e `connect-src` (se `__impeccableLiveDev` já existir, apenas defina `cspChecked: true`):
 
 ```ts
 // Dev-only allowance so impeccable live mode can load. Guarded by NODE_ENV.
@@ -73,11 +73,11 @@ const __impeccableLiveDev =
   process.env.NODE_ENV === "development" ? ["http://localhost:8400"] : [];
 ```
 
-Targets: Next.js monorepo app `next.config.*` (`additionalScriptSrc` / `additionalConnectSrc`, never the shared helper), SvelteKit `svelte.config.js` (`kit.csp.directives['script-src']` / `['connect-src']`), and Nuxt `nuxt.config.*` (`security.headers.contentSecurityPolicy['script-src']` / `['connect-src']`).
+Alvos: `next.config.*` do app em monorepo Next.js (`additionalScriptSrc` / `additionalConnectSrc`, nunca o helper compartilhado), SvelteKit `svelte.config.js` (`kit.csp.directives['script-src']` / `['connect-src']`) e Nuxt `nuxt.config.*` (`security.headers.contentSecurityPolicy['script-src']` / `['connect-src']`).
 
 ### append-string
 
-Declare the dev-only string and interpolate it into both directives (convert literals to template strings):
+Declare a string exclusiva de dev e interpole nas duas diretivas (converta literais para template strings):
 
 ```ts
 // Dev-only allowance so impeccable live mode can load.
@@ -85,13 +85,13 @@ const __impeccableLiveDev =
   process.env.NODE_ENV === "development" ? " http://localhost:8400" : "";
 ```
 
-- `script-src 'self' 'unsafe-inline'` becomes `` `script-src 'self' 'unsafe-inline'${__impeccableLiveDev}` ``
-- `connect-src 'self'` becomes `` `connect-src 'self'${__impeccableLiveDev}` ``
+- `script-src 'self' 'unsafe-inline'` vira `` `script-src 'self' 'unsafe-inline'${__impeccableLiveDev}` ``
+- `connect-src 'self'` vira `` `connect-src 'self'${__impeccableLiveDev}` ``
 
-Targets: Next.js inline `headers()` in `next.config.*`, and Nuxt `routeRules['/**'].headers['Content-Security-Policy']` in `nuxt.config.*`.
+Alvos: `headers()` inline do Next.js em `next.config.*` e `routeRules['/**'].headers['Content-Security-Policy']` do Nuxt em `nuxt.config.*`.
 
-## Troubleshooting
+## Solução de problemas
 
-If the user declined the CSP patch and later reports live failing, delete `cspChecked` from `.impeccable/live/config.json` and re-run `impeccable live` to prompt again.
+Se o usuário recusou o patch de CSP e depois reportar que o live falha, apague `cspChecked` de `.impeccable/live/config.json` e rode `impeccable live` novamente para perguntar de novo.
 
-After setup, re-run `/design-craft live`.
+Após a configuração, rode `/design-craft live` novamente.

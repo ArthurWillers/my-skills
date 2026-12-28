@@ -1,51 +1,51 @@
-# iOS platform
+# Plataforma iOS
 
-For native iOS / iPadOS apps: SwiftUI, UIKit, React Native, Expo, Flutter shipping to Apple hardware.
+Para apps nativos iOS / iPadOS: SwiftUI, UIKit, React Native, Expo, Flutter publicados para hardware Apple.
 
-On native, the visitor mode narrows what expression may override. HIG conformance governs structure, navigation, and interaction in every mode; brand expresses through the layer the platform leaves open (tint, type, motion, content).
+No nativo, o modo do visitante restringe o que a expressão visual pode sobrescrever. A conformidade com a HIG governa estrutura, navegação e interação em todo modo; a marca se expressa na camada que a plataforma deixa aberta (tint, tipografia, motion, conteúdo).
 
-## The iOS slop test
+## O teste de slop do iOS
 
-Would a fluent iPhone user trust this app, or pause at off-spec controls? The tell is "ported from a website": reinvented navigation bars, custom back gestures, web-shaped buttons, hover-dependent affordances. Default to the platform's components; depart only for a reason the user would thank you for.
+Um usuário fluente de iPhone confiaria neste app, ou hesitaria diante de controles fora do padrão? O tell é "portado de um site": barras de navegação reinventadas, gestos de voltar customizados, botões com cara de web, affordances dependentes de hover. Use os componentes da plataforma por padrão; saia deles apenas por um motivo pelo qual o usuário agradeceria.
 
-## Layout & structure
+## Layout e estrutura
 
-- **Safe area.** Lay out inside the safe-area insets. No controls under the notch, Dynamic Island, home indicator, or rounded corners. <!-- rule:ios-layout-safe-area -->
-- **System navigation.** Tab bar for 2–5 top-level sections (sections, never actions), navigation stack for hierarchy, sheet for self-contained tasks. No custom global nav, no mixed metaphors. <!-- rule:ios-layout-standard-navigation -->
-- **Edge-swipe back stays alive.** The left-edge back gesture is muscle memory; never disable or overlay it. <!-- rule:ios-layout-edge-swipe-back -->
-- **Large titles** on top-level screens, collapsing to inline on scroll. Deep detail screens stay inline. <!-- rule:ios-layout-large-titles -->
+- **Safe area.** Monte o layout dentro dos insets de safe area. Nenhum controle sob o notch, Dynamic Island, indicador de início ou cantos arredondados. <!-- rule:ios-layout-safe-area -->
+- **Navegação do sistema.** Tab bar para 2–5 seções de primeiro nível (seções, nunca ações), navigation stack para hierarquia, sheet para tarefas autocontidas. Sem navegação global customizada, sem misturar metáforas. <!-- rule:ios-layout-standard-navigation -->
+- **Edge-swipe back permanece ativo.** O gesto de voltar pela borda esquerda é memória muscular; nunca o desative nem o sobreponha. <!-- rule:ios-layout-edge-swipe-back -->
+- **Large titles** nas telas de primeiro nível, colapsando para inline ao rolar. Telas de detalhe profundas permanecem inline. <!-- rule:ios-layout-large-titles -->
 
-## Touch targets
+## Alvos de toque
 
-- **44×44 pt minimum** for every tappable control, with breathing room between adjacent targets. <!-- rule:ios-touch-target-44pt -->
+- **Mínimo de 44×44 pt** para todo controle clicável, com respiro entre alvos adjacentes. <!-- rule:ios-touch-target-44pt -->
 
-## Typography
+## Tipografia
 
-- **Dynamic Type.** Use the system text styles (Large Title through Caption) so text follows the user's reading size. No hard-coded point sizes. <!-- rule:ios-typo-dynamic-type -->
-- **San Francisco carries the UI.** Body, labels, and controls stay on SF Pro / SF Compact; a brand face may appear in display moments. <!-- rule:ios-typo-system-font -->
-- **11 pt floor**; Body is 17 pt. <!-- rule:ios-typo-minimum-size -->
+- **Dynamic Type.** Use os estilos de texto do sistema (de Large Title até Caption) para que o texto acompanhe o tamanho de leitura do usuário. Sem tamanhos em pt fixos no código. <!-- rule:ios-typo-dynamic-type -->
+- **San Francisco carrega a UI.** Corpo, rótulos e controles ficam em SF Pro / SF Compact; uma fonte da marca pode aparecer em momentos de display. <!-- rule:ios-typo-system-font -->
+- **Piso de 11 pt**; Body tem 17 pt. <!-- rule:ios-typo-minimum-size -->
 
-## Color & materials
+## Cor e materiais
 
-- **Semantic system colors** (label, secondaryLabel, systemBackground, separator, tint). They adapt to Dark Mode and increased contrast automatically; raw hex breaks there. <!-- rule:ios-color-semantic-system -->
-- **Dark Mode is a first-class appearance.** Design and test both. <!-- rule:ios-color-dark-mode -->
-- **One tint color** drives interactive elements; decoration is not its job. <!-- rule:ios-color-single-tint -->
-- **System materials** for blur and translucency behind bars and sheets; no hand-rolled glassmorphism. <!-- rule:ios-color-system-materials -->
+- **Cores semânticas do sistema** (label, secondaryLabel, systemBackground, separator, tint). Elas se adaptam automaticamente ao Dark Mode e ao contraste aumentado; hex puro quebra nesses modos. <!-- rule:ios-color-semantic-system -->
+- **Dark Mode é aparência de primeira classe.** Projete e teste ambos. <!-- rule:ios-color-dark-mode -->
+- **Uma cor de tint** conduz elementos interativos; decoração não é papel dela. <!-- rule:ios-color-single-tint -->
+- **Materiais do sistema** para blur e translucidez atrás de barras e sheets; nada de glassmorphism feito na mão. <!-- rule:ios-color-system-materials -->
 
-## Components & controls
+## Componentes e controles
 
-- **Platform controls.** Switch, segmented control, stepper, system pickers, action sheets, alerts, context menus, swipe actions. Reinventing these for flavor is the most common native slop. <!-- rule:ios-components-native-controls -->
-- **SF Symbols** for iconography: baseline-aligned, Dynamic Type-aware, weight and scale variants. Don't mix in a web icon set. <!-- rule:ios-components-sf-symbols -->
-- **Deliberate modality.** Sheet for a focused dismissible sub-task, full-screen cover for immersion. Clear Cancel/Done; honor swipe-to-dismiss unless data loss requires a guard. <!-- rule:ios-components-modality -->
-- **Grouped/inset lists** for settings-shaped content; no bespoke card stacks. <!-- rule:ios-components-grouped-lists -->
+- **Controles da plataforma.** Switch, segmented control, stepper, pickers do sistema, action sheets, alerts, menus de contexto, swipe actions. Reinventar isso para dar personalidade é o slop nativo mais comum. <!-- rule:ios-components-native-controls -->
+- **SF Symbols** para iconografia: alinhados à linha de base, cientes do Dynamic Type, com variantes de peso e escala. Não misture com pacote de ícones web. <!-- rule:ios-components-sf-symbols -->
+- **Modalidade deliberada.** Sheet para subtarefa focada e dispensável, full-screen cover para imersão. Cancel/Done claros; respeite swipe-to-dismiss a menos que perda de dados exija proteção. <!-- rule:ios-components-modality -->
+- **Listas agrupadas/inset** para conteúdo no formato de configurações; sem pilhas de cards sob medida. <!-- rule:ios-components-grouped-lists -->
 
 ## Motion
 
-- **System transitions.** Push slides, sheets rise, dismiss reverses the entrance. Custom transitions that fight the navigation model disorient. <!-- rule:ios-motion-system-transitions -->
-- **Honor Reduce Motion.** Crossfade instead of parallax and large slides. <!-- rule:ios-motion-reduce-motion -->
+- **Transições do sistema.** Push desliza, sheets sobem, dismiss inverte a entrada. Transições customizadas que brigam com o modelo de navegação desorientam. <!-- rule:ios-motion-system-transitions -->
+- **Respeite Reduce Motion.** Crossfade em vez de parallax e deslizamentos amplos. <!-- rule:ios-motion-reduce-motion -->
 
-## Verifying the build
+## Verificando o build
 
-- **Screenshots come from the Simulator, never a browser.** Build and run, then capture with `xcrun simctl io booted screenshot <path>` (with several running, replace `booted` with the target's UDID from `xcrun simctl list devices booted`; display names can collide, the UDID never does). Capture every device class the app ships to, at least one iPhone and, when iPad is a target, one iPad, and write the files where the review flow expects them. <!-- rule:ios-verify-simulator-capture -->
-- **Dark Mode and Dynamic Type belong in the pass.** `xcrun simctl ui booted appearance dark` flips appearance, reusing the capture's UDID when several are booted; a check at a large Dynamic Type size catches the truncation a fixed layout hides. <!-- rule:ios-verify-appearance-and-type -->
-- **Simulators give breadth; posture, gestures, and performance need hardware.** Say which one produced the evidence. <!-- rule:ios-verify-hardware-honesty -->
+- **Screenshots vêm do Simulator, nunca de um navegador.** Compile e execute, depois capture com `xcrun simctl io booted screenshot <path>` (com vários rodando, troque `booted` pelo UDID do alvo obtido em `xcrun simctl list devices booted`; nomes de exibição podem colidir, o UDID nunca colide). Capture cada classe de dispositivo para a qual o app é publicado, ao menos um iPhone e, quando iPad for alvo, um iPad, e salve os arquivos onde o fluxo de revisão espera. <!-- rule:ios-verify-simulator-capture -->
+- **Dark Mode e Dynamic Type entram na checagem.** `xcrun simctl ui booted appearance dark` alterna a aparência, reutilizando o UDID da captura quando vários estiverem iniciados; uma checagem em tamanho grande de Dynamic Type pega truncamentos que um layout fixo esconde. <!-- rule:ios-verify-appearance-and-type -->
+- **Simuladores dão amplitude; postura, gestos e performance exigem hardware.** Diga qual deles produziu a evidência. <!-- rule:ios-verify-hardware-honesty -->

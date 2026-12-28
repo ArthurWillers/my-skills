@@ -1,54 +1,54 @@
-# Craft floor
+# Piso de craft
 
-Load this after direction is settled; build without announcing it. A pinned brief or committed visual world overrides anything here except a ban. When the design hook is active, act on its mechanical findings instead of re-auditing them. <!-- rule:skill-craft-floor -->
+Carregue isso depois que a direção estiver definida; construa sem anunciar. Um brief fixado ou um mundo visual assumido sobrescreve qualquer item daqui, exceto um ban. Quando o hook de design estiver ativo, aja sobre os achados mecânicos dele em vez de reauditar tudo. <!-- rule:skill-craft-floor -->
 
-## Verify
+## Verificar
 
-Check these together in each batched look at the render (web: `scripts/design-craft shot <page or url>`). When the app cannot run, start with committed visual-regression goldens or screenshot fixtures; verify target and freshness against current tokens, CSS, components, or assets, resolve conflicts, and compare theme/variant captures.
+Cheque tudo isso em conjunto em cada olhada em lote no render (web: `scripts/design-craft shot <page or url>`). Quando o app não puder rodar, comece pelos goldens de regressão visual ou fixtures de screenshot commitados; verifique alvo e atualidade em relação aos tokens, CSS, componentes ou assets atuais, resolva conflitos e compare capturas de tema/variante.
 
-- **Contrast:** body/placeholder ≥4.5:1, large text ≥3:1. On colored surfaces, tint secondary text from that hue or foreground; never gray. <!-- rule:skill-color-verify-contrast -->
-- **Depth:** shadows carry an offset and soft blur; zero-offset colored halos are decoration. <!-- rule:skill-color-no-glow-halo -->
-- **Spacing:** tight groups, generous separation, more space above a heading than below it. Check computed values. <!-- rule:skill-layout-spacing-rhythm -->
-- **Type:** body measure 65-75ch, display max 6rem, tracking floor -0.04em, balanced headings, clear scale/weight steps. Test real copy at every breakpoint and fix overflow. <!-- rule:skill-typo-floor --> <!-- rule:skill-ban-text-overflow -->
-- **Motion:** morph is the default for tracked state/layout changes (250–450 ms, `cubic-bezier(0.22, 0.8, 0.2, 1)` / `cubic-bezier(0.16, 1, 0.3, 1)`, see `reference/morph.md`); only brake is motion without function. Clean interruption from current state, overshoot rare and only on the carrier (never text glyphs). Verify by watching without sound at shipped size (`rest, contact, midpoint, settled, expanded, dismissed`) + `prefers-reduced-motion`. Reach past transform/opacity when smooth. <!-- rule:skill-motion-floor --> <!-- rule:skill-motion-materials-palette --> <!-- rule:skill-motion-no-section-fade -->
-- **Icons (filled default):** **filled** is standard (Lucide-style thin outline is a tell to avoid unless pinned by brief). One consistent set in weight/grid; never mix filled and outline on the same screen (exception only if recorded). Glyph ≥18 px in lists, ≥22 px in nav; increase touch target to ≥44×44 px without inflating the glyph. Distinguish icons by shape, not louder color. Icon-only actions need accessible name + label or tooltip in dense lists. Active = filled + color, inactive = filled neutral — never swap filled↔outline for state. <!-- rule:skill-icons-filled-default -->
-- **States:** idle, focus, hover, pressed, changing, settled, cancelled, disabled, loading, error, empty (only those the surface uses), plus clean panel close returning focus to the trigger, real content, working controls, responsive layout, and keyboard focus. <!-- rule:skill-floor-shipping -->
-- **Browser surfaces:** theme text selection, caret, scrollbars, focus rings, underline offset, and tabular numerals from the palette instead of shipping browser defaults. <!-- rule:skill-craft-browser-surfaces -->
-- **Copy:** the product's own language; controls name their action; errors name problem and recovery. Ask before replacing factual copy or adding claims. <!-- rule:skill-copy-design-material -->
-- **Coverage:** every brief requirement present and findable within seconds. <!-- rule:skill-floor-brief-coverage -->
+- **Contraste:** corpo/placeholder ≥4.5:1, texto grande ≥3:1. Em superfícies coloridas, tinja o texto secundário a partir daquela matiz ou do primeiro plano; nunca cinza. <!-- rule:skill-color-verify-contrast -->
+- **Profundidade:** sombras carregam deslocamento e desfoque suave; halos coloridos com deslocamento zero são decoração. <!-- rule:skill-color-no-glow-halo -->
+- **Espaçamento:** grupos apertados, separação generosa, mais espaço acima de um título do que abaixo dele. Cheque os valores computados. <!-- rule:skill-layout-spacing-rhythm -->
+- **Tipografia:** medida do corpo entre 65-75ch, display no máximo 6rem, piso de tracking em -0.04em, títulos balanceados, degraus claros de escala/peso. Teste copy real em cada breakpoint e corrija overflow. <!-- rule:skill-typo-floor --> <!-- rule:skill-ban-text-overflow -->
+- **Motion:** morph é o padrão para mudanças rastreadas de estado/layout (250–450 ms, `cubic-bezier(0.22, 0.8, 0.2, 1)` / `cubic-bezier(0.16, 1, 0.3, 1)`, veja `reference/morph.md`); o único freio é movimento sem função. Interrupção limpa a partir do estado atual, overshoot raro e apenas no suporte/container (nunca nos glifos do texto). Verifique assistindo sem som no tamanho final (`rest, contact, midpoint, settled, expanded, dismissed`) + `prefers-reduced-motion`. Vá além de transform/opacity quando ficar fluido. <!-- rule:skill-motion-floor --> <!-- rule:skill-motion-materials-palette --> <!-- rule:skill-motion-no-section-fade -->
+- **Ícones (filled como padrão):** **filled** é o padrão (outline fino estilo Lucide é um tell a evitar, salvo se fixado pelo brief). Um único conjunto consistente em peso/grid; nunca misture filled e outline na mesma tela (exceção apenas se registrada). Glifo ≥18 px em listas, ≥22 px na navegação; aumente a área de toque para ≥44×44 px sem inflar o glifo. Diferencie ícones pela forma, não por cor mais gritante. Ações somente com ícone precisam de nome acessível + rótulo ou tooltip em listas densas. Ativo = filled + cor, inativo = filled neutro — nunca troque filled↔outline para indicar estado. <!-- rule:skill-icons-filled-default -->
+- **Estados:** idle, focus, hover, pressed, changing, settled, cancelled, disabled, loading, error, empty (apenas os que a superfície usa), além de fechamento limpo de painel devolvendo o foco ao gatilho, conteúdo real, controles funcionando, layout responsivo e foco de teclado. <!-- rule:skill-floor-shipping -->
+- **Superfícies do navegador:** estilize seleção de texto, caret, scrollbars, anéis de foco, offset de sublinhado e numerais tabulares a partir da paleta em vez de entregar padrões do navegador. <!-- rule:skill-craft-browser-surfaces -->
+- **Copy:** a própria linguagem do produto; controles nomeiam sua ação; erros nomeiam o problema e a recuperação. Pergunte antes de substituir copy factual ou adicionar afirmações. <!-- rule:skill-copy-design-material -->
+- **Cobertura:** cada requisito do brief presente e encontrável em segundos. <!-- rule:skill-floor-brief-coverage -->
 
-## Refuse
+## Recusar
 
-Category defaults, not bans (except where marked ban): the brief can earn them; unchosen, rewrite the element.
+Padrões de categoria, não bans (exceto onde marcado como ban): o brief pode conquistá-los; se não forem escolhidos, reescreva o elemento.
 
-Page scaffolds:
+Estruturas de página:
 
-- Same-size icon+heading+text card grids as page structure; nested cards are always wrong. <!-- rule:skill-ban-identical-card-grids --> <!-- rule:skill-layout-cards-lazy -->
-- Hero-metric template: big number, small label, supporting stats, accent. <!-- rule:skill-ban-hero-metric -->
-- Kicker or eyebrow above a heading (ban: no brief earns it back; delete the label). <!-- rule:skill-ban-eyebrow-on-every-section -->
-- Section numbers (01 / 02 / 03) unless sequence carries needed information. <!-- rule:skill-ban-numbered-section-markers -->
-- Modals for tasks needing neither interruption nor protected focus. <!-- rule:skill-reflex-modal-by-reflex -->
+- Grades de cards do mesmo tamanho com ícone+título+texto como estrutura de página; cards aninhados estão sempre errados. <!-- rule:skill-ban-identical-card-grids --> <!-- rule:skill-layout-cards-lazy -->
+- Template de hero-metric: número grande, rótulo pequeno, métricas de apoio, cor de destaque. <!-- rule:skill-ban-hero-metric -->
+- Kicker ou eyebrow acima de um título (ban: nenhum brief reconquista isso; apague o rótulo). <!-- rule:skill-ban-eyebrow-on-every-section -->
+- Números de seção (01 / 02 / 03), a menos que a sequência carregue informação necessária. <!-- rule:skill-ban-numbered-section-markers -->
+- Modais para tarefas que não precisam nem de interrupção nem de foco protegido. <!-- rule:skill-reflex-modal-by-reflex -->
 
-Surface habits:
+Hábitos de superfície:
 
-- Gradient text (use weight or size). <!-- rule:skill-ban-gradient-text -->
-- Glass and blur as decoration rather than a specific effect. <!-- rule:skill-ban-glassmorphism-default -->
-- A bar down one side of a rounded box (one-sided border, inset shadow, or pseudo-element), any color or state. Use a full border, tint, or leading icon/label. <!-- rule:skill-ban-side-stripe-borders -->
-- Hard offset shadows (`box-shadow: 4px 4px 0`) outside a genuinely neobrutalist world. <!-- rule:skill-ban-hard-offset-shadow -->
-- Sparklines, progress rings, and soft-shadowed rounded rectangles standing in for content. <!-- rule:skill-reflex-decorative-chrome -->
-- Monospace as a "technical" costume rather than for code, data, or measurement. <!-- rule:skill-reflex-mono-as-technical -->
-- System display faces (Impact, Arial Black, platform sans) as an own-world display voice. Source and self-host a matching face (Google: `scripts/design-craft font-fetch <Family>`); closest installed font is a failure. <!-- rule:skill-ban-system-display-face -->
-- Unicode glyphs, emoji, or thin-stroke outline defaults standing in for icons. Use a real **filled** icon library or authored filled SVG in one consistent weight and grid (see Verify → Icons). <!-- rule:skill-ban-glyph-icons -->
-- Geometric masks (circle, polygon, radial-gradient cutout) approximating an organic photographic contour; derive an alpha matte or produce a cut-out asset. <!-- rule:skill-ban-geometric-occlusion-mask -->
-- Loaded symbols as ornament (ban): emblems tied to militarism, supremacy, or hate movements (e.g. Rising Sun rays, Confederate battle flag, Nazi-era insignia or stylised variants); reach for neutral forms instead. Factual documentation stays as is. <!-- rule:skill-loaded-symbols -->
-- Light or dark picked by category instead of the physical use scene (who, where, ambient light). <!-- rule:skill-reflex-theme-by-habit -->
+- Texto em gradiente (use peso ou tamanho). <!-- rule:skill-ban-gradient-text -->
+- Vidro e blur como decoração em vez de um efeito específico. <!-- rule:skill-ban-glassmorphism-default -->
+- Uma barra descendo por um lado de uma caixa arredondada (borda de um lado só, sombra interna ou pseudo-elemento), em qualquer cor ou estado. Use borda completa, tinta de fundo ou ícone/rótulo inicial. <!-- rule:skill-ban-side-stripe-borders -->
+- Sombras com deslocamento seco (`box-shadow: 4px 4px 0`) fora de um mundo genuinamente neobrutalista. <!-- rule:skill-ban-hard-offset-shadow -->
+- Sparklines, anéis de progresso e retângulos arredondados com sombra suave fingindo ser conteúdo. <!-- rule:skill-reflex-decorative-chrome -->
+- Monospace como fantasia de "técnico" em vez de código, dados ou medição. <!-- rule:skill-reflex-mono-as-technical -->
+- Fontes display de sistema (Impact, Arial Black, sans da plataforma) como voz display de um mundo próprio. Busque e auto-hospede uma fonte compatível (Google: `scripts/design-craft font-fetch <Family>`); a fonte instalada mais próxima é uma falha. <!-- rule:skill-ban-system-display-face -->
+- Glifos Unicode, emoji ou padrões de contorno fino no lugar de ícones. Use uma biblioteca real de ícones **filled** ou SVG filled autoral em um único peso e grid consistentes (veja Verificar → Ícones). <!-- rule:skill-ban-glyph-icons -->
+- Máscaras geométricas (círculo, polígono, recorte radial-gradient) aproximando um contorno fotográfico orgânico; derive um alpha matte ou produza um asset recortado. <!-- rule:skill-ban-geometric-occlusion-mask -->
+- Símbolos carregados como ornamento (ban): emblemas ligados a militarismo, supremacia ou movimentos de ódio (ex.: raios do Sol Nascente, bandeira de batalha Confederada, insígnias da era nazista ou variantes estilizadas); busque formas neutras em vez disso. Documentação factual permanece como está. <!-- rule:skill-loaded-symbols -->
+- Tema claro ou escuro escolhido por categoria em vez da cena física de uso (quem, onde, luz ambiente). <!-- rule:skill-reflex-theme-by-habit -->
 
 <codex>
-- Tracking stops at -0.04em (-0.02 to -0.03em usually reads better). <!-- rule:skill-typo-codex-tracking-repeat -->
-- Declare elevation once: border or shadow (no 1px border under a wide soft shadow). Card radii 12-16px; pills for small controls. <!-- rule:skill-codex-elevation-radius --> <!-- rule:skill-ban-codex-ghost-card --> <!-- rule:skill-ban-codex-over-round -->
-- Real illustration or none. No sketch-style SVG scenes, `loose-sketch`/`doodle` classes, or `feTurbulence` grain. Crisp geometric vector shapes, diagrams, animated linework, and shaders stay allowed; shaded, perspectived, or figure-bearing illustrations are pictures, not geometry. <!-- rule:skill-ban-codex-sketchy-svg -->
-- Backgrounds are surfaces textured only from the subject's world; `repeating-linear-gradient` stripes and two-axis grids need an actual canvas, map, blueprint, or measuring tool under them. <!-- rule:skill-ban-codex-stripes --> <!-- rule:skill-ban-codex-grid-backgrounds -->
-- Claims and configuration come from supplied truth; label illustrative values honestly. Naming a concept and then ironizing it is not a claim. <!-- rule:skill-codex-material-honesty --> <!-- rule:skill-ban-codex-x-theater -->
+- Tracking para em -0.04em (-0.02 a -0.03em costuma ler melhor). <!-- rule:skill-typo-codex-tracking-repeat -->
+- Declare elevação uma única vez: borda ou sombra (sem borda de 1px sob uma sombra ampla e suave). Raios de card em 12-16px; pills para controles pequenos. <!-- rule:skill-codex-elevation-radius --> <!-- rule:skill-ban-codex-ghost-card --> <!-- rule:skill-ban-codex-over-round -->
+- Ilustração real ou nenhuma. Sem cenas SVG estilo rabisco, classes `loose-sketch`/`doodle` ou granulação `feTurbulence`. Formas vetoriais geométricas nítidas, diagramas, traços animados e shaders continuam permitidos; ilustrações sombreadas, em perspectiva ou com figuras são imagens, não geometria. <!-- rule:skill-ban-codex-sketchy-svg -->
+- Fundos são superfícies texturizadas apenas a partir do mundo do assunto; listras `repeating-linear-gradient` e grades de dois eixos precisam de uma tela, mapa, planta baixa ou instrumento de medição real por baixo. <!-- rule:skill-ban-codex-stripes --> <!-- rule:skill-ban-codex-grid-backgrounds -->
+- Afirmações e configurações vêm da verdade fornecida; rotule valores ilustrativos com honestidade. Nomear um conceito e depois ironizá-lo não é uma afirmação. <!-- rule:skill-codex-material-honesty --> <!-- rule:skill-ban-codex-x-theater -->
 </codex>
 
-The floor holds mechanics, not direction. With every check green, spend the page on the committed world; when torn between refined and committed, commit. <!-- rule:skill-floor-not-ceiling -->
+O piso segura a mecânica, não a direção. Com toda checagem no verde, gaste a página no mundo assumido; na dúvida entre refinado e comprometido, comprometa-se. <!-- rule:skill-floor-not-ceiling -->

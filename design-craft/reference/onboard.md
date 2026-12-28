@@ -1,207 +1,207 @@
-> **Additional context needed**: the "aha moment" you want users to reach, and users' experience level.
+> **Contexto adicional necessário**: o "momento aha" que você quer que os usuários alcancem e o nível de experiência deles.
 
-Get users to first value as fast as possible. Onboarding's job is not to teach the product. Its job is to get people to the moment that proves the product is worth their time.
+Leve os usuários ao primeiro valor o mais rápido possível. O papel do onboarding não é ensinar o produto. O papel dele é levar as pessoas ao momento que prova que o produto vale o tempo delas.
 
-## Assess Onboarding Needs
+## Avaliar necessidades de onboarding
 
-Understand what users need to learn and why:
+Entenda o que os usuários precisam aprender e por quê:
 
-1. **Identify the challenge**:
-   - What are users trying to accomplish?
-   - What's confusing or unclear about current experience?
-   - Where do users get stuck or drop off?
-   - What's the "aha moment" we want users to reach?
+1. **Identifique o desafio**:
+   - O que os usuários estão tentando realizar?
+   - O que está confuso ou pouco claro na experiência atual?
+   - Onde os usuários travam ou abandonam?
+   - Qual é o "momento aha" que queremos que alcancem?
 
-2. **Understand the users**:
-   - What's their experience level? (Beginners, power users, mixed?)
-   - What's their motivation? (Excited and exploring? Required by work?)
-   - What's their time commitment? (5 minutes? 30 minutes?)
-   - What alternatives do they know? (Coming from competitor? New to category?)
+2. **Entenda os usuários**:
+   - Qual é o nível de experiência? (Iniciantes, usuários avançados, misto?)
+   - Qual é a motivação? (Animados explorando? Obrigados pelo trabalho?)
+   - Qual é o tempo disponível? (5 minutos? 30 minutos?)
+   - Quais alternativas conhecem? (Vindo de concorrente? Novos na categoria?)
 
-3. **Define success**:
-   - What's the minimum users need to learn to be successful?
-   - What's the key action we want them to take? (First project? First invite?)
-   - How do we know onboarding worked? (Completion rate? Time to value?)
+3. **Defina sucesso**:
+   - Qual é o mínimo que precisam aprender para ter sucesso?
+   - Qual é a ação-chave que queremos que tomem? (Primeiro projeto? Primeiro convite?)
+   - Como sabemos que o onboarding funcionou? (Taxa de conclusão? Tempo até valor?)
 
-Onboarding should get users to value as quickly as possible, not teach everything possible.
+O onboarding deve levar os usuários a valor o mais rápido possível, não ensinar tudo que existe.
 
-## Onboarding Principles
+## Princípios de onboarding
 
-Follow these core principles:
+Siga estes princípios centrais:
 
-### Show, Don't Tell
-- Demonstrate with working examples, not just descriptions
-- Provide real functionality in onboarding, not separate tutorial mode
-- Use progressive disclosure, teach one thing at a time
+### Mostre, não conte
+- Demonstre com exemplos funcionais, não apenas descrições
+- Entregue funcionalidade real no onboarding, não um modo tutorial separado
+- Use revelação progressiva, ensine uma coisa por vez
 
-### Make It Optional (When Possible)
-- Let experienced users skip onboarding
-- Don't block access to product
-- Provide "Skip" or "I'll explore on my own" options
+### Torne opcional (quando possível)
+- Deixe usuários experientes pularem o onboarding
+- Não bloqueie o acesso ao produto
+- Ofereça opções como "Pular" ou "Vou explorar por conta própria"
 
-### Time to Value
-- Get users to their "aha moment" ASAP
-- Front-load most important concepts
-- Teach 20% that delivers 80% of value
-- Save advanced features for contextual discovery
+### Tempo até valor
+- Leve os usuários ao "momento aha" o quanto antes
+- Coloque na frente os conceitos mais importantes
+- Ensine os 20% que entregam 80% do valor
+- Deixe recursos avançados para descoberta contextual
 
-### Context Over Ceremony
-- Teach features when users need them, not upfront
-- Empty states are onboarding opportunities
-- Tooltips and hints at point of use
+### Contexto acima de cerimônia
+- Ensine recursos quando o usuário precisar deles, não antes
+- Estados vazios são oportunidades de onboarding
+- Tooltips e dicas no ponto de uso
 
-### Respect User Intelligence
-- Don't patronize or over-explain
-- Be concise and clear
-- Assume users can figure out standard patterns
+### Respeite a inteligência do usuário
+- Não trate como criança nem explique demais
+- Seja conciso e claro
+- Assuma que os usuários conseguem entender padrões comuns
 
-## Design Onboarding Experiences
+## Desenhar experiências de onboarding
 
-Create appropriate onboarding for the context:
+Crie o onboarding certo para o contexto:
 
-### Initial Product Onboarding
+### Onboarding inicial do produto
 
-**Welcome Screen**:
-- Clear value proposition (what is this product?)
-- What users will learn/accomplish
-- Time estimate (honest about commitment)
-- Option to skip (for experienced users)
+**Tela de boas-vindas**:
+- Proposta de valor clara (o que é este produto?)
+- O que o usuário vai aprender/realizar
+- Estimativa de tempo (honesta sobre o esforço)
+- Opção de pular (para usuários experientes)
 
-**Account Setup**:
-- Minimal required information (collect more later)
-- Explain why you're asking for each piece of information
-- Smart defaults where possible
-- Social login when appropriate
+**Configuração de conta**:
+- Informações mínimas obrigatórias (colete o resto depois)
+- Explique por que está pedindo cada informação
+- Padrões inteligentes onde possível
+- Login social quando fizer sentido
 
-**Core Concept Introduction**:
-- Introduce 1-3 core concepts (not everything)
-- Use simple language and examples
-- Interactive when possible (do, don't just read)
-- Progress indication (step 1 of 3)
+**Introdução aos conceitos centrais**:
+- Apresente 1–3 conceitos centrais (não tudo)
+- Use linguagem simples e exemplos
+- Interativo sempre que possível (fazer, não só ler)
+- Indicação de progresso (passo 1 de 3)
 
-**First Success**:
-- Guide users to accomplish something real
-- Pre-populated examples or templates
-- Celebrate completion (but don't overdo it)
-- Clear next steps
+**Primeiro sucesso**:
+- Guie o usuário a realizar algo real
+- Exemplos ou templates pré-preenchidos
+- Celebre a conclusão (sem exagero)
+- Próximos passos claros
 
-### Feature Discovery & Adoption
+### Descoberta e adoção de recursos
 
-**Empty States**:
-Instead of blank space, show:
-- What will appear here (description + screenshot/illustration)
-- Why it's valuable
-- Clear CTA to create first item
-- Example or template option
+**Estados vazios**:
+Em vez de espaço em branco, mostre:
+- O que vai aparecer ali (descrição + captura/ilustração)
+- Por que isso tem valor
+- CTA claro para criar o primeiro item
+- Opção de exemplo ou template
 
-Example:
+Exemplo:
 ```
-No projects yet
-Projects help you organize your work and collaborate with your team.
-[Create your first project] or [Start from template]
+Nenhum projeto ainda
+Projetos ajudam você a organizar seu trabalho e colaborar com sua equipe.
+[Criar primeiro projeto] ou [Começar de um template]
 ```
 
-**Contextual Tooltips**:
-- Appear at relevant moment (first time user sees feature)
-- Point directly at relevant UI element
-- Brief explanation + benefit
-- Dismissable (with "Don't show again" option)
-- Optional "Learn more" link
+**Tooltips contextuais**:
+- Aparecem no momento relevante (primeira vez que o usuário vê o recurso)
+- Apontam direto para o elemento de UI relevante
+- Explicação curta + benefício
+- Dispensáveis (com opção "Não mostrar novamente")
+- Link opcional "Saiba mais"
 
-**Feature Announcements**:
-- Highlight new features when they're released
-- Show what's new and why it matters
-- Let users try immediately
-- Dismissable
+**Anúncios de recursos**:
+- Destaque novos recursos quando forem lançados
+- Mostre o que há de novo e por que importa
+- Deixe o usuário testar imediatamente
+- Dispensáveis
 
-**Progressive Onboarding**:
-- Teach features when users encounter them
-- Badges or indicators on new/unused features
-- Unlock complexity gradually (don't show all options immediately)
+**Onboarding progressivo**:
+- Ensine recursos quando o usuário cruzar com eles
+- Badges ou indicadores em recursos novos/não usados
+- Libere complexidade aos poucos (não mostre todas as opções de cara)
 
-### Guided Tours & Walkthroughs
+### Tours guiados e walkthroughs
 
-**When to use**:
-- Complex interfaces with many features
-- Significant changes to existing product
-- Industry-specific tools needing domain knowledge
+**Quando usar**:
+- Interfaces complexas com muitos recursos
+- Mudanças significativas em produto existente
+- Ferramentas específicas de setor que exigem conhecimento de domínio
 
-**How to design**:
-- Spotlight specific UI elements (dim rest of page)
-- Keep steps short (3-7 steps max per tour)
-- Allow users to click through tour freely
-- Include "Skip tour" option
-- Make replayable (help menu)
+**Como desenhar**:
+- Destaque elementos específicos de UI (escureça o resto da página)
+- Mantenha passos curtos (máximo de 3–7 passos por tour)
+- Permita que o usuário clique livremente durante o tour
+- Inclua opção "Pular tour"
+- Permita rever depois (menu de ajuda)
 
-**Best practices**:
-- Interactive over passive (let users click real buttons)
-- Focus on workflow, not features ("Create a project" not "This is the project button")
-- Provide sample data so actions work
+**Boas práticas**:
+- Interativo acima de passivo (deixe o usuário clicar em botões reais)
+- Foco no fluxo de trabalho, não nos recursos ("Crie um projeto", não "Este é o botão de projeto")
+- Forneça dados de exemplo para que as ações funcionem
 
-### Interactive Tutorials
+### Tutoriais interativos
 
-**When to use**:
-- Users need hands-on practice
-- Concepts are complex or unfamiliar
-- High stakes (better to practice in safe environment)
+**Quando usar**:
+- Usuários precisam de prática mão na massa
+- Conceitos são complexos ou pouco familiares
+- Alto risco (melhor praticar em ambiente seguro)
 
-**How to design**:
-- Sandbox environment with sample data
-- Clear objectives ("Create a chart showing sales by region")
-- Step-by-step guidance
-- Validation (confirm they did it right)
-- Graduation moment (you're ready!)
+**Como desenhar**:
+- Ambiente sandbox com dados de exemplo
+- Objetivos claros ("Crie um gráfico mostrando vendas por região")
+- Orientação passo a passo
+- Validação (confirme que fizeram certo)
+- Momento de formatura (você está pronto!)
 
-### Documentation & Help
+### Documentação e ajuda
 
-**In-product help**:
-- Contextual help links throughout interface
-- Keyboard shortcut reference
-- Search-able help center
-- Video tutorials for complex workflows
+**Ajuda dentro do produto**:
+- Links de ajuda contextual espalhados pela interface
+- Referência de atalhos de teclado
+- Central de ajuda pesquisável
+- Tutoriais em vídeo para fluxos complexos
 
-**Help patterns**:
-- `?` icon near complex features
-- "Learn more" links in tooltips
-- Keyboard shortcut hints (`⌘K` shown on search box)
+**Padrões de ajuda**:
+- Ícone `?` perto de recursos complexos
+- Links "Saiba mais" em tooltips
+- Dicas de atalho de teclado (`⌘K` exibido na caixa de busca)
 
-## Empty State Design
+## Design de estado vazio
 
-A first-use empty state carries all five parts below. The other types listed after them need fewer: a user-cleared state stays light, and a no-results state mostly needs a way out.
+Um estado vazio de primeiro uso carrega todas as cinco partes abaixo. Os outros tipos listados depois precisam de menos: um estado limpo pelo usuário fica leve, e um estado sem resultados precisa sobretudo de uma saída.
 
-### What Will Be Here
-"Your recent projects will appear here"
+### O que vai aparecer aqui
+"Seus projetos recentes aparecerão aqui"
 
-### Why It Matters
-"Projects help you organize your work and collaborate with your team"
+### Por que importa
+"Projetos ajudam você a organizar seu trabalho e colaborar com sua equipe"
 
-### How to Get Started
-[Create project] or [Import from template]
+### Como começar
+[Criar projeto] ou [Importar de template]
 
-### Visual Interest
-Illustration or icon (not just text on blank page)
+### Interesse visual
+Ilustração ou ícone (não só texto numa página em branco)
 
-### Contextual Help
-"Need help getting started? [Watch 2-min tutorial]"
+### Ajuda contextual
+"Precisa de ajuda para começar? [Assistir tutorial de 2 min]"
 
-**Empty state types**:
-- **First use**: Never used this feature (emphasize value, provide template)
-- **User cleared**: Intentionally deleted everything (light touch, easy to recreate)
-- **No results**: Search or filter returned nothing (suggest different query, clear filters)
-- **No permissions**: Can't access (explain why, how to get access)
-- **Error state**: Failed to load (explain what happened, retry option)
+**Tipos de estado vazio**:
+- **Primeiro uso**: Nunca usou este recurso (enfatize o valor, ofereça template)
+- **Limpo pelo usuário**: Apagou tudo intencionalmente (toque leve, fácil de recriar)
+- **Sem resultados**: Busca ou filtro não retornou nada (sugira outra consulta, limpe filtros)
+- **Sem permissão**: Não pode acessar (explique o motivo e como pedir acesso)
+- **Estado de erro**: Falhou ao carregar (explique o que houve, opção de tentar de novo)
 
-## Implementation Patterns
+## Padrões de implementação
 
-### Technical approaches:
+### Abordagens técnicas:
 
-**Tooltip libraries**: Floating UI, Tippy.js
-**Tour libraries**: Driver.js, React Joyride (both MIT)
-**Modal patterns**: Focus trap, backdrop, ESC to close
-**Progress tracking**: LocalStorage for "seen" states
-**Analytics**: Track completion, drop-off points
+**Bibliotecas de tooltip**: Floating UI, Tippy.js
+**Bibliotecas de tour**: Driver.js, React Joyride (ambas MIT)
+**Padrões de modal**: Focus trap, backdrop, ESC para fechar
+**Rastreamento de progresso**: LocalStorage para estados "vistos"
+**Analytics**: Acompanhe conclusão e pontos de abandono
 
-**Storage patterns**:
+**Padrões de armazenamento**:
 ```javascript
 // Namespace keys by account id + onboarding version, so a shared browser
 // doesn't let one account's progress hide onboarding for another.
@@ -209,27 +209,27 @@ localStorage.setItem('onboarding-completed:v1:' + userId, 'true');
 localStorage.setItem('feature-tooltip-seen-reports:v1:' + userId, 'true');
 ```
 
-Show onboarding once: track completion and respect dismissals.
+Mostre o onboarding uma vez: acompanhe a conclusão e respeite dispensas.
 
-**Avoid**:
-- Force users through long onboarding before they can use product
-- Patronize users with obvious explanations
-- Show same tooltip repeatedly (respect dismissals)
-- Block all UI during tour (let users explore)
-- Create separate tutorial mode disconnected from real product
-- Overwhelm with information upfront (progressive disclosure!)
-- Hide "Skip" or make it hard to find
-- Forget about returning users (don't show initial onboarding again)
+**Evite**:
+- Forçar usuários a passar por um onboarding longo antes de poder usar o produto
+- Tratar usuários com condescendência com explicações óbvias
+- Mostrar o mesmo tooltip repetidamente (respeite dispensas)
+- Bloquear toda a UI durante o tour (deixe explorar)
+- Criar modo tutorial separado desconectado do produto real
+- Sobrecarregar com informação logo de início (revelação progressiva!)
+- Esconder "Pular" ou dificultar encontrá-lo
+- Esquecer usuários recorrentes (não mostre o onboarding inicial de novo)
 
-## Verify Onboarding Quality
+## Verificar a qualidade do onboarding
 
-Test with real users:
+Teste com usuários reais:
 
-- **Time to completion**: Can users complete onboarding quickly?
-- **Comprehension**: Do users understand after completing?
-- **Action**: Do users take desired next step?
-- **Skip rate**: Are too many users skipping? (Maybe it's too long or not valuable)
-- **Completion rate**: Are users completing? (If low, simplify)
-- **Time to value**: How long until users get first value?
+- **Tempo de conclusão**: Os usuários conseguem concluir o onboarding rápido?
+- **Compreensão**: Os usuários entendem depois de concluir?
+- **Ação**: Os usuários dão o próximo passo desejado?
+- **Taxa de pulo**: Usuários demais estão pulando? (Talvez esteja longo ou sem valor)
+- **Taxa de conclusão**: Os usuários estão concluindo? (Se estiver baixa, simplifique)
+- **Tempo até valor**: Quanto tempo até o usuário obter o primeiro valor?
 
-When users hit the aha moment fast and don't drop off, hand off to `/design-craft polish` for the final pass.
+Quando os usuários atingirem o momento aha rápido e não abandonarem, passe para `/design-craft polish` para o acabamento final.

@@ -1,33 +1,33 @@
-> **Additional context needed**: which section is the target, and what must stay untouched.
+> **Contexto adicional necessário**: qual seção é o alvo e o que precisa ficar intocado.
 
-An open direction round owns the word first: "bolder" said while a direction decision is on the table is the bolder register, a fresh deal of foreign forms (see new-work.md), not this command. This command refines a surface whose world already shipped.
+Uma rodada de direção em aberto é dona da palavra primeiro: "bolder" dito enquanto uma decisão de direção está na mesa é o registro mais ousado, uma nova rodada de formas diferentes (veja new-work.md), não este comando. Este comando refina uma superfície cujo mundo visual já foi entregue.
 
-"Bolder" is an amplification request, and almost always it is scoped to something that already exists. The surrounding page, its system, and its conventions are the given. Your job is to raise one part to the conviction the rest already implies, without rebuilding anything the brief did not name. The reflex answer, reaching for more effects, is the opposite of bold; reject it first.
+"Bolder" é um pedido de amplificação, e quase sempre está restrito a algo que já existe. A página ao redor, seu sistema e suas convenções são o ponto de partida dado. Seu trabalho é elevar uma parte à convicção que o resto já sugere, sem reconstruir nada que o brief não nomeou. A resposta por reflexo — apelar para mais efeitos — é o oposto de ousadia; rejeite-a primeiro.
 
-## Scope is sovereign
+## O escopo é soberano
 
-"Everything else stays" is a literal instruction. Touch only the named target. Do not restyle its neighbors, do not migrate the page to a new idea, do not add colors, fonts, radii, shadows, or system primitives the surface does not already own. If the existing system genuinely cannot express the direction, do not expand it on your own. Ask the user directly before guessing. Name the exact addition and the job it would do.
+"Todo o resto fica" é uma instrução literal. Mexa apenas no alvo nomeado. Não reestilize seus vizinhos, não migre a página para uma ideia nova, não adicione cores, fontes, raios, sombras ou primitivas de sistema que a superfície ainda não possui. Se o sistema existente genuinamente não conseguir expressar a direção, não o expanda por conta própria. Pergunte diretamente ao usuário antes de chutar. Nomeie a adição exata e o papel que ela cumpriria.
 
-## Why it reads flat
+## Por que parece sem força
 
-A section usually reads flat for reasons its neighbors have already solved. Look at what the rest of the page does that this section does not: the display type at full strength, the structural devices that carry meaning, the signature motif, the density and pacing. A flat section is typically one that quietly opts out of the system's own strongest moves. The most reliable bolder pass brings the target up to the expressive level its neighbors already reach, in the system's own vocabulary rather than a new one.
+Uma seção costuma parecer sem força por motivos que seus vizinhos já resolveram. Olhe para o que o resto da página faz e esta seção não faz: a tipografia display em força total, os recursos estruturais que carregam significado, o motivo de assinatura, a densidade e o ritmo. Uma seção sem força normalmente é uma que silenciosamente abriu mão dos movimentos mais fortes do próprio sistema. A passada de `bolder` mais confiável eleva o alvo ao nível expressivo que seus vizinhos já alcançam, no vocabulário do próprio sistema em vez de um novo.
 
-## The amplification
+## A amplificação
 
-- **Amplify what the system already owns.** Reuse its motif and its type scale at full strength, turned up for this section rather than invented for it. The bolder version should look more like the same brand, not less.
-- **Keep content true.** Existing claims are part of the scope: preserve them unless the user supplies replacements. If real evidence is essential to the direction but absent, ask for it.
-- **Commit, then clarify.** Half-measures read as noise. Make the one decisive move completely, then quiet everything around it so the move is legible. If every element got louder, the section got flatter.
-- **Give it its own rhythm.** The target should read as a peak in the scroll, a shift in density or pace from what surrounds it, not simply more of the same.
+- **Amplifique o que o sistema já possui.** Reutilize seu motivo e sua escala tipográfica em força total, aumentados para esta seção em vez de inventados para ela. A versão mais ousada deve parecer mais com a mesma marca, não menos.
+- **Mantenha o conteúdo verdadeiro.** As afirmações existentes fazem parte do escopo: preserve-as a menos que o usuário forneça substituições. Se evidências reais forem essenciais para a direção mas estiverem ausentes, peça por elas.
+- **Comprometa-se, depois limpe o entorno.** Meias-medidas viram ruído. Faça o único movimento decisivo por completo, depois acalme tudo ao redor para que o movimento fique legível. Se todo elemento ficou mais alto, a seção ficou mais plana.
+- **Dê a ela seu próprio ritmo.** O alvo deve ler como um pico na rolagem, uma mudança de densidade ou cadência em relação ao que o cerca, não apenas mais do mesmo.
 
-## The skeleton test
+## O teste do esqueleto
 
-Strip the copy out of your planned section and study the bare structure. Does the skeleton still say what this section is and why it matters, through hierarchy and the system's devices alone? If it only works once the words return, the boldness is in the text size, not the design. A placeholder for an image or artifact names a job, an anchor and a piece of evidence, not a cue to drop in a decorative photo; fill that job with whatever the subject actually has.
+Retire o texto da seção planejada e estude a estrutura nua. O esqueleto ainda diz o que esta seção é e por que importa, apenas por hierarquia e pelos recursos do sistema? Se só funciona quando as palavras voltam, a ousadia está no tamanho do texto, não no design. Um placeholder de imagem ou artefato nomeia um papel — uma âncora e uma peça de evidência —, não uma deixa para jogar uma foto decorativa; preencha esse papel com o que o assunto realmente tem.
 
-## Before you finish
+## Antes de terminar
 
-- Everything outside the named target is unchanged.
-- No new color, font, or system primitive appeared without being asked for.
-- The conventions the section carried, including anything that drives an action, still work the same way.
-- The section is unmistakably the same brand, only more sure of itself.
+- Tudo fora do alvo nomeado está inalterado.
+- Nenhuma cor, fonte ou primitiva de sistema nova apareceu sem ter sido pedida.
+- As convenções que a seção carregava, incluindo qualquer coisa que dispare uma ação, continuam funcionando do mesmo jeito.
+- A seção é inconfundivelmente da mesma marca, apenas mais segura de si.
 
-When the target holds its own without pulling the page apart, hand off to `/design-craft polish` for the final pass.
+Quando o alvo se sustentar sozinho sem desmanchar a página, passe para `/design-craft polish` para a passada final.
