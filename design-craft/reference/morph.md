@@ -27,6 +27,7 @@ Fonte única de verdade para durações e curvas de UI em todo o `design-craft`.
 | Feedback de ícone ou cor | `160–240 ms` | Interpolação contínua, sem flash |
 | Troca de rótulo / texto rolling | `240–280 ms` | Rótulo antigo sobe enquanto o novo entra por baixo; botão/card ficam parados |
 | Destaque de hover (seguidor de linha) | `200–320 ms` | Redireciona suavemente a partir dos limites atuais |
+| Controle interrompível / reversível (toggle, drag, fechar painel, cancelar) | `~250 ms` (spring, `bounce: 0`) | Mantém velocidade e só inverte a direção (easing para morto e reinicia do zero); bounce segue proibido em UI rotineira e easing continua no não interrompível (entrada de tela, morph de layout, fade) |
 | Morph perceptível (aba deslizante, colapso, reflow de filtro, elemento compartilhado) | `250–450 ms` | Padrão central (`250–300 ms` trajeto curto, `300–450 ms` trajeto maior) |
 | Troca de aba / painel (multicamada) | `350–550 ms` | Âncora compartilhada e deslocamento contido |
 | Desdobramento / remontagem de objeto ou morph focal em tela cheia | `480–780 ms` | Preserva conexões físicas e alinhamento de bordas |
@@ -52,7 +53,7 @@ Fonte única de verdade para durações e curvas de UI em todo o `design-craft`.
 ## Estados de Interação, Interrupção e Mecânica
 
 - **Estados completos:** especifique `idle`, `focus`, `hover`, `pressed`, `changing`, `settled`, `cancelled` e `error` — apenas os estados que a superfície realmente usa. Todo painel alcançável tem conteúdo e uma saída clara.
-- **Interrupção e fechamento:** uma animação interrompida parte do estado visível atual e cancela timers e callbacks obsoletos; cliques repetidos rápidos nunca deixam a UI presa entre painéis. Fechar um painel ou picker é estado de primeira classe: devolva o foco ao gatilho, evite salto de layout, evite seleção acidental de texto e nunca reabra sozinho.
+- **Interrupção e fechamento:** uma animação interrompida parte do estado visível atual e cancela timers e callbacks obsoletos; em controles reversíveis no meio do movimento (toggle, drag, fechar painel, cancelar), faça isso com **spring sem bounce** (`~250 ms`, `bounce: 0`) para preservar velocidade em vez de reiniciar com easing (ver tabela em *Timing e Easing*). Cliques repetidos rápidos nunca deixam a UI presa entre painéis. Fechar um painel ou picker é estado de primeira classe: devolva o foco ao gatilho, evite salto de layout, evite seleção acidental de texto e nunca reabra sozinho.
 - **Ativação e feedback:** escolha uma resposta expressiva por ativação — não empilhe bounce, glow, ripple e rolling de rótulo em todo botão. Coloque o feedback perto da ação, mantenha a largura original do botão, mostre sucesso real só depois que a operação concluir e ofereça **Desfazer (Undo)** quando couber.
 - **Destaque de hover (seguidor de linha):** use um único destaque arredondado que interpola posição e tamanho a partir dos seus limites atuais, atualizando o contraste do primeiro plano ao passar e restaurando a linha selecionada ao sair.
 - **Continuidade de navegação:** mantenha uma âncora parada (título, avatar ou item selecionado), revele o destino a partir do controle que o causou e mantenha superfícies não relacionadas estáveis.
