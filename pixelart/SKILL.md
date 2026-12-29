@@ -109,8 +109,17 @@ trabalho a partir de referência (references/efeitos.md).
 
 ## Limpar imagem gerada (o caminho B)
 
-Imagem de gerador qualquer, screenshot ou PNG bagunçado entra como
-matéria-prima, nunca como entrega:
+Regra dura: **nunca gerar imagem** — nada de nano banana, gpt-image
+ou qualquer gerador, nem pra rascunho. Só existem dois caminhos:
+o usuário entrega uma imagem e a skill transforma em pixel art de
+verdade, ou a arte nasce desenhada direto em código/Aseprite.
+
+Imagem malfeita que o usuário entrega (de IA, screenshot, PNG
+bagunçado) entra como matéria-prima, nunca como entrega. O ajuste
+não é só rodar o pipeline: depois da limpeza automática, o agente
+olha o resultado ampliado e corrige na mão o que sobrou — silhueta,
+contorno, cluster, cor fora da paleta — no loop normal, até passar
+na auditoria de references/validacao.md:
 
 ```bash
 python3 <skill>/scripts/pixelpipe.py <imagem.png> --strip-checker --max-colors 24 --display 6
