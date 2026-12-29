@@ -56,6 +56,20 @@ Use o menor número de papéis e famílias que torne a hierarquia inconfundível
 
 Não torne a tipografia decorativa às custas da compreensão, nem introduza uma segunda família sem um papel claro que só ela consiga cumprir.
 
+## Inter
+
+Projetos que usam **Inter** ativam por padrão o conjunto completo de legibilidade:
+
+```css
+font-feature-settings: "cv01", "cv02", "cv03", "cv04", "cv05", "cv08", "cv09", "zero";
+```
+
+- **Motivo:** na Inter padrão, `"AI"` e `"Al"` são idênticos, `6`/`9`/`3` pequenos confundem com `8` e `0` confunde com `O`.
+- **O que cada um resolve:** `cv08` (`I` com serifas), `cv05` (`l` com cauda), `zero` (`0` cortado), `cv01` (`1` com base), `cv02` (`4` aberto), `cv03` (`6` aberto), `cv04` (`9` aberto), `cv09` (`3` de topo reto).
+- **Não ativar por padrão:** `cv06`, `cv10`, `cv11`, `cv12`, `cv13`, `ss03`, `ss07` (preferência estética que altera o caráter da fonte).
+- **Entrega:** prefira a fonte **completa self-hosted** (OFL), não o subset do Google Fonts (que vem sem os glifos `cv*`).
+- **Combinação:** some em usos existentes de `font-feature-settings` (não sobrescreva) e mantenha `font-variant-numeric: tabular-nums` separado.
+
 ## Quebras de linha
 
 Adaptado de *Practical Typography*, de Matthew Butterick; onde os números dele diferirem destes, valem estes.
