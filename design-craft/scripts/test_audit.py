@@ -320,6 +320,69 @@ class TestMotionChecks(unittest.TestCase):
         self.assertNotIn("E49", ids_for('<span className="transition duration-250">Ok</span>'))
 
 
+
+class TestA11yChecks(unittest.TestCase):
+    def test_img_without_alt_e50(self):
+        self.assertIn("E50", ids_for('<img src="x.jpg" width="10" height="10" />', ".html"))
+        self.assertNotIn("E50", ids_for('<img src="x.jpg" alt="" width="10" height="10" />', ".html"))
+        self.assertNotIn("E50", ids_for('<img src="x.jpg" alt="Produto" width="10" height="10" />', ".html"))
+
+    def test_input_without_label_e51(self):
+        self.assertIn("E51", ids_for('<input type="text" placeholder="Nome" />', ".html"))
+        self.assertNotIn("E51", ids_for('<label for="n">Nome</label><input id="n" type="text" />', ".html"))
+        self.assertNotIn("E51", ids_for('<label>Nome <input type="text" /></label>', ".html"))
+        self.assertNotIn("E51", ids_for('<input type="search" aria-label="Buscar" />', ".html"))
+        self.assertNotIn("E51", ids_for('<input type="hidden" name="token" />', ".html"))
+        self.assertIn("E51", ids_for('<select name="uf"><option>RS</option></select>', ".html"))
+
+    def test_button_link_without_name_e52(self):
+        self.assertIn("E52", ids_for('<button><svg aria-hidden="true"></svg></button>', ".html"))
+        self.assertIn("E52", ids_for('<a href="/x"><svg></svg></a>', ".html"))
+        self.assertNotIn("E52", ids_for('<button aria-label="Fechar"><svg></svg></button>', ".html"))
+        self.assertNotIn("E52", ids_for('<button>Salvar</button>', ".html"))
+        self.assertNotIn("E52", ids_for('<a href="/x"><img src="i.png" alt="Inicio" width="1" height="1" /></a>', ".html"))
+
+    def test_html_without_lang_e53(self):
+        self.assertIn("E53", ids_for('<html><body>x</body></html>', ".html"))
+        self.assertNotIn("E53", ids_for('<html lang="pt-BR"><body>x</body></html>', ".html"))
+
+    def test_positive_tabindex_e54(self):
+        self.assertIn("E54", ids_for('<div tabindex="3">x</div>', ".html"))
+        self.assertNotIn("E54", ids_for('<div tabindex="0">x</div><div tabindex="-1">y</div>', ".html"))
+
+    def test_redundant_role_and_hidden_focusable_e55(self):
+        self.assertIn("E55", ids_for('<button role="button">Salvar</button>', ".html"))
+        self.assertIn("E55", ids_for('<nav role="navigation">x</nav>', ".html"))
+        self.assertIn("E55", ids_for('<button aria-hidden="true">x</button>', ".html"))
+        self.assertNotIn("E55", ids_for('<div role="tablist">x</div>', ".html"))
+        self.assertNotIn("E55", ids_for('<svg aria-hidden="true"></svg>', ".html"))
+
+    def test_outline_none_without_substitute_e56(self):
+        self.assertIn("E56", ids_for('.btn:focus { outline: none; }', ".css"))
+        self.assertIn("E56", ids_for('<button class="outline-none">Salvar</button>', ".html"))
+        self.assertNotIn("E56", ids_for(
+            '.btn:focus { outline: none; } .btn:focus-visible { outline: 2px solid #000; }', ".css"))
+        self.assertNotIn("E56", ids_for(
+            '<button class="focus:outline-none focus:ring-2">Salvar</button>', ".html"))
+
+    def test_contrast_declared_together_e57(self):
+        # #777777 sobre branco = 4.48:1, falha; #767676 = 4.54:1, passa
+        self.assertIn("E57", ids_for('.meta { color: #777777; background: #ffffff; }', ".css"))
+        self.assertNotIn("E57", ids_for('.meta { color: #767676; background: #ffffff; }', ".css"))
+        self.assertIn("E57", ids_for(
+            '<p style="color: rgb(119,119,119); background-color: white">x</p>', ".html"))
+        # texto grande: minimo 3:1
+        self.assertNotIn("E57", ids_for(
+            '.h { color: #777777; background: #fff; font-size: 28px; }', ".css"))
+        # so cor, sem fundo declarado: nao chuta
+        self.assertNotIn("E57", ids_for('.meta { color: #777777; }', ".css"))
+
+    def test_blade_suffix_is_markup(self):
+        self.assertIn("E50", ids_for('<img src="{{ $foto }}" />', ".php"))
+        self.assertNotIn("E51", ids_for(
+            '<label for="nome">Nome</label><input id="nome" wire:model="nome" />', ".php"))
+
+
 class TestAuditCLI(unittest.TestCase):
     def test_cli_reports_structural_summary(self):
         sample = (

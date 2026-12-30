@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 EXTS = {".html", ".htm", ".css", ".scss", ".jsx", ".tsx", ".js", ".ts", ".vue", ".svelte", ".astro", ".md", ".mdx"}
-MARKUP_EXTS = {".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".astro"}
+MARKUP_EXTS = {".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".astro", ".php"}  # .php = Blade
 SKIP_DIRS = {"node_modules", ".git", "dist", "build", ".next", "out", "coverage", ".venv", "vendor"}
 
 VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
@@ -49,6 +49,19 @@ STRUCTURAL_META = [
     ("E49", "overshoot aplicado diretamente em glifo de texto (use no carrier)"),
 ]
 STRUCTURAL_DESC = dict(STRUCTURAL_META)
+
+
+A11Y_META = [
+    ("E50", "img sem alt (decorativa usa alt=\"\" presente e vazio)"),
+    ("E51", "campo sem label associado nem aria-label (placeholder nao e label)"),
+    ("E52", "botao/link sem nome acessivel (so icone precisa de aria-label)"),
+    ("E53", "html sem lang"),
+    ("E54", "tabindex positivo (sequestra a ordem de Tab)"),
+    ("E55", "role redundante ou aria-hidden em elemento focavel"),
+    ("E56", "outline removido sem substituto de foco visivel"),
+    ("E57", "contraste calculado abaixo de 4.5:1 (texto e fundo declarados juntos)"),
+]
+A11Y_DESC = dict(A11Y_META)
 
 EXTRA_META = [
     ("E47", "transicao linear em UI interativa (use ease-out / cubic-bezier de morph.md)"),
@@ -451,6 +464,167 @@ def check_motion_line(line, line_no):
     return findings
 
 
+
+# --- Acessibilidade estatica (E50-E57; ver reference/acessibilidade.md) ---
+
+ATTR_RX = re.compile(r"""([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\})""")
+REDUNDANT_ROLE = {
+    "button": "button", "nav": "navigation", "main": "main", "ul": "list",
+    "ol": "list", "li": "listitem", "img": "img", "table": "table",
+    "form": "form", "header": "banner", "footer": "contentinfo",
+}
+LABEL_EXEMPT_TYPES = {"hidden", "submit", "button", "reset", "image"}
+FOCUSABLE_TAGS = {"button", "a", "input", "select", "textarea"}
+
+
+def _attrs_dict(attrs):
+    out = {}
+    for m in ATTR_RX.finditer(attrs):
+        out[m.group(1).lower()] = next((g for g in m.groups()[1:] if g is not None), "")
+    return out
+
+
+def _has_accessible_name(attrs_d, inner_raw=""):
+    if attrs_d.get("aria-label", "").strip() or attrs_d.get("aria-labelledby", "").strip():
+        return True
+    if attrs_d.get("title", "").strip():
+        return True
+    # img com alt dentro do controle nomeia o controle
+    for m in re.finditer(r"<img\b[^>]*>", inner_raw, re.I):
+        alt = _attrs_dict(m.group(0)).get("alt", "")
+        if alt.strip():
+            return True
+    text = re.sub(r"<[^>]+>", " ", inner_raw)
+    text = re.sub(r"\{[^}]*\}", " ", text)  # expressao JSX/Blade conta como conteudo
+    return bool(text.strip()) or "{" in inner_raw
+
+
+def check_a11y_markup(text, lines):
+    """E50-E55: alt, label, nome acessivel, lang, tabindex, role redundante."""
+    findings = []
+    tags = list(_iter_tags(text))
+    label_fors = set()
+    for start, end, is_close, name, attrs, self_closing in tags:
+        if not is_close and name.lower() == "label":
+            target = _attrs_dict(attrs).get("for") or _attrs_dict(attrs).get("htmlfor")
+            if target:
+                label_fors.add(target.strip())
+
+    stack = []
+    for start, end, is_close, name, attrs, self_closing in tags:
+        lname = name.lower()
+        line_no = text.count("\n", 0, start) + 1
+        snippet = lines[line_no - 1].strip()[:120] if line_no <= len(lines) else ""
+        if is_close:
+            for idx in range(len(stack) - 1, -1, -1):
+                if stack[idx][0] == lname:
+                    frame = stack[idx]
+                    del stack[idx:]
+                    if lname in ("button", "a"):
+                        inner = text[frame[2]:start]
+                        if not _has_accessible_name(frame[3], inner):
+                            findings.append((frame[1], "E52", A11Y_DESC["E52"],
+                                             lines[frame[1] - 1].strip()[:120]))
+                    break
+            continue
+
+        ad = _attrs_dict(attrs)
+        if lname == "html" and not ad.get("lang", "").strip() and "lang" not in attrs.lower():
+            findings.append((line_no, "E53", A11Y_DESC["E53"], snippet))
+        if lname == "img" and "alt" not in ad:
+            findings.append((line_no, "E50", A11Y_DESC["E50"], snippet))
+        if lname in ("input", "select", "textarea"):
+            itype = ad.get("type", "text").strip().lower()
+            wrapped = any(f[0] == "label" for f in stack)
+            named = (ad.get("aria-label", "").strip() or ad.get("aria-labelledby", "").strip()
+                     or (ad.get("id", "").strip() in label_fors) or wrapped)
+            if itype not in LABEL_EXEMPT_TYPES and not named:
+                findings.append((line_no, "E51", A11Y_DESC["E51"], snippet))
+        tabindex = ad.get("tabindex", "").strip()
+        if tabindex.lstrip("+").isdigit() and int(tabindex) > 0:
+            findings.append((line_no, "E54", A11Y_DESC["E54"], snippet))
+        role = ad.get("role", "").strip().lower()
+        if role and REDUNDANT_ROLE.get(lname) == role:
+            findings.append((line_no, "E55", A11Y_DESC["E55"], snippet))
+        if lname == "a" and role == "link" and "href" in ad:
+            findings.append((line_no, "E55", A11Y_DESC["E55"], snippet))
+        if ad.get("aria-hidden", "").strip().lower() == "true" and (
+                lname in FOCUSABLE_TAGS or tabindex.lstrip("-+").isdigit()):
+            findings.append((line_no, "E55", A11Y_DESC["E55"], snippet))
+
+        if not self_closing and lname not in VOID_TAGS:
+            stack.append((lname, line_no, end, ad))
+    return findings
+
+
+def _parse_color(value):
+    value = value.strip().lower()
+    m = re.fullmatch(r"#([0-9a-f]{3}|[0-9a-f]{6})", value)
+    if m:
+        h = m.group(1)
+        if len(h) == 3:
+            h = "".join(c * 2 for c in h)
+        return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+    m = re.fullmatch(r"rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*[\d.]+)?\s*\)", value)
+    if m:
+        return tuple(int(g) for g in m.groups())
+    return {"white": (255, 255, 255), "black": (0, 0, 0)}.get(value)
+
+
+def _luminance(rgb):
+    def channel(c):
+        c = c / 255.0
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (channel(c) for c in rgb)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast_ratio(fg, bg):
+    l1, l2 = sorted((_luminance(fg), _luminance(bg)), reverse=True)
+    return (l1 + 0.05) / (l2 + 0.05)
+
+
+OUTLINE_NONE_RX = re.compile(r"\boutline\s*:\s*(none|0)\b|\boutline-none\b", re.I)
+FOCUS_SUBSTITUTE_RX = re.compile(
+    r"(:focus(-visible)?[^{]*\{[^}]*(outline\s*:(?!\s*(?:none|0)\b)\s*\S|box-shadow\s*:(?!\s*none\b)\s*\S)"
+    r"|focus(-visible)?:(ring|outline-(?!none)|shadow))", re.I)
+COLOR_DECL_RX = re.compile(r"(?<![-\w])color\s*:\s*([^;}\"']+)", re.I)
+BG_DECL_RX = re.compile(r"\bbackground(?:-color)?\s*:\s*([^;}\"']+)", re.I)
+FONT_SIZE_DECL_RX = re.compile(r"\bfont-size\s*:\s*([\d.]+)px", re.I)
+BOLD_RX = re.compile(r"\bfont-weight\s*:\s*(bold|[6-9]00)\b", re.I)
+
+
+def check_a11y_css(text, lines):
+    """E56 (outline sem substituto) e E57 (contraste declarado junto)."""
+    findings = []
+    has_substitute = bool(FOCUS_SUBSTITUTE_RX.search(text))
+    for n, line in enumerate(lines, 1):
+        if OUTLINE_NONE_RX.search(line) and not has_substitute:
+            # focus:ring / focus:outline-* na mesma linha conta como substituto
+            if not re.search(r"focus(-visible)?:(ring|outline-(?!none)|shadow)", line):
+                findings.append((n, "E56", A11Y_DESC["E56"], line.strip()[:120]))
+    # Blocos simples: regra CSS { ... } ou atributo style="..."
+    blocks = [(m.start(), m.group(1)) for m in re.finditer(r"\{([^{}]+)\}", text)]
+    blocks += [(m.start(), m.group(1)) for m in re.finditer(r'style\s*=\s*"([^"]+)"', text)]
+    for pos, block in blocks:
+        fg_m, bg_m = COLOR_DECL_RX.search(block), BG_DECL_RX.search(block)
+        if not fg_m or not bg_m:
+            continue
+        fg, bg = _parse_color(fg_m.group(1)), _parse_color(bg_m.group(1))
+        if not fg or not bg:
+            continue
+        ratio = contrast_ratio(fg, bg)
+        size_m = FONT_SIZE_DECL_RX.search(block)
+        large = bool(size_m) and (float(size_m.group(1)) >= 24
+                                   or (float(size_m.group(1)) >= 18.66 and BOLD_RX.search(block)))
+        minimum = 3.0 if large else 4.5
+        if ratio < minimum:
+            line_no = text.count("\n", 0, pos) + 1
+            desc = f"{A11Y_DESC['E57']} [{ratio:.2f}:1 < {minimum}:1]"
+            findings.append((line_no, "E57", desc, lines[line_no - 1].strip()[:120]))
+    return findings
+
+
 def audit_text(text, suffix=".tsx"):
     lines = text.splitlines()
     findings = []
@@ -466,6 +640,8 @@ def audit_text(text, suffix=".tsx"):
         findings.extend(check_motion_line(line, n))
     if suffix.lower() in MARKUP_EXTS:
         findings.extend(check_structural(text, lines))
+        findings.extend(check_a11y_markup(text, lines))
+    findings.extend(check_a11y_css(text, lines))
     findings.sort(key=lambda x: (x[0], x[1]))
     return findings
 
@@ -476,7 +652,7 @@ def files(paths):
             yield p
         elif p.is_dir():
             for f in p.rglob("*"):
-                if f.is_file() and f.suffix.lower() in EXTS and not (SKIP_DIRS & set(f.parts)):
+                if f.is_file() and (f.suffix.lower() in EXTS or f.name.lower().endswith(".blade.php")) and not (SKIP_DIRS & set(f.parts)):
                     yield f
 
 
@@ -497,7 +673,7 @@ def main(argv):
     for rid, desc, _ in COMPILED:
         if rid in counts:
             print(f"  {rid:4} {counts[rid]:4}x  {desc}")
-    for rid, desc in STRUCTURAL_META + EXTRA_META:
+    for rid, desc in STRUCTURAL_META + EXTRA_META + A11Y_META:
         if rid in counts:
             print(f"  {rid:4} {counts[rid]:4}x  {desc}")
     if not counts:
