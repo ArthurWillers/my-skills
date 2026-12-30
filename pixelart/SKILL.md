@@ -1,6 +1,6 @@
 ---
 name: pixelart
-description: Criar, limpar, animar e exportar pixel art de todos os tipos — sprite, personagem, mascote, logo, ícone, tile, cena, efeito (fogo, água, fumaça), spritesheet, GIF. Desenho determinístico pixel a pixel via Python/Pillow (scripts/pixelstudio.py) ou Node (scripts/pixel.js), limpeza de imagem gerada por IA ou bagunçada (scripts/pixelpipe.py), animação com timing profissional, e fluxo no Aseprite via MCP quando o arquivo editável importa. Gatilhos: pixel art, sprite, spritesheet, mascote, logo pixel, ícone pixel, animação pixel, 8-bit, 16-bit, retro, tileset, limpar essa imagem, deixar pixel perfect.
+description: Criar, limpar, animar e exportar pixel art de todos os tipos — sprite, personagem, mascote, logo, ícone, tile, cena, efeito (fogo, água, fumaça), spritesheet, GIF. Desenho determinístico pixel a pixel via Python/Pillow (scripts/pixelstudio.py, scripts/efeitos.py), limpeza de imagem gerada por IA ou bagunçada (scripts/pixelpipe.py), animação com timing profissional, e fluxo no Aseprite via MCP quando o arquivo editável importa. Gatilhos: pixel art, sprite, spritesheet, mascote, logo pixel, ícone pixel, animação pixel, 8-bit, 16-bit, retro, tileset, limpar essa imagem, deixar pixel perfect.
 ---
 
 # Pixelart
@@ -10,7 +10,7 @@ desenha em código, renderiza, **olha com os próprios olhos**, critica,
 corrige, repete. Esse loop é o motor de qualidade inteiro.
 
 Requisito: `python3 -c "import PIL"` (senão `pip3 install --user pillow`).
-Node só para `scripts/pixel.js`. Aseprite só no fluxo Aseprite.
+Tudo em Python. Aseprite só no fluxo Aseprite.
 
 ## Roteamento
 
@@ -19,7 +19,7 @@ Node só para `scripts/pixel.js`. Aseprite só no fluxo Aseprite.
 | Desenhar do zero (sprite, logo, ícone, tile, cena) | build.py + pixelstudio.py | references/desenho.md, tecnicas.md, paletas.md |
 | Limpar imagem de IA / PNG bagunçado | pixelpipe.py, depois build.py | references/limpeza.md |
 | Animar (idle, andar, ataque, mascote) | pixelstudio frames + timing | references/animacao.md |
-| Efeito (fogo, água, fumaça, raio, explosão) | pixel.js ou pixelstudio | references/efeitos.md |
+| Efeito (fogo, água, fumaça, raio, explosão) | efeitos.py ou pixelstudio | references/efeitos.md |
 | Arquivo editável no Aseprite | MCP do Aseprite | references/aseprite.md |
 | Estudar arte que o usuário mandou | study.py | references/limpeza.md |
 | Antes de entregar qualquer coisa | checklist | references/validacao.md |
@@ -97,14 +97,16 @@ só sobre ela), `"opaque"`, `"empty"` — é o sistema de máscara.
 Import no build.py, com o caminho da pasta desta skill:
 `sys.path.insert(0, "<skill>/scripts"); from pixelstudio import Sprite, PALETTES, ramp, mix`
 
-## API — scripts/pixel.js (Node)
+## API — scripts/efeitos.py (Python/Pillow)
 
-`const P = require("<skill>/scripts/pixel.js")`. Buffer `new P.Buf(w,h)`
-com offset de mundo `ox/oy`; métodos `pset get rect line poly blob ring
-sprite field dither scaled clear`. Imagem inteira: `P.load/save`,
-`P.removeBg`, `P.trim/crop/bounds`, `P.resize` (média ou `mode:true`
-cor mais comum), `P.quantize(buf,n,{palette,dither})`, `P.cleanup`,
-`P.smoothEdge`, `P.sheet`, `P.gif`. É o motor dos efeitos e do
+`from efeitos import Buf, load, save, remove_bg, trim, resize, quantize,
+cleanup, smooth_edge, sheet, gif`. Buffer `Buf(w,h)` com offset de mundo
+`ox/oy`; métodos `pset get rect line poly blob ring sprite field dither
+scaled clear`. Imagem inteira: `load/save`, `remove_bg` (flood das
+bordas, tolerância, erosão anti-halo), `trim/crop/bounds`, `resize`
+(média ou `mode=True` cor mais comum), `quantize(n ou palette, dither)`,
+`cleanup` (pixel solto sai, olho/highlight fica), `smooth_edge`,
+`sheet` (folha de frames numerada) e `gif`. É o motor dos efeitos e do
 trabalho a partir de referência (references/efeitos.md).
 
 ## Limpar imagem gerada (o caminho B)

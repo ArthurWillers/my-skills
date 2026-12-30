@@ -1,7 +1,7 @@
 # Efeitos — fogo, água, fumaça, raio, explosão
 
-Motor: `scripts/pixel.js` (campo de valor por pixel → paleta com
-dither, `field(fn,palette)`) ou pixelstudio com ruído de seed fixa.
+Motor: `scripts/efeitos.py` (campo de valor por pixel → paleta com
+dither, `Buf.field(fn, palette)`) ou pixelstudio com ruído de seed fixa.
 Efeito bom é forma + rampa + timing; partícula solta sem forma é ruído.
 
 ## Princípios
