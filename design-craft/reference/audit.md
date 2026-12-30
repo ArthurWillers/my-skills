@@ -10,6 +10,8 @@ Execute verificações abrangentes em 5 dimensões e pontue cada uma de 0 a 4 us
 
 ### 1. Acessibilidade (A11y)
 
+Regras e método em [acessibilidade.md](acessibilidade.md); aqui só a pontuação. Separe no relatório o que foi checado por ferramenta, por pessoa (teclado/leitor) e o que ficou sem checar.
+
 **Verifique**:
 - **Problemas de contraste**: Contraste de texto < 4.5:1 (< 3:1 em texto grande), incluindo metadados pequenos (11–13 px) e títulos de seção — nunca cinza claro sobre fundos texturizados/pontilhados
 - **Motion e movimento reduzido**: Verifique em desktop e mobile assistindo em velocidade normal (capturas estáticas nunca aprovam motion): transições rastreadas fazem morph perceptível (250–450 ms, conforme [morph.md](morph.md)); `prefers-reduced-motion` preserva estado/feedback via fade curto ou troca direta (sinalize cortes globais de `0.01ms`, piscadas ou motion bloqueante)

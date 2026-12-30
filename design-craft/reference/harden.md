@@ -283,6 +283,8 @@ t('items', { count }) // Handles complex plural rules
 
 ### Resiliência de acessibilidade
 
+Capítulo completo em [acessibilidade.md](acessibilidade.md) (WCAG 2.2 AA, método e armadilhas); abaixo só o resumo de endurecimento.
+
 **Navegação por teclado**:
 - Toda funcionalidade acessível via teclado
 - Ordem lógica de Tab

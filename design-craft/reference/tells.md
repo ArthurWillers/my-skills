@@ -105,7 +105,7 @@ Os IDs correspondem à saída de `scripts/audit.py` (`A*`, `B*`, `C*`, `E*`).
 | E37 (B) | Variantes escondidas em dropdown | `<select>` fechado para 2–5 opções óbvias (cor, tamanho, plano). | Trata toda variante como select genérico de formulário. | Exponha variantes curtas inline (amostras de cor/chips com estado selecionado acessível). | >6–8 opções que quebrariam o ritmo do card. |
 | E38 (B) | Taxas/frete surpresa no checkout | Card esconde custo de frete, prazo de entrega ou taxas obrigatórias até o passo final. | Monta o card só com título, foto, preço e botão. | Mostre frete/taxas e estimativa de entrega direto no card/resumo. | Frete dependente de endereço: informe "Frete calculado no CEP" em vez de esconder. |
 
-### Contraste de interface, navegação, locale, ícones e movimento (E39–E49)
+### Contraste de interface, navegação, locale, ícones e movimento (E39–E57)
 
 | ID | Tell | Sinal / código | Por que entrega IA | Correção | Exceção |
 |---|---|---|---|---|---|
@@ -120,6 +120,15 @@ Os IDs correspondem à saída de `scripts/audit.py` (`A*`, `B*`, `C*`, `E*`).
 | E47 (B) | Transição linear em UI interativa | `transition: ... linear`, `transition-timing-function: linear`, `ease-linear` (`audit.py`). | Movimento de UI mecânico e sem vida. | Use acomodação ease-out (`cubic-bezier(0.22, 0.8, 0.2, 1)`) ou troca local (`cubic-bezier(0.4, 0, 0.2, 1)`) conforme `morph.md`. | Barra contínua de progresso/segurar-para-excluir, spinner ou shimmer em `@keyframes`. |
 | E48 (B) | Duração de transição de UI fora da tabela | `transition-duration` / `transition` / `duration-*` > 800 ms ou 1–59 ms (`audit.py`). | Ou parece latência (>800 ms) ou salto instantâneo (<60 ms). | Use a tabela de `morph.md` (90–780 ms por papel; 250–450 ms no morph principal); corte tempo morto antes de acelerar. | `motion-reduce:duration-0`, `@keyframes` contínuos (shimmer 1.4–1.8 s, segurar 2 s). |
 | E49 (B) | Overshoot aplicado a glifo de texto | `animate-bounce`, `easeOutBack`, `backOut` ou `cubic-bezier` com overshoot direto em tags de texto `h1`–`h6`, `p`, `span`, `label`, `strong`, `em` (`audit.py`). | Distorce/treme a tipografia e fica borrachudo. | Mantenha o texto nítido; se o overshoot for merecido, aplique apenas ao container. | Nunca em glifos de texto. |
+
+| E50 (A) | Imagem sem alt | `<img>` sem atributo `alt` (`audit.py`). | Gera markup visual e esquece quem não vê a imagem. | `alt` descritivo se informativa; `alt=""` se decorativa. | Nunca sem o atributo. |
+| E51 (A) | Campo sem label | `input`/`select`/`textarea` sem label associado, wrapping ou `aria-label`; placeholder como único rótulo (`audit.py`). | Placeholder some ao digitar e não é nome acessível. | `<label for>` visível + erro anunciado. | `hidden`/`submit`. |
+| E52 (A) | Botão/link sem nome acessível | `button`/`a` só com ícone, sem texto, `aria-label` ou img com alt dentro (`audit.py`). | Leitor de tela anuncia só "botão". | Nome acessível que diz a ação. | Nunca. |
+| E53 (B) | Página sem idioma | `<html>` sem `lang` (`audit.py`). | Leitor de tela pronuncia com a voz errada. | `lang="pt-BR"` (ou o idioma real). | Nunca. |
+| E54 (B) | tabindex positivo | `tabindex="1"` ou maior (`audit.py`). | Quebra a ordem natural de foco. | Ordem do DOM; `tabindex="0"`/`-1` só quando preciso. | Nunca positivo. |
+| E55 (B) | ARIA redundante ou perigoso | `role="button"` em `<button>`, landmarks repetidos, `aria-hidden` em focável (`audit.py`). | ARIA por enfeite, sem testar no leitor. | Semântica nativa primeiro; primeira regra do ARIA é não usar ARIA. | Widget sem equivalente nativo. |
+| E56 (A) | Foco removido sem substituto | `outline: none`/`outline-none` sem `focus:` visível no arquivo (`audit.py`). | "Limpa" o visual apagando quem navega de teclado. | Anel de foco visível, contraste ≥3:1. | Substituto declarado no mesmo arquivo. |
+| E57 (A) | Contraste abaixo do mínimo | `color` + `background` no mesmo bloco com razão <4.5:1 (texto) ou <3:1 (texto grande), calculado (`audit.py`). | Cinza lavado "elegante" que ninguém lê. | Escurecer/clarear até passar, com o número no relatório. | Decorativo sem informação. |
 
 ## Trocas que continuam sendo o mesmo padrão (evite)
 
