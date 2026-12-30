@@ -20,7 +20,7 @@ SHAPE_TYPES = {
     "polygon": ("points",),
 }
 GEOMETRY_KEYS = {"d", "x", "y", "width", "height", "rx", "ry", "cx", "cy", "r", "x1", "y1", "x2", "y2", "points"}
-SHAPE_KEYS = GEOMETRY_KEYS | {"type", "tone", "bar", "paint", "illo", "fillRule", "note"}
+SHAPE_KEYS = GEOMETRY_KEYS | {"type", "tone", "bar", "paint", "illo", "fillRule", "note", "part"}
 STATES = ("default", "hover", "active", "disabled")
 
 
@@ -190,6 +190,7 @@ def icon_nodes(icon, style):
             "tone": shape.get("tone") or next(iter(style["tones"])),
             "illo": shape.get("illo"),
             "fillRule": shape.get("fillRule"),
+            "part": shape.get("part"),
         })
     return nodes
 

@@ -38,7 +38,7 @@ tamanho real.
 | Conjunto novo / trocar emoji e placeholder | scan → folha de estilo → amostra → conjunto | references/processo.md, estilo-bulk.md, desenho.md |
 | Ícone avulso casando com existente | medir os vizinhos, desenhar no mesmo sistema | references/estilo-bulk.md, auditoria.md |
 | Ícone de app / favicon | conceito → candidatos → crítica 16px → export | references/app-favicon.md |
-| Animado no hover | desenho normal + movimento que age o objeto | references/desenho.md (hover) |
+| Animado no hover | partes nomeadas + ação declarada, `scripts/hover.py` | references/hover-animado.md |
 | Auditoria de SVGs existentes | checker + passagem visual | references/auditoria.md |
 | Entregar no Laravel | Blade, sprite, CSS de tons | references/saida-blade.md |
 
@@ -67,7 +67,8 @@ tamanho real.
 | `scan_design_system.py` | evidência do design system do projeto |
 | `inventory.py` | candidatos a ícone a partir do código |
 | `validate.py` | valida `icons.json` contra a folha de estilo |
-| `build.py` | gera svg/, blade/, sprite.svg, icons.css, manifest.json, catalog.html |
+| `build.py` | gera svg/, blade/, sprite.svg, icons.css, manifest.json, catalog.html (`--hover` inclui variantes animadas) |
+| `hover.py` | variante animada no hover/focus de um ícone com partes nomeadas |
 | `icon_tool.py` | `audit` de SVGs soltos e `gallery` com vizinhos, claro/escuro, squint |
 | `render_icon.py` | renderiza ícone de app em 512/64/32/16px |
 | `export_app_icon.py` | favicon, PWA, lojas a partir do master aprovado |

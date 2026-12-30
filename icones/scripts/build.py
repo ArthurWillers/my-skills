@@ -18,6 +18,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from hover import hover_svg  # noqa: E402
 from iconlib import SourceError, esc, flat_icons, load_source, svg_document, svg_inner  # noqa: E402
 
 
@@ -126,6 +127,8 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--only", help="nomes separados por vírgula; agregados sempre regeneram")
     ap.add_argument("--catalog-only", action="store_true")
+    ap.add_argument("--hover", action="store_true",
+                    help="também gera svg/<nome>-hover.svg dos ícones com hover declarado")
     args = ap.parse_args()
     try:
         src, style = load_source(args.source)
@@ -142,6 +145,9 @@ def main():
                   svg_document(icon, style, mode="hex"))
             write(os.path.join(out, "blade", "icons", icon["name"] + ".blade.php"),
                   blade_component(icon, style))
+            if args.hover and (icon.get("hover") or {}).get("parts"):
+                write(os.path.join(out, "svg", icon["name"] + "-hover.svg"),
+                      hover_svg(icon, style))
         write(os.path.join(out, "blade", "icon.blade.php"), blade_dispatcher(icons))
         symbols = "".join(
             '<symbol id="%s-%s" viewBox="0 0 %s %s">%s</symbol>'
