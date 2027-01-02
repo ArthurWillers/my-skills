@@ -1,37 +1,37 @@
-# Laws of UX — Heurísticas Práticas
+# Laws of UX — Practical Heuristics
 
-Fonte: [lawsofux.com](https://lawsofux.com/) (Jon Yablonski). Use estes princípios psicológicos e perceptuais como guardrails objetivos de UX durante `shape`, `new-work`, `critique`, `audit`, `distill`, `layout` e `onboard` — independentemente do estilo estético.
+Source: [lawsofux.com](https://lawsofux.com/) (Jon Yablonski). Use these psychological and perceptual principles as objective UX guardrails during `shape`, `new-work`, `critique`, `audit`, `distill`, `layout`, and `onboard` — independent of aesthetic style.
 
-## Interação e Esforço
+## Interaction & Effort
 
-- **Lei de Jakob (Jakob's Law):** Usuários passam a maior parte do tempo em outros produtos e esperam que o seu funcione da mesma forma. Reaproveite navegação, atalhos e padrões de controle familiares; inove apenas onde isso entregar valor claro.
-- **Lei de Fitts (Fitts's Law):** O tempo para alcançar um alvo depende da distância e do tamanho. Deixe ações primárias grandes o bastante para acertar com segurança (alvos de toque ≥44×44px), aproxime controles relacionados e separe ações destrutivas.
-- **Lei de Hick (Hick's Law):** O tempo de decisão cresce com a quantidade e a complexidade das opções. Minimize escolhas simultâneas, quebre tarefas complexas em etapas, destaque um padrão recomendado e evite menus sobrecarregados.
-- **Limiar de Doherty (Doherty Threshold):** A produtividade dispara quando a resposta do sistema fica abaixo de 400ms. Mantenha interações ágeis; quando o trabalho demorar mais, mostre feedback imediato (UI otimista, skeleton, barra de progresso) para que a interface nunca pareça travada.
-- **Lei de Postel (Robustez):** Seja liberal no que aceita e conservador no que entrega. Tolere formatos variados de entrada do usuário (telefones, datas, espaços, maiúsculas/minúsculas), valide com flexibilidade e retorne estados claros e previsíveis.
-- **Lei de Tesler (Conservação da Complexidade):** Todo sistema tem uma complexidade irredutível que precisa ser absorvida pelo sistema ou pelo usuário. Desloque a complexidade para o código (padrões inteligentes, inferência, autoformatação) em vez de expor controles crus — sem esconder opções de que usuários avançados realmente precisam.
+- **Jakob's Law:** Users spend most of their time on other products and expect yours to work the same way. Reuse familiar navigation, shortcuts, and control patterns; innovate only where it delivers clear value.
+- **Fitts's Law:** Time to acquire a target depends on its distance and size. Make primary actions large enough to hit reliably (≥44×44px touch targets), place related controls close together, and separate destructive actions.
+- **Hick's Law:** Decision time grows with the number and complexity of choices. Minimize simultaneous options, break complex tasks into steps, highlight a recommended default, and avoid overwhelming menus.
+- **Doherty Threshold:** Productivity soars when system response stays under 400ms. Keep interactions snappy; when work takes longer, show immediate feedback (optimistic UI, skeleton, progress bar) so the interface never feels frozen.
+- **Postel's Law (Robustness):** Be liberal in what you accept and conservative in what you output. Tolerate varied user input formats (phones, dates, whitespace, casing), validate forgivingly, and return clear, predictable states.
+- **Tesler's Law (Conservation of Complexity):** Every system has irreducible complexity that either the system or the user must absorb. Shift complexity into code (smart defaults, inference, auto-formatting) instead of exposing raw knobs — without hiding controls power users genuinely need.
 
-## Memória, Fluxo e Motivação
+## Memory, Flow & Motivation
 
-- **Lei de Miller e Chunking:** A memória de trabalho retém ~7 (±2) blocos por vez. Agrupe conteúdo relacionado em blocos pequenos e escaneáveis (formulários, tabelas, grupos de navegação, metadados de cards) em vez de paredes planas de itens.
-- **Carga Cognitiva:** Minimize esforço mental desnecessário (poluição visual, rótulos inconsistentes, pontos focais competindo entre si) para que o usuário gaste atenção no objetivo real.
-- **Efeito de Posição Serial:** Pessoas lembram melhor do primeiro e do último item de uma sequência. Coloque os itens de navegação ou ações mais importantes no início e no fim de listas e barras, e deixe os menos críticos no meio.
-- **Efeito Gradiente de Meta (Goal-Gradient):** A motivação sobe conforme o usuário se aproxima de terminar. Mostre progresso concreto (etapas restantes, estado de conclusão) e dê sensação inicial de avanço em fluxos de múltiplas etapas.
-- **Efeito Zeigarnik:** Tarefas incompletas permanecem salientes na memória. Use indicadores claros de progresso, estados de rascunho e checklists para ajudar o usuário a retomar de onde parou sem incomodar.
-- **Regra Pico-Fim (Peak-End):** Usuários julgam uma experiência principalmente pelo pico emocional e pelo desfecho. Dê atenção extra ao momento de maior peso (checkout, publicação, confirmação destrutiva) e ao estado de conclusão/confirmação.
+- **Miller's Law & Chunking:** Working memory holds ~7 (±2) chunks at once. Group related content into small, scannable chunks (forms, tables, nav groups, card metadata) instead of flat walls of items.
+- **Cognitive Load:** Minimize extraneous mental effort (clutter, inconsistent labels, competing focal points) so users spend attention on their actual goal.
+- **Serial Position Effect:** People remember the first and last items in a sequence best. Place the most important navigation items or actions at the start and end of lists and bars, and keep less critical items in the middle.
+- **Goal-Gradient Effect:** Motivation rises as users get closer to finishing. Show concrete progress (steps remaining, completion state) and give an early sense of momentum on multi-step flows.
+- **Zeigarnik Effect:** Incomplete tasks stay salient in memory. Use clear progress indicators, draft states, and checklists to help users pick up where they left off without nagging.
+- **Peak-End Rule:** Users judge an experience mainly by its emotional peak and its ending. Pay extra attention to the highest-stakes moment (checkout, publish, destructive confirmation) and the completion/confirmation state.
 
-## Percepção Visual (Gestalt)
+## Visual Perception (Gestalt)
 
-- **Lei da Proximidade:** Elementos colocados próximos são percebidos como relacionados. Use espaçamento mais justo dentro de um grupo e mais amplo entre grupos (mais espaço acima de um título do que abaixo dele).
-- **Lei da Similaridade:** Elementos que compartilham traços visuais (cor, forma, tamanho, tipografia) são lidos como parte do mesmo grupo ou função. Mantenha affordances interativas visualmente consistentes e distintas de rótulos estáticos.
-- **Lei da Região Comum:** Elementos dentro de uma fronteira compartilhada (card, painel, fundo sutil) são lidos como uma única unidade. Use fronteiras com moderação para que regiões esclareçam a estrutura em vez de adicionar ruído de caixas.
-- **Lei da Conectividade Uniforme:** Elementos ligados visualmente (linhas, conectores, destaques combinando, containers) são percebidos como mais relacionados que elementos soltos. Use conectores explícitos para fluxos, linhas do tempo e relações pai-filho.
-- **Lei de Prägnanz:** Pessoas interpretam visuais complexos da forma mais simples possível. Prefira geometria limpa e inequívoca e hierarquia clara a quebra-cabeças visuais intricados.
-- **Efeito Von Restorff (Isolamento):** Entre itens semelhantes, o visualmente distinto se destaca e é lembrado. Reserve alto contraste visual para a única ação primária ou alerta crítico — se tudo está destacado, nada se destaca.
+- **Law of Proximity:** Elements placed close together are perceived as related. Use tighter spacing within a group and wider spacing between groups (more space above a heading than below it).
+- **Law of Similarity:** Elements sharing visual traits (color, shape, size, typography) read as part of the same group or function. Keep interactive affordances visually consistent and distinct from static labels.
+- **Law of Common Region:** Elements inside a shared boundary (card, panel, subtle background) read as a single unit. Use boundaries sparingly so regions clarify structure rather than adding box noise.
+- **Law of Uniform Connectedness:** Visually linked elements (lines, connectors, matching accents, containers) are perceived as more related than unlinked ones. Use explicit connectors for flows, timelines, and parent-child relationships.
+- **Law of Prägnanz:** People interpret complex visuals in the simplest possible way. Favor clean, unambiguous geometry and clear hierarchy over intricate visual puzzles.
+- **Von Restorff Effect (Isolation):** Among similar items, the visually distinct one stands out and is remembered. Reserve strong visual contrast for the single primary action or critical alert — if everything is highlighted, nothing stands out.
 
-## Simplicidade e Julgamento
+## Simplicity & Judgment
 
-- **Efeito Estética-Usabilidade:** Usuários percebem interfaces visualmente polidas como mais fáceis de usar e perdoam atritos menores — mas acabamento nunca substitui usabilidade quebrada ou funcionalidade ausente.
-- **Navalha de Occam:** Entre layouts ou fluxos concorrentes que resolvem o mesmo problema igualmente bem, escolha o que tem menos elementos e suposições.
-- **Princípio de Pareto (80/20):** A maior parte do valor para o usuário vem de uma pequena fração das funcionalidades. Priorize os 20% centrais das tarefas no layout e na navegação primária; guarde controles raros de casos de borda em menus secundários.
-- **Lei de Parkinson:** Tarefas se expandem para preencher o tempo disponível. Corte etapas desnecessárias, pré-preencha dados conhecidos e mantenha formulários e fluxos tão curtos quanto a tarefa permitir.
+- **Aesthetic-Usability Effect:** Users perceive visually polished interfaces as easier to use and forgive minor friction — but polish never substitutes for broken usability or missing functionality.
+- **Occam's Razor:** Between competing layouts or flows that solve the same problem equally well, pick the one with fewer elements and assumptions.
+- **Pareto Principle (80/20):** Most user value comes from a small fraction of features. Prioritize the core 20% of tasks in primary layout and navigation; tuck rare edge-case controls into secondary menus.
+- **Parkinson's Law:** Tasks expand to fill available time. Trim unnecessary steps, prefill known data, and keep forms and workflows as short as the task allows.

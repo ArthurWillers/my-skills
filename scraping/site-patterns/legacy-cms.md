@@ -1,19 +1,19 @@
-# Peculiaridades de CMS legado
+# Legacy CMS quirks
 
-Um apanhado de peculiaridades compartilhadas por plataformas web corporativas legadas (ASP.NET WebForms, ASP clássico, ColdFusion, JSP/Struts, CMSes corporativos antigos em PHP). Quando você encontrar qualquer uma delas, reconheça rápido — elas compartilham padrões que confundem ferramentas projetadas para APIs modernas.
+A grab-bag of quirks shared by legacy enterprise web platforms (ASP.NET WebForms, classic ASP, ColdFusion, JSP/Struts, older PHP enterprise CMSes). When you encounter any of these, recognize them quickly — they share patterns that confuse tools designed for modern APIs.
 
-Para ASP.NET WebForms especificamente, consulte `aspnet-webforms.md` — este arquivo cobre comportamentos transversais entre plataformas.
+For ASP.NET WebForms specifically, see `aspnet-webforms.md` — this file covers cross-platform behaviors.
 
-## "HTTP 200 + Error" — falhas silenciosas
+## "HTTP 200 + Error" — silent failures
 
-CMSes legados frequentemente retornam `HTTP 200 OK` com uma página de erro no body em vez de usar um código de status adequado. Sintomas:
+Legacy CMSes very often return `HTTP 200 OK` with an error page in the body instead of using a proper status code. Symptoms:
 
-- `<title>Error</title>` ou `<title>Application Error</title>`
-- Um `<div id="ErrorPanel">`, `<div class="error-page">` ou similar
-- URL mudou para `/Error.aspx`, `/error.cfm`, `/exception.jsp`
-- Body contém stack traces, "An error occurred" ou "Object reference not set"
+- `<title>Error</title>` or `<title>Application Error</title>`
+- A `<div id="ErrorPanel">`, `<div class="error-page">`, or similar
+- URL changed to `/Error.aspx`, `/error.cfm`, `/exception.jsp`
+- Body contains stack traces, "An error occurred", or "Object reference not set"
 
-**Helper de detecção (funciona na maioria das stacks legadas):**
+**Detection helper (works across most legacy stacks):**
 
 ```python
 from bs4 import BeautifulSoup
@@ -30,39 +30,39 @@ def is_silent_error(response_text: str) -> bool:
     return any(s in body for s in ["aspxerrorpath", "cfdiagnostics", "applicationexception"])
 ```
 
-Chame isso depois de cada etapa de navegação. Nunca confie apenas no 200.
+Call this after every navigation step. Never trust 200 alone.
 
-## IDs numéricos vinculados à sessão
+## Session-bound numeric IDs
 
-Quando uma página de detalhe é acessada via `?Id=12345` ou `?recordKey=98765`, esses IDs numéricos frequentemente têm **escopo restrito à sessão que os gerou**. Sintomas quando um ID é reutilizado a frio:
+When a detail page is reached via `?Id=12345` or `?recordKey=98765`, those numeric IDs are often **scoped to the session that generated them**. Symptoms when an ID is reused cold:
 
-- 200 OK + página de erro (o mais comum)
-- Redirect 302 para a página inicial
-- 404, mas com o mesmo template genérico de erro
+- 200 OK + Error page (the most common)
+- 302 redirect to the home page
+- 404, but with the same generic error template
 
-**Implicação para scraping:** não persista esses IDs entre execuções. Sempre refaça a busca a partir do ponto de entrada e colete IDs novos.
+**Implication for scraping:** don't persist these IDs across runs. Always re-search from the entry point and harvest fresh IDs.
 
-Plataformas afetadas incluem:
-- Salesforce (`Id` como `a0FMp000003MGFhMAO` — globalmente único, mas validado por ACL)
-- Apps ASP.NET WebForms com estado vinculado ao VIEWSTATE
-- Apps Java/Struts usando `formToken`
-- Apps ColdFusion com fixação de sessão por CFID/CFTOKEN
+Affected platforms include:
+- Salesforce (`Id` like `a0FMp000003MGFhMAO` — globally unique but ACL-checked)
+- ASP.NET WebForms apps with VIEWSTATE-bound state
+- Java/Struts apps using `formToken`
+- ColdFusion apps with CFID/CFTOKEN session pinning
 
-## Tokens CSRF / anti-forgery
+## CSRF / anti-forgery tokens
 
-Stacks legadas espalham tokens CSRF sob nomes diferentes. Alguns que você vai encontrar:
+Legacy stacks scatter CSRF tokens under different names. Some you'll see:
 
-- ASP.NET: `__EVENTVALIDATION`, `__VIEWSTATEGENERATOR`, às vezes `ctl00$CSRFToken`
-- Spring MVC: cookie `_csrf` ou `CSRF-TOKEN` + header `X-CSRF-TOKEN`
-- ColdFusion: campo oculto `csrfToken`, às vezes parâmetro na URL
-- Struts: campo oculto `struts.token`, com nome fixo por constante
-- Customizado simples: `__RequestVerificationToken`, `authenticity_token`
+- ASP.NET: `__EVENTVALIDATION`, `__VIEWSTATEGENERATOR`, sometimes `ctl00$CSRFToken`
+- Spring MVC: `_csrf` or `CSRF-TOKEN` cookie + `X-CSRF-TOKEN` header
+- ColdFusion: `csrfToken` hidden field, sometimes URL param
+- Struts: `struts.token` hidden field, name matches a constant
+- Plain custom: `__RequestVerificationToken`, `authenticity_token`
 
-Sempre reenvie **todos** os inputs ocultos da resposta anterior — não filtre apenas pelos campos que você acha que entende. A validação de token frequentemente combina múltiplos campos.
+Always echo back **all** hidden inputs from the previous response — don't filter to fields you think you understand. Token validation often combines multiple fields.
 
-## Endpoints que verificam Referer
+## Referer-checked endpoints
 
-Muitas páginas de detalhe legadas exigem que o header `Referer` corresponda a uma página esperada. GETs de detalhe retornam a página de erro se `Referer` estiver ausente, mesmo quando os cookies são válidos.
+Many legacy detail pages require the `Referer` header to match an expected page. Detail GETs return the Error page if `Referer` is absent, even when cookies are valid.
 
 ```python
 headers = {
@@ -71,33 +71,33 @@ headers = {
 }
 ```
 
-Isso é independente de tokens CSRF — é uma verificação adicional.
+This is independent of CSRF tokens — it's an additional check.
 
-## Navegação stateful: não dá para pular etapas
+## Stateful navigation: you can't skip steps
 
-Algumas páginas só são acessíveis por uma sequência específica:
+Some pages are only reachable through a specific sequence:
 
 ```
 Login → Choose Tenant → Pick Module → Search → Results → Detail
 ```
 
-Pular direto para "Detail" com uma URL conhecida falha silenciosamente porque a etapa 2 define estado de sessão no servidor que a etapa 5 espera. Sempre reproduza a sequência completa.
+Skipping to "Detail" with a known URL fails silently because step 2 sets server-side session state that step 5 expects. Always replay the full sequence.
 
-**Receita orientada a HAR:**
-1. Capture um HAR completo do usuário navegando do login até a página alvo
-2. Identifique todas as requisições que não são assets (`.aspx`, `.cfm`, `.jsp`, endpoints JSON)
-3. Reproduza-as em ordem, levando cookies + campos ocultos de formulário adiante
-4. Compare suas respostas com as respostas do HAR em cada etapa
+**HAR-driven recipe:**
+1. Capture a full HAR of the user navigating from login to the target page
+2. Identify every non-asset request (`.aspx`, `.cfm`, `.jsp`, JSON endpoints)
+3. Replay them in order, carrying cookies + hidden form fields forward
+4. Diff your responses against the HAR responses at each step
 
-## IP de saída vinculado ao cookie
+## Cookie-bound exit IP
 
-Quando o app emite um cookie de sessão vinculado ao endereço IP do cliente, trocar de IP no meio da sessão invalida o cookie. O app responde com a página de erro ou redireciona para o login.
+When the app issues a session cookie tied to the client's IP address, switching IPs mid-session invalidates the cookie. The app responds with the Error page or redirects to login.
 
-**Implicação para proxies:** você PRECISA usar uma sessão de proxy sticky (veja `../networking/proxy-zyte.md`). Rotacionar IPs por requisição quebra apps legados.
+**Implication for proxies:** you MUST use a sticky proxy session (see `../networking/proxy-zyte.md`). Rotating IPs per request breaks legacy apps.
 
-## Payloads encodados em todo lugar
+## Encoded payloads everywhere
 
-Stacks legadas tendem a fazer URL-encode agressivamente, às vezes em dobro. Quando você vê `%2520` (que é `%20` re-encodado), tem um valor duplamente encodado. Ao montar formulários:
+Legacy stacks tend to URL-encode aggressively, sometimes double. When you see `%2520` (which is `%20` re-encoded), you have a double-encoded value. When constructing forms:
 
 ```python
 from urllib.parse import quote
@@ -106,13 +106,13 @@ from urllib.parse import quote
 form_data = {"field": "value with spaces"}  # requests will encode once
 ```
 
-Se você estiver montando a URL manualmente, faça o encode de cada componente uma vez e deixe a biblioteca HTTP cuidar do resto. Evite `quote(quote(value))`.
+If you're building the URL manually, encode each component once and let the HTTP library do the rest. Avoid `quote(quote(value))`.
 
-## IDs de controle dinâmicos
+## Dynamic control IDs
 
-Plataformas renderizadas no servidor geram IDs como `ctl04`, `ctl09`, `dnn_ctr1234_Main`, `_ngcontent_c0` (Angular SSR imitando esse padrão). Eles podem mudar entre implantações do mesmo template e, às vezes, entre carregamentos de página.
+Server-rendered platforms generate IDs like `ctl04`, `ctl09`, `dnn_ctr1234_Main`, `_ngcontent_c0` (Angular SSR mimicking this pattern). These can change between deployments of the same template, sometimes between page loads.
 
-**Regra:** encontre inputs por correspondência parcial do nome, nunca exata:
+**Rule:** find inputs by partial-name match, never exact:
 
 ```python
 # Bad: brittle to template changes
@@ -126,12 +126,12 @@ from_field = next(
 session.post(url, data={from_field: "01/01/2024"})
 ```
 
-## Formatos de data invertidos
+## Backwards-style date formats
 
-Muitos sistemas legados usam `dd/mm/yyyy` (estilo UK/AU/NZ) independentemente das configurações de locale. Quando você envia `2024-01-15` (ISO) no POST e recebe a página de erro, tente `15/01/2024`. O formato de transporte quase nunca corresponde ao que APIs JSON usariam.
+Many legacy systems use `dd/mm/yyyy` (UK/AU/NZ-style) regardless of locale settings. When you POST `2024-01-15` (ISO) and get the Error page, try `15/01/2024`. The wire format almost never matches what JSON APIs would use.
 
-## Relacionados
+## Related
 
-- `aspnet-webforms.md` — especificidades do sabor ASP.NET (VIEWSTATE, `__doPostBack`)
-- `../networking/proxy-zyte.md` — sessão sticky é obrigatória para esses sites
-- `../anti-bot/error-decoders.md` — tabela decodificadora de sintomas de resposta
+- `aspnet-webforms.md` — specifics of the ASP.NET flavor (VIEWSTATE, `__doPostBack`)
+- `../networking/proxy-zyte.md` — sticky session is mandatory for these sites
+- `../anti-bot/error-decoders.md` — the response-symptom decoder table

@@ -1,12 +1,12 @@
 # Parsing
 
-**Escopo:** transformar responses brutos em registros estruturados. HTML, JSON, PDF, XLSX, HAR. Tratamento de schema drift. Limites de paginação.
+**Scope:** Turning raw responses into structured records. HTML, JSON, PDF, XLSX, HAR. Schema drift handling. Pagination limits.
 
-## Arquivos
+## Files
 
-| Arquivo | Conteúdo |
+| File | Contents |
 |---|---|
-| `structured-data.md` | **Verifique primeiro.** JSON-LD / microdata / RDFa / OpenGraph embutidos no markup da página — a extração mais barata e mais resistente a redesigns depois de uma API direta. `extruct` one-shot, mapa de tipos schema.org, `ItemList` como crawl frontier gratuita. |
-| `document-extraction.md` | PDF (pdfplumber → camelot → fallback de OCR), XLSX (openpyxl streaming), CSV, tabelas HTML. Escada de download quando a coleta programática falha. |
+| `structured-data.md` | **Check first.** JSON-LD / microdata / RDFa / OpenGraph embedded in the page markup — the cheapest, most redesign-proof extraction after a direct API. `extruct` one-shot, schema.org type map, `ItemList` as a free crawl frontier. |
+| `document-extraction.md` | PDF (pdfplumber → camelot → OCR fallback), XLSX (openpyxl streaming), CSV, HTML tables. Download ladder when programmatic fetch fails. |
 
-**Nota:** limites de paginação de API e estratégias de fatiamento ficam em `../site-patterns/paginated-facet-search-api.md` — a seção "Bypassing the offset cap by facet-slicing" daquele padrão cobre esse assunto.
+**Note:** API pagination caps and slicing strategies live in `../site-patterns/paginated-facet-search-api.md` — that pattern's "Bypassing the offset cap by facet-slicing" section covers the territory.

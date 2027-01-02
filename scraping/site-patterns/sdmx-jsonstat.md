@@ -1,48 +1,48 @@
-# APIs de dados estatísticos — SDMX e JSON-stat
+# Statistical data APIs — SDMX and JSON-stat
 
-Institutos nacionais de estatística, bancos centrais, organismos supranacionais (ONU, OCDE, FMI, Banco Mundial) e portais estatísticos regionais expõem seus datasets em dois formatos padronizados: **SDMX** (Statistical Data and Metadata Exchange) e **JSON-stat**. Ambos são projetados para dados em cubo multidimensional (ex.: "PIB por país, ano, setor"), motivo pelo qual são diferentes das APIs comuns de array de registros.
+National statistics offices, central banks, supranational bodies (UN, OECD, IMF, World Bank), and regional government statistical portals expose their datasets through two standardized formats: **SDMX** (Statistical Data and Metadata Exchange) and **JSON-stat**. Both are designed for multi-dimensional cube data (e.g. "GDP by country, year, sector"), which is why they look unlike normal record-array APIs.
 
-Se o seu alvo serve estatísticas, espere um desses dois — e um formato de consulta que filtra por **dimensões** em vez de por linhas.
+If your target serves statistics, expect one of these two — and a query shape that filters on **dimensions** rather than on rows.
 
-## Quando você vê isso
+## When you see this
 
-**Sinais de SDMX:**
-- O caminho contém `/rest/data/`, `/sdmx/data/` ou `/sdmx-json/data/`
-- Um endpoint "DSD" (Data Structure Definition) aparece ao lado: `/datastructure/`, `/dataflow/`
-- O caminho da consulta segue a convenção REST do SDMX: `/data/<FLOW>/<KEY>?startPeriod=YYYY&endPeriod=YYYY`, onde `<KEY>` é um filtro de dimensões separado por pontos como `M.NORM.EUR..A` (uma posição por dimensão, em branco = todos os valores)
-- Headers `Accept: application/vnd.sdmx.data+json;version=1.0.0` ou `application/vnd.sdmx.structurespecificdata+xml;version=2.1`
-- A resposta é JSON com `dataSets`, `structure.dimensions.{observation,series}`, `attributes`
+**SDMX signals:**
+- Path contains `/rest/data/`, `/sdmx/data/`, or `/sdmx-json/data/`
+- A "DSD" (Data Structure Definition) endpoint sits alongside: `/datastructure/`, `/dataflow/`
+- Query path follows the SDMX REST convention: `/data/<FLOW>/<KEY>?startPeriod=YYYY&endPeriod=YYYY`, where `<KEY>` is a dotted dimension filter like `M.NORM.EUR..A` (one position per dimension, blank = all values)
+- `Accept: application/vnd.sdmx.data+json;version=1.0.0` or `application/vnd.sdmx.structurespecificdata+xml;version=2.1` headers
+- Response is JSON with `dataSets`, `structure.dimensions.{observation,series}`, `attributes`
 
-**Sinais de JSON-stat:**
-- O caminho inclui `/json-stat/`, `/jsonstat/` ou retorna `Content-Type: application/json` com um corpo cujo nível raiz é `{"version": "2.0", "class": "dataset", "id": [...], "size": [...], "dimension": {...}, "value": [...]}`
-- "PxWeb" em qualquer parte do caminho (`/api/v1/<lang>/.../<table>`) — PxWeb é um backend comum que emite JSON-stat por padrão
-- O corpo tem as chaves `dimension`, `size` e `value` no nível raiz
+**JSON-stat signals:**
+- Path includes `/json-stat/`, `/jsonstat/`, or returns `Content-Type: application/json` with a body whose top level is `{"version": "2.0", "class": "dataset", "id": [...], "size": [...], "dimension": {...}, "value": [...]}`
+- "PxWeb" anywhere in the path (`/api/v1/<lang>/.../<table>`) — PxWeb is a common backend that emits JSON-stat by default
+- Body has `dimension`, `size`, and `value` keys at the top level
 
-**Sinais genéricos de APIs estatísticas (valem para ambos):**
-- A consulta é feita por **filtro de dimensão**, não por offset de linhas — geralmente não há parâmetro `?page=`/`?offset=`
-- O endpoint de metadados do dataset expõe as dimensões disponíveis, seus códigos de valor e rótulos legíveis
-- As respostas podem ser muito grandes para consultas sem filtro (cubo multidimensional completo)
+**Generic statistics-API signals (apply to both):**
+- Query is by **dimension filter**, not by row offset — there's usually no `?page=`/`?offset=` parameter
+- Dataset metadata endpoint exposes the available dimensions, their value codes, and human-readable labels
+- Responses can be very large for unfiltered queries (full multi-dimensional cube)
 
-## Como funciona — o modelo de cubo
+## How it works — the cube model
 
-Ambos os formatos representam os dados como um **cubo N-dimensional** com um valor numérico por célula. As dimensões podem ser:
+Both formats represent data as an **N-dimensional cube** with one numeric value per cell. The dimensions might be:
 
-- `GEO` (código de país/região, ex.: `DE`, `FR`, `IT`)
-- `TIME_PERIOD` (ano, trimestre, mês, ex.: `2024`, `2024-Q3`, `2024-10`)
-- `INDICATOR` / `MEASURE` (o que está sendo medido, ex.: `GDP_GROWTH`, `UNEMPLOYMENT`)
-- Além de quaisquer eixos específicos do domínio (`SECTOR`, `AGE_GROUP`, `SEX`, `UNIT`)
+- `GEO` (country/region code, e.g. `DE`, `FR`, `IT`)
+- `TIME_PERIOD` (year, quarter, month, e.g. `2024`, `2024-Q3`, `2024-10`)
+- `INDICATOR` / `MEASURE` (what's being measured, e.g. `GDP_GROWTH`, `UNEMPLOYMENT`)
+- Plus any domain-specific axes (`SECTOR`, `AGE_GROUP`, `SEX`, `UNIT`)
 
-Uma consulta seleciona um subcubo fixando algumas dimensões e deixando outras abertas. O servidor retorna os valores em um array compacto que você precisa "desachatar" contra os metadados de dimensão para fazer sentido.
+A query selects a sub-cube by fixing some dimensions and leaving others open. The server returns the values in a compact array that you must "unflatten" against the dimension metadata to make sense of.
 
-## Decodificação de JSON-stat
+## JSON-stat decoding
 
-Uma resposta JSON-stat traz:
-- `id`: lista ordenada de nomes de dimensões (ex.: `["geo", "time", "indicator"]`)
-- `size`: lista paralela com quantos valores cada dimensão tem (ex.: `[27, 10, 3]` → 27*10*3 = 810 células)
-- `dimension`: objeto mapeando nome da dimensão → `{label, category: {index: {code: position}, label: {code: human-readable}}}`
-- `value`: um único array plano de comprimento `prod(size)`, em ordem row-major
+A JSON-stat response carries:
+- `id`: ordered list of dimension names (e.g. `["geo", "time", "indicator"]`)
+- `size`: parallel list of how many values each dimension has (e.g. `[27, 10, 3]` → 27*10*3 = 810 cells)
+- `dimension`: object mapping dimension name → `{label, category: {index: {code: position}, label: {code: human-readable}}}`
+- `value`: a single flat array of length `prod(size)`, row-major
 
-Decodificar envolve percorrer o array plano e mapear cada índice de volta aos valores das dimensões:
+Decoding involves walking the flat array and mapping each index back to dimension values:
 
 ```python
 import itertools
@@ -80,17 +80,17 @@ def decode_jsonstat(payload: dict):
         yield record
 ```
 
-**Variantes comuns:**
-- `value` às vezes é um objeto `{"0": 1.23, "5": 4.56, ...}` (esparso) em vez de um array. Trate as chaves como índices planos no cubo denso.
-- `dimension.<name>.category.unit` carrega unidades por célula (código de moeda, marcador de percentual, fator de escala) — leia isso ao comparar valores entre linhas.
+**Common variants:**
+- `value` is sometimes an object `{"0": 1.23, "5": 4.56, ...}` (sparse) instead of an array. Treat keys as flat indices into the dense cube.
+- `dimension.<name>.category.unit` carries per-cell units (currency code, percentage marker, scale factor) — read this when comparing values across rows.
 
-## Decodificação de SDMX-JSON
+## SDMX-JSON decoding
 
-SDMX é estruturalmente parecido, mas mais elaborado. As partes relevantes de uma resposta:
+SDMX is structurally similar but more elaborate. The relevant pieces of a response:
 
-- `data.structures[0].dimensions.{series, observation}` — lista de dimensões dividida em "series" (fixas por série) e "observation" (geralmente o eixo do tempo)
-- `data.dataSets[0].series` — as chaves são posições de dimensão separadas por dois-pontos (ex.: `"0:0:1"`), os valores contêm `observations` indexadas pela posição da observação
-- Cada entrada de dimensão tem `values: [{id, name, ...}]` — indexe nisso com a posição para obter o código do valor
+- `data.structures[0].dimensions.{series, observation}` — list of dimensions split into "series" (fixed per series) and "observation" (the time axis usually)
+- `data.dataSets[0].series` — keys are colon-joined dimension positions (e.g. `"0:0:1"`), values contain `observations` keyed by observation position
+- Each dimension entry has `values: [{id, name, ...}]` — index into this with the position to get the value code
 
 ```python
 def decode_sdmx_json(payload: dict):
@@ -113,16 +113,16 @@ def decode_sdmx_json(payload: dict):
             yield {**series_coords, **obs_coords, "value": obs_values[0]}
 ```
 
-Na prática, use a biblioteca Python `sdmx1` (ou `pandasdmx` para código mais antigo) — ela trata as variações de formato e produz um DataFrame do pandas. Só escreva seu próprio decodificador se não puder adicionar a dependência.
+In practice, use the Python library `sdmx1` (or `pandasdmx` for older code) — it handles the format variations and produces a pandas DataFrame. Only roll your own decoder if you can't take the dependency.
 
-## Padrão — extração completa do dataset
+## Pattern — full dataset pull
 
-O fluxo geral é:
+The general flow is:
 
-1. **Descubra as dimensões** — faça GET no endpoint de metadados do dataset, liste as dimensões e seus códigos de valor válidos
-2. **Decida o fatiamento** — a maioria das APIs estatísticas limita o tamanho da resposta pelo total de células. Uma única requisição pedindo "todos os geos × todos os anos × todos os indicadores" pode ser rejeitada. Faça um loop por uma dimensão (ex.: ano) e requisite cubos menores
-3. **Decodifique cada resposta** usando um dos helpers acima
-4. **Faça streaming para armazenamento** — esses datasets podem chegar a milhões de linhas quando totalmente expandidos; não materialize tudo em memória
+1. **Discover dimensions** — GET the dataset metadata endpoint, list the dimensions and their valid value codes
+2. **Decide on slicing** — most statistics APIs cap response size by total cells. A single request asking for "all geos × all years × all indicators" may be rejected. Loop over one dimension (e.g. year) and request smaller cubes
+3. **Decode each response** using one of the helpers above
+4. **Stream to storage** — these datasets can be millions of rows when fully expanded; don't materialize the whole thing in memory
 
 ```python
 import httpx
@@ -139,19 +139,19 @@ with httpx.Client(headers={"Accept": "application/json"}, timeout=120) as client
         yield from decode_jsonstat(payload)
 ```
 
-## Pegadinhas
+## Gotchas
 
-- **Código de dimensão != rótulo humano.** Os dados carregam códigos (`DE`, `M`, `Q1`), não rótulos (`"Germany"`, `"Monthly"`, `"Quarter 1"`). O mapa de rótulos fica nos metadados. Sempre faça o join de códigos para rótulos no final, não inline durante a decodificação.
-- **Valores `null` têm significado** — tipicamente "sem dado" ou "confidencial". Não os trate como zero. Algumas plataformas também usam códigos sentinela (`":"`, `"NA"`, `"-"`) que parecem strings.
-- **Array `value` esparso vs denso.** Um dataset com 27×10×100 = 27 000 células mas apenas 8 000 observações reais pode retornar um objeto esparso. Não assuma denso — verifique o tipo.
-- **Códigos de período de tempo variam por frequência.** Anual: `2024`. Trimestral: `2024-Q3` ou `2024Q3`. Mensal: `2024-10` ou `2024M10`. Semanal: `2024-W42` ou `2024W42`. Leia a dimensão de frequência primeiro e ajuste seu parser.
-- **Limites de servidor no tamanho do cubo** são comuns e não documentados. O Eurostat limita respostas em torno de ~50 000 observações; algumas instalações PxWeb limitam em 1 000. Bateu no limite → o servidor retorna 400 ou um corpo truncado. Fatie sua consulta em pedaços menores.
-- **Autenticação é rara para estatísticas públicas, mas existe em APIs pagas** (ex.: endpoints comerciais do FMI, algumas séries históricas de bancos centrais). Os headers costumam ser `Ocp-Apim-Subscription-Key` ou `X-API-Key`.
-- **Query params protegidos por CORS.** O endpoint usado pelo navegador às vezes exige um `Origin` ou `Referer` específico do dashboard oficial. Se sua requisição direta receber 403 enquanto o dashboard oficial funciona sem problemas, tente espelhar esses headers.
-- **Não confie no botão "download CSV" como substituto** — ele frequentemente pré-agrega / filtra com padrões que não batem com os dados completos da API. A API é a fonte autoritativa.
+- **Dimension code != human label.** The data carries codes (`DE`, `M`, `Q1`), not labels (`"Germany"`, `"Monthly"`, `"Quarter 1"`). The label map lives in the metadata. Always join codes to labels at the end, not inline during decode.
+- **`null` values are meaningful** — typically "no data" or "confidential". Don't treat them as zero. Some platforms also use sentinel codes (`":"`, `"NA"`, `"-"`) that look like strings.
+- **Sparse vs dense `value` array.** A dataset with 27×10×100 = 27 000 cells but only 8 000 actual observations may return a sparse object. Don't assume dense — check the type.
+- **Time period codes vary by frequency.** Annual: `2024`. Quarterly: `2024-Q3` or `2024Q3`. Monthly: `2024-10` or `2024M10`. Weekly: `2024-W42` or `2024W42`. Read the frequency dimension first and adjust your parser.
+- **Server caps on cube size** are common and undocumented. Eurostat caps responses around ~50 000 observations; some PxWeb installs cap at 1 000. Hit the cap → server returns a 400 or a truncated body. Slice your query smaller.
+- **Authentication is rare for public stats but exists for premium APIs** (e.g. IMF's commercial endpoints, some central-bank historical series). Headers usually go `Ocp-Apim-Subscription-Key` or `X-API-Key`.
+- **CORS-protected query params.** The browser-facing endpoint sometimes requires a specific `Origin` or `Referer` from the official dashboard. If your direct request gets a 403 the official dashboard handles cleanly, try mirroring those headers.
+- **Don't trust the "download CSV" button as a substitute** — it often pre-aggregates / filters to defaults that don't match the API's full data. The API is authoritative.
 
-## Relacionados
+## Related
 
-- `paginated-facet-search-api.md` — quando o portal estatístico também expõe uma busca em array de registros ao lado da API de cubo (portais de dados abertos costumam ter ambos)
-- `ckan-dkan.md` — catálogos governamentais de dados abertos podem *listar* datasets estatísticos, mas apontar para um endpoint JSON-stat / SDMX para os dados reais
-- `../parsing/document-extraction.md` — quando os mesmos números também são publicados em tabelas PDF e você precisa de ambos para conferência cruzada
+- `paginated-facet-search-api.md` — when the stats portal also exposes a record-array search alongside the cube API (open-data portals often do both)
+- `ckan-dkan.md` — government open-data catalogs may *list* statistical datasets but link out to a JSON-stat / SDMX endpoint for the actual data
+- `../parsing/document-extraction.md` — when the same numbers are also published as PDF tables and you need both as cross-checks

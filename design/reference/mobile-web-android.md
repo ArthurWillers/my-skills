@@ -1,26 +1,16 @@
-# Mobile Web e PWA no Android (Chrome / Samsung One UI)
+# Mobile Web & PWA on Android (Chrome / One UI)
 
-Complementa `reference/mobile-web.md` com regras do Material Design 3 e particularidades de Chrome Android (edge-to-edge), Samsung One UI, Pixel e Xiaomi. Para apps **nativos** (Compose/Views), use `reference/android.md`.
+Complements [mobile-web.md](mobile-web.md) with Material 3 and Android 15+ edge-to-edge Chrome/Samsung One UI behavior. For native Android apps use [android.md](android.md).
 
-## Edge-to-Edge, Cutouts e Barras do Sistema
+## Edge-to-Edge, Cutouts & System Bars
 
-No Android 15+, o Chrome desenha páginas em **edge-to-edge** atrás da barra de navegação por gestos e do recorte da câmera (*punch-hole* / *display cutout*) quando `viewport-fit=cover` está ativo.
+- **Top (punch-hole / camera cutout):** inset fixed headers with `padding-top: max(12px, env(safe-area-inset-top))` — cutout size/position varies across Samsung, Pixel, and Xiaomi.
+- **Bottom (gesture bar or 3-button nav):** always apply `padding-bottom: max(12px, env(safe-area-inset-bottom))` on bottom-anchored bars and CTAs (many devices still run the taller 3-button bar).
+- **Sides (landscape & curved displays):** apply `max(16px, env(safe-area-inset-left/right))` to avoid side cutouts and accidental edge touches.
 
-- **Topo (punch-hole central ou lateral):** proteja headers fixos com `padding-top: max(12px, env(safe-area-inset-top))` — aparelhos Samsung, Pixel e Xiaomi variam a altura e posição da câmera frontal.
-- **Base (barra de gestos ou 3 botões):** nunca ancore botões ou bottom bars rente a `bottom: 0` sem `padding-bottom: max(12px, env(safe-area-inset-bottom))`. Muitos usuários Samsung/Xiaomi ainda usam a barra clássica de 3 botões, que ocupa área fixa na base.
-- **Laterais (landscape e telas curvas):** em paisagem, aplique `padding-left: max(16px, env(safe-area-inset-left))` e `padding-right: max(16px, env(safe-area-inset-right))` para evitar o cutout lateral e toques acidentais em bordas curvas (*waterfall*).
+## Ergonomics, Predictive Back & Virtual Keyboard
 
-## Padrões Material 3 e Ergonomia Android
-
-- **Margens por largura:** `16px` em telas *Compact* (`< 600px`), subindo para `24px` em tablets e dobráveis abertos (*Medium/Expanded* `≥ 600px`).
-- **Alvos de toque:** mínimo **`48×48px`** com `≥8px` entre alvos adjacentes.
-- **Predictive Back nas duas bordas:** diferente do iOS, o gesto de voltar do Android funciona tanto na borda **esquerda quanto na direita**; não cole controles arrastáveis ou ações críticas nas extremidades laterais.
-- **Telas altas (One UI / 6.5–6.9"):** priorize navegação e ações principais na metade inferior e evite headers fixos altos que roubem área de leitura.
-
-## Teclado Virtual e Barra de Endereço
-
-- **Teclado:** adicione `interactive-widget=resizes-content` à meta viewport quando barras ou inputs fixos precisarem subir com o teclado no Chrome Android (o Safari ignora sem quebrar):
-  ```html
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  ```
-- **Barra de endereço retrátil:** use `100dvh` em layouts full-height para acompanhar a barra dinâmica do Chrome e do Samsung Internet sem salto de corte.
+- **Width margins:** `16px` on compact phones (`< 600px`), `24px` on tablets/foldables (`≥ 600px`). Touch targets `≥ 48×48px` with `≥ 8px` gap.
+- **Predictive Back on BOTH edges:** Android back-swipe triggers from **both left and right edges** — keep draggable widgets and critical buttons inset from both lateral borders.
+- **Virtual keyboard resize:** add `interactive-widget=resizes-content` to the viewport meta when bottom toolbars/inputs must rise smoothly with the keyboard on Chrome Android (Safari ignores safely).
+- **Dynamic height:** use `100dvh` so full-height layouts track the retracting browser bar cleanly.

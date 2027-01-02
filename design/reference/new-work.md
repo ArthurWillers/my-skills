@@ -1,159 +1,159 @@
-# Novo trabalho visual
+# New visual work
 
-Use este fluxo para uma nova superfície ou substituição de identidade visual. PRODUCT.md detém a verdade do produto, DESIGN.md detém as decisões visuais duráveis e um brief de superfície guarda a estratégia de rota. Complete [init.md](init.md) primeiro se PRODUCT.md estiver faltando (nunca por falta de DESIGN.md).
+Use this flow for a new surface or replacement visual identity. PRODUCT.md owns product truth, DESIGN.md owns durable visual decisions, and a surface brief holds route strategy. Complete [init.md](init.md) first if PRODUCT.md is missing (never for missing DESIGN.md).
 
-## 1. Decida o que já é verdade
+## 1. Decide what is already true
 
-Leia DESIGN.md, código representativo, tokens, componentes e assets.
+Read DESIGN.md, representative code, tokens, components, and assets.
 
-- **Redesign:** preserve a verdade do produto, conteúdo, função, restrições e compromissos explícitos de marca; substitua o mundo visual antigo em vez de poli-lo.
-- **Mundo estabelecido:** herde-o. A ausência de DESIGN.md nunca apaga uma identidade coerente no código; documente-a em vez de inventar outra. <!-- rule:skill-new-work-gate -->
-- **Marca incompleta:** preserve assets confirmados e traços reconhecíveis, depois expanda o sistema com o usuário para esta superfície.
-- **Mundo semeado (seeded world):** o frontmatter de DESIGN.md nomeia um `world:` de catálogo (via `scripts/design world <id>`) sem código carregando-o ainda (CSS inicial não conta). Trate-o como estabelecido mesmo quando o boot reportar ausência de autoridade visual, e nunca faça roll nem o substitua a menos que o usuário peça explicitamente um redesign (passo 4 de [new-work-world.md](new-work-world.md)). Sua prosa e cores continuam direcionais até o primeiro build resolvê-las e `document` registrar o sistema. Rolls de superfície distribuem estruturas apenas para esse mundo, onde a linha `Reference image:` do mundo em DESIGN.md é a âncora dos comps; em builds code-led, baixe-a para `.impeccable/reference/` (nunca `.impeccable/mocks/`) e abra esse caminho antes de codar.
-- **Mundo nomeado no pedido:** a menos que DESIGN.md já o nomeie, rode primeiro `scripts/design world <id>` (pare se falhar; nunca rode `context` de novo; enquanto estiver modelando com `shape`, leia apenas `--print`). Se não gravar nada, pergunte e então substitua DESIGN.md e `.impeccable/design.json` pelo `design_md` e `sidecar` de `--print`. Depois siga para o passo 2 e `concept-seed --scope surface`.
-- **Sem autoridade visual:** crie um mundo novo com o usuário.
+- **Redesign:** preserve product truth, content, function, constraints, and explicit brand commitments; replace the old visual world rather than polishing it.
+- **Established world:** inherit it. Missing DESIGN.md never erases coherent code identity; document it instead of inventing one. <!-- rule:skill-new-work-gate -->
+- **Incomplete brand:** preserve confirmed assets and recognizable traits, then expand the system with the user for this surface.
+- **Seeded world:** DESIGN.md's frontmatter names a catalog `world:` (from `scripts/design world <id>`) with no code carrying it yet (starter CSS does not count). Treat it as established even when boot reports no visual authority, and never roll or replace it unless the user explicitly asks for a redesign (step 4 of [new-work-world.md](new-work-world.md)). Its prose and colors stay directional until the first build resolves them and `document` records the system. Surface rolls deal structures only for this world, where the world's `Reference image:` line in DESIGN.md is the comps' anchor; on code-led builds download it into `.impeccable/reference/` (never `.impeccable/mocks/`) and open that path before coding.
+- **World named in the request:** unless DESIGN.md names it, first run `scripts/design world <id>` (stop on failure; never rerun `context`; while shaping, only read `--print`). If it writes nothing, ask, then replace DESIGN.md and `.impeccable/design.json` with `--print`'s `design_md` and `sidecar`. Then step 2 and `concept-seed --scope surface`.
+- **No visual authority:** create a new world with the user.
 
-Uma seção, componente, recurso ou estado dentro de uma superfície estabelecida herda essa superfície. Nunca transforme uma adição local em um novo exercício de identidade.
+A section, component, feature, or state inside an established surface inherits that surface. Never turn a local addition into a new identity exercise.
 
-## 2. Pergunte o que vai mudar o trabalho
+## 2. Ask what will change the work
 
-Antes da implementação, obtenha a resposta do usuário pela ferramenta de pergunta estruturada quando disponível. Faça duas ou três perguntas relacionadas. Pule fatos já definidos, não as perguntas: DESIGN.md define o mundo visual, não o propósito ou conceito desta superfície.
+Before implementation, get the user's answer through the structured question tool when available. Ask two or three related questions. Skip settled facts, not the questions: DESIGN.md settles the visual world, not this surface's purpose or concept.
 
-- **Persuade:** quem precisa agir, no que deve acreditar, qual prova, conteúdo ou asset real conquista essa crença.
-- **Operate:** a tarefa, informação, estados importantes, frequência, restrições.
-- **Read:** a pergunta do leitor, material-fonte, estrutura, orientação (wayfinding).
-- **Experience:** o que lidera, como a exploração se desenrola, qual interação ou transição importa.
+- **Persuade:** who must act, what they should believe, which real proof, content, or assets earn that belief.
+- **Operate:** the task, information, important states, frequency, constraints.
+- **Read:** the reader's question, source material, structure, wayfinding.
+- **Experience:** what leads, how exploration unfolds, which interaction or transition matters.
 
-Em todos os modos, pergunte como é o sucesso, o que precisa permanecer intocado e o que faria um resultado polido parecer errado. Nunca peça valores de CSS nem faixas estéticas prontas. Em um mundo novo ou substituto, essas são apenas perguntas de produto: não proponha nenhum visual próprio antes de rodar o concept-seed, porque uma direção nomeada numa pergunta é a que a resposta confirma.
+Across modes, ask what success looks like, what must remain untouched, and what would make a polished result feel wrong. Never ask for CSS values or canned aesthetic lanes. On a new or replacement world these are product questions only: propose no look of your own before concept-seed has run, because a direction named in a question is the one the answer confirms.
 
-## 3. Escolha o grau certo de invenção
+## 3. Choose the right amount of invention
 
-### Estender uma superfície existente
+### Extend an existing surface
 
-Herde seu mundo e composição. Resolva apenas o novo propósito, conteúdo, hierarquia, estados, interação e como a adição se junta à experiência ao redor. Sem torneio de conceitos e sem mudança em DESIGN.md, a menos que o usuário aprove uma mudança durável de sistema.
+Inherit its world and composition. Resolve only the new purpose, content, hierarchy, states, interaction, and how the addition joins the surrounding experience. No concept tournament, and no DESIGN.md change unless the user approves a durable system change.
 
-### Criar uma superfície inteira dentro de um mundo estabelecido
+### Create a whole surface inside an established world
 
-Mantenha o sistema visual fixo. Derive de cinco a sete estruturas materialmente diferentes a partir do conteúdo, tarefa e comportamento do usuário, ordenadas por ressonância. Uma página, tela ou fluxo inteiramente novos estão abertos, a menos que as próprias palavras da pessoa fixem seu layout; o tipo de conteúdo (uma tabela de preços, uma lista de datas, um formulário) nunca resolve isso. Quando o boot imprimiu HOW_WE_BUILD: skip-layouts, a pessoa desligou essa rodada: derive a estrutura você mesmo e construa, sem página de decisão. Rode:
+Keep the visual system fixed. Derive five to seven materially different structures from the content, task, and user behavior, ordered by resonance. A whole new page, screen, or flow is open unless the person's own words fix its layout; the kind of content (a pricing table, a list of dates, a form) never settles it. When the boot printed HOW_WE_BUILD: skip-layouts, the person turned this round off: derive the structure yourself and build it, with no decision page. Run:
 
 `scripts/design concept-seed --scope surface --mode <mode>`
 
-O script distribui três estruturas. Apresente-as na página de decisão como cards de saliência igual (a principal distribuída primeiro, com controles de direcionamento e re-roll), cada um levando `label` em linguagem simples, `thesis`, `title` (como "Pick a layout for your Subscribe page") e `kind` (`assigned` na principal distribuída, `dealt` nas demais, ou `challenger` com `catalogId` para um desafiante vencedor; sem card de cânone nem pick no escopo de superfície).
+The script deals three structures. Present them on the decision page as equal-salience cards (dealt lead first, with steer and re-roll controls), each carrying plain-word `label`, `thesis`, `title` (like "Pick a layout for your Subscribe page"), and `kind` (`assigned` on dealt lead, `dealt` on the others, or `challenger` with `catalogId` for a winning challenger; no canon or pick card at surface scope).
 
-- **Comp-led (com geração de imagem):** Siga o bloco PRESENTATION do concept-seed. Declare um `comp` em `.impeccable/mocks/decision/` por card e gere-os após servir em ordem de leitura sob [visualize.md](visualize.md) e MODE RULES. Ancore cada comp na linha `Reference image:` de um mundo semeado (ou no screenshot de uma página existente) como imagem de referência (a imagem de entrada da ferramenta de imagem do harness, ou `scripts/design generate-image --ref`) com um prompt curto no formato de visualize.md.
-- **Code-led (ou sem geração de imagem):** Dê a cada card um sketch `html` do primeiro viewport conforme PRESENTATION, ou faça fallback para `wireframe` (`scripts/design serve-question --schema`). Onde já existem páginas construídas nesse mundo, a rodada é code-led independentemente do que o bloco PRESENTATION imprimiu, com `buildPath.value` como `code`: sketches, nunca comps gerados, a menos que a pessoa peça imagens.
-- **Travar um card define o caminho de build:** Um comp travado constrói comp-led e dispensa a rodada de três opções de [visualize.md](visualize.md); um sketch travado constrói code-led seguindo aquela composição. Pule o roll para extensões locais ou pedidos estreitos e especificados.
+- **Comp-led (with image generation):** Follow concept-seed's PRESENTATION block. Declare a `comp` under `.impeccable/mocks/decision/` per card and generate them after serving in reading order under [visualize.md](visualize.md) and MODE RULES. Anchor each comp on a seeded world's `Reference image:` (else an existing page screenshot) as a reference image (the harness image tool's input image, or `scripts/design generate-image --ref`) with a short prompt in visualize.md's shape.
+- **Code-led (or without image generation):** Give each card a first-viewport `html` sketch per PRESENTATION, or fall back to `wireframe` (`scripts/design serve-question --schema`). Where pages already built in this world exist, the round is code-led whatever the PRESENTATION block printed, with `buildPath.value` `code`: sketches, never generated comps, unless the person asks for pictures.
+- **Locking a card sets the build path:** A locked comp builds comp-led and discharges [visualize.md](visualize.md)'s three-option round; a locked sketch builds code-led matching that composition. Skip the roll for local extensions or narrow, specified requests.
 
-### Criar ou substituir o mundo visual
+### Create or replace the visual world
 
-Leia [new-work-world.md](new-work-world.md), siga-o e volte para o passo 4 assim que uma direção estiver travada.
+Read [new-work-world.md](new-work-world.md), follow it, and return for step 4 once a direction is locked.
 
-### O caminho de build de uma rodada de decisão
+### The build path of a decision round
 
-Nunca pergunte comp-led versus code-led dentro de uma rodada; siga o bloco PRESENTATION do concept-seed e deixe que o usuário peça o outro caminho no chat se quiser.
+Never ask comp-led versus code-led inside a round; follow concept-seed's PRESENTATION block, and let a user who wants the other path say so in chat.
 
-- **Padrões:** Operate e Read são sempre code-led. Persuade e Experience leem `buildPath` de `.impeccable/config.local.json` sobre `.impeccable/config.json`, assumindo comp-led por padrão apenas quando a geração de imagem grava rasters em resolução cheia em disco (ferramentas que só devolvem miniatura/ID contam como indisponíveis); caso contrário, informe code-led em uma linha sem toggle.
-- **Payload:** Com geração de imagem, passe `buildPath: { "value": <default>, "toggle": true }`; ANSWER retorna `buildPath` e `buildPathFlipped`. Trocas valem apenas para esta sessão, exceto em Persuade/Experience sem `buildPath` quando `buildPathFlipped` é true: pergunte uma vez depois se quer manter, gravando sim (trocado) ou "não, só desta vez" (original) em `.impeccable/config.json`. Nunca pergunte em Operate, Read ou num padrão não tocado; atualize quando pedido em palavras.
-- **Comp-led:** O comp escolhido é lei, gerado antes do build se estiver faltando, auditado pela revisão final; rodadas de correção são esperadas.
-- **Code-led:** O sketch HTML escolhido define a composição, QUALITY BAR calibra o acabamento, e a ambição vive em FIRST VIEWPORT mais uma interação assinatura nomeada e gramática de movimento. Mesmo assim, declare o caminho `comp` de cada card como reserva de troca: se `--wait` retornar `BUILD PATH FLIPPED`, gere os comps dos cards abertos (o principal primeiro) e espere de novo.
-- **Fallback:** Fallbacks de ferramenta estruturada não levam toggle e seguem PRESENTATION. Use `followup: true` via `--update` para rodadas posteriores na mesma mesa. <!-- rule:skill-build-path-round -->
+- **Defaults:** Operate and Read are always code-led. Persuade and Experience read `buildPath` from `.impeccable/config.local.json` over `.impeccable/config.json`, defaulting to comp-led only when image generation writes full-res rasters to disk (thumbnail/ID-only tools count as unavailable); else state code-led in one line with no toggle.
+- **Payload:** With image generation, pass `buildPath: { "value": <default>, "toggle": true }`; ANSWER returns `buildPath` and `buildPathFlipped`. Flips bind this session only, except on Persuade/Experience with no `buildPath` when `buildPathFlipped` is true: ask once afterward to keep it, writing yes (flipped) or "no, just this once" (original) to `.impeccable/config.json`. Never ask on Operate, Read, or an untouched default; update when asked in words.
+- **Comp-led:** Chosen comp is law, generated before building if missing, audited by finish review; fix rounds are expected.
+- **Code-led:** Chosen HTML sketch sets composition, QUALITY BAR calibrates finish, and ambition lives in FIRST VIEWPORT plus a named signature interaction and motion grammar. Still declare each card's `comp` path as a flip reserve: if `--wait` returns `BUILD PATH FLIPPED`, generate open cards' comps (lead first) and wait again.
+- **Fallback:** Structured-tool fallbacks carry no toggle and follow PRESENTATION. Use `followup: true` via `--update` for later rounds over the same table. <!-- rule:skill-build-path-round -->
 
-## 4. Comprometa o mundo
+## 4. Commit the world
 
-Escolha uma estratégia de cor antes de escolher cores: Restrained (neutros tingidos a partir do mundo mais um acento; comum em telas que as pessoas operam ou leem, onde as regras do modo ainda pedem que a cor faça trabalho real), Committed (uma cor saturada carrega 30–60% da superfície), Full palette (3–4 papéis nomeados) ou Drenched (a superfície É a cor). Superfícies Persuade e Experience têm permissão para as estratégias mais ousadas; use-as quando o brief permitir. A cor se compromete em escala de página: campos que dominam regiões inteiras, não acentos espalhados sobre um fundo neutro. Escuro ou claro nunca é padrão: escreva uma frase de cena física (quem usa isso, onde, sob qual luz) e deixe que ela force a resposta. <!-- rule:skill-color-strategy -->
+Pick a color strategy before picking colors: Restrained (neutrals tinted from the world plus one accent; common on screens people operate or read, where the mode's rules still ask colour to do real jobs), Committed (one saturated color carries 30-60% of the surface), Full palette (3-4 named roles), or Drenched (the surface IS the color). Persuade and Experience surfaces have permission for the bolder strategies; take them when the brief allows. Color commits at page scale: fields that own whole regions, not accents scattered over a neutral ground. Dark or light is never a default: write one sentence of physical scene (who uses this, where, under what light) and let it force the answer. <!-- rule:skill-color-strategy -->
 
-Escolha famílias tipográficas como objetos do mundo do assunto, no registro do modo. Superfícies Operate e Read ficam bem servidas com stacks de sistema e fontes de UI de batalha; superfícies Persuade e Experience querem fontes com ponto de vista, e estes padrões de dados de treino significam que você parou de procurar: Fraunces, Playfair Display, Cormorant, Lora, Crimson, Newsreader, Syne, Space Grotesk, Space Mono, IBM Plex, Inter-as-display, DM Sans, DM Serif, Outfit, Plus Jakarta Sans, Instrument Sans. Nomear uma dessas fontes mesmo assim exige uma razão que nenhuma outra família satisfaça, e associação com o tema nunca é essa razão: livros pedindo serifa, livrarias pedindo caligrafia e tech pedindo mono são exatamente as associações que a lista existe para quebrar. <!-- rule:skill-typo-reflex-faces -->
+Choose faces like objects from the subject's world, in the mode's register. Operate and Read surfaces are well served by system stacks and workhorse UI faces; Persuade and Experience surfaces want faces with a point of view, and these training-data defaults mean you stopped looking: Fraunces, Playfair Display, Cormorant, Lora, Crimson, Newsreader, Syne, Space Grotesk, Space Mono, IBM Plex, Inter-as-display, DM Sans, DM Serif, Outfit, Plus Jakarta Sans, Instrument Sans. Naming one of these faces anyway requires a reason no other face could satisfy, and a subject association is never that reason: books wanting a serif, bookshops wanting hand-lettering, and tech wanting a mono are the associations the list exists to break. <!-- rule:skill-typo-reflex-faces -->
 
-Calibração: interfaces geradas por IA se aglomeram em poucos visuais, qualquer que seja o tema: fundo creme quente, display serifada de alto contraste e um acento terracota ou vermelho-sinal; quase-preto com um acento neon e bordas brilhantes; fios editoriais de jornal, serifada itálica de display e pequenos rótulos mono espaçados; tinta chapada saturada com caixas pretas, sombras deslocadas duras e tipografia condensada pesada de display. Todos são legítimos quando o brief pede por eles. Onde o brief deixa a estética livre, cair num deles significa que a autochecagem falhou: se alguém conseguir adivinhar sua estética só pela categoria, ou pela categoria-mais-evitação, refaça até nenhuma das duas respostas ser óbvia. <!-- rule:skill-calibration-saturated-looks --> Energia não é inimiga da confiança: restrições negativas de um brief (sem gamificação, sem hype) descartam esses artifícios, não a exuberância, e adjetivos que descrevem o comportamento do produto (apoio silencioso, acompanhamento calmo) não ditam a energia da superfície. <!-- rule:skill-constraints-rule-out-devices-not-energy --> Um tema livresco, acolhedor ou voltado para crianças não amolece a calibração: tecido de encadernação, linha, sobrecapas, guardas e efêmeros de estante cobrem todo o espectro saturado, e papel creme é o menor canto desse mundo; cair em creme com serifa para um assunto de livro é o padrão vestindo a roupa do assunto. <!-- rule:skill-book-subject-not-cream-license --> Um mundo fixado pelo brief fixa o mundo, não sua versão mais suave: toda a gama material do mundo fixado continua em jogo, e uma entrega que bate com o que qualquer modelo entrega para aquele mundo falhou na autochecagem na execução, não na seleção. <!-- rule:skill-pinned-world-not-default-rendition -->
+Calibration: AI-generated interfaces cluster around a few looks regardless of subject: warm cream ground, high-contrast serif display, and a terracotta or signal-red accent; near-black with one neon accent and glowing edges; broadsheet-editorial hairlines, italic display serif, and small tracked mono labels; flat saturated ink with black boxes, hard offset shadows, and heavy condensed display type. All are legitimate when the brief calls for them. Where the brief leaves the aesthetic free, landing in one means the self-check failed: if someone could guess your aesthetic from the category alone, or from category-plus-avoidance, rework until neither answer is obvious. <!-- rule:skill-calibration-saturated-looks --> Energy is not the enemy of trust: a brief's negative constraints (no gamification, no hype) rule out those devices, not exuberance, and adjectives describing the product's behavior (quiet support, calm coaching) do not dictate the surface's energy. <!-- rule:skill-constraints-rule-out-devices-not-energy --> A bookish, warm, or child-facing subject does not soften the calibration: book cloth, thread, jackets, endpapers, and shelf ephemera span the whole saturated spectrum, and cream paper is the smallest corner of that world; landing on cream plus serif for a book subject is the default wearing the subject's clothes. <!-- rule:skill-book-subject-not-cream-license --> A brief-pinned world pins the world, not its softest rendition: the pinned world's full material range stays in play, and a rendition matching what any model ships for that world failed the self-check at execution rather than selection. <!-- rule:skill-pinned-world-not-default-rendition -->
 
 <claude>
-Seu viés medido de entrega: temas quentes, livrescos, familiares e voltados para crianças saem como fundos creme, display serifada com acentos em itálico e luz de abajur, mesmo quando a direção atribuída nunca pediu isso. Trate essa primeira paleta como já gasta. Antes de escrever código, releia seu bloco OWN-WORLD: quando ele disser creme, papel, pergaminho, marfim ou luz de abajur para uma superfície Persuade que o brief não fixou, a entrega falhou e você refaz a partir dos materiais saturados do mundo primeiro. O mesmo tema renderiza como tecido de capa, linha, sobrecapa e cor de guarda em outros modelos; nada no tema exige o seu padrão.
+Your measured rendition prior: warm, bookish, family, and child-facing subjects come out as cream grounds, serif display with italic accents, and lamplight, even when the assigned direction never asked for them. Treat that first palette as already spent. Before writing code, reread your OWN-WORLD block: when it says cream, paper, parchment, ivory, or lamplight for a Persuade surface the brief did not pin, the rendition failed and you rework it from the world's saturated materials first. The same subject renders as bookcloth, thread, jacket, and endpaper color on other models; nothing about the subject requires your default.
 </claude>
 
-## 5. Registre a decisão
+## 5. Record the decision
 
-Antes de escrever código, registre a direção escolhida como um contrato apenas de desenvolvimento sob `## Direction contract` no brief da superfície relevante (criando ou atualizando mesmo quando nenhuma outra estratégia precisar de persistência). Escreva seis blocos curtos (~150 palavras; não conte palavras):
+Before writing code, record the chosen direction as a development-only contract under `## Direction contract` in the relevant surface brief (creating or updating it even when no other strategy needs persistence). Write six short blocks (~150 words; do not count words):
 
-- **THESIS:** A única ideia que esta superfície possui e o padrão de categoria que ela recusa.
-- **OWN-WORLD:** A paleta e a linguagem de componentes, reconhecíveis mesmo com o conteúdo removido.
-- **STORY:** O que o visitante entende, acredita e faz.
-- **FIRST VIEWPORT:** Composição exata, escala e posicionamento da ação primária.
-- **FORM:** A forma escolhida, sua posição na lista ordenada e a SEED REFERENCE que o concept-seed imprimiu (`seed:` e 16 hex), nunca a seed key crua (use `seed: none (unavailable)` se indisponível, ou escreva `seed: none (pinned)` no lugar tanto da posição na lista quanto da referência, seguido das palavras citadas que a fixam, quando uma direção fixada por inteiro pulou o roll).
-- **FINISH:** Literalmente: `"unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"`.
+- **THESIS:** The one idea this surface owns and the category default it refuses.
+- **OWN-WORLD:** The palette and component language, recognizable with content removed.
+- **STORY:** What the visitor understands, believes, and does.
+- **FIRST VIEWPORT:** Exact composition, scale, and primary action placement.
+- **FORM:** The chosen form, its ordered-list position, and the SEED REFERENCE concept-seed printed (`seed:` and 16 hex), never the raw seed key (use `seed: none (unavailable)` if unavailable, or write `seed: none (pinned)` in place of both the list position and the reference, followed by the quoted words that pin it, when a direction pinned whole skipped the roll).
+- **FINISH:** Verbatim: `"unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"`.
 
-Se qualquer bloco soar como um humor (mood), a direção ainda não está decidida. <!-- rule:skill-decide-then-build -->
+If any block reads like a mood, the direction is not decided yet. <!-- rule:skill-decide-then-build -->
 
-Nunca copie o contrato de direção para o código-fonte de implementação nem para qualquer artefato entregue ao navegador: sem comentários HTML ou de framework, DOM oculto, `<template>`, atributos `data-*`, JSX ou TSX renderizado, props ou estado serializados, payloads de React Server Component, bundles de cliente, metadados ou JSON-LD, texto só para acessibilidade ou arquivos irmãos servidos.
+Never copy the direction contract into implementation source or any browser-delivered artifact: no HTML or framework comments, hidden DOM, `<template>`, `data-*` attributes, rendered JSX or TSX, serialized props or state, React Server Component payloads, client bundles, metadata or JSON-LD, accessibility-only text, or sibling served files.
 
-Em um mundo novo ou substituto, o documenter embarcado escreve DESIGN.md a partir do mundo construído no final (seção 7); extensões comuns não reescrevem DESIGN.md. <!-- rule:skill-design-md-from-the-build -->
+On a new or replacement world, the shipped documenter writes DESIGN.md from the built world at finish (section 7); ordinary extensions do not rewrite DESIGN.md. <!-- rule:skill-design-md-from-the-build -->
 
-Leia antes de atualizar, escreva e depois leia o brief mais uma vez para verificar se todos os seis blocos de contrato e a referência de seed (`seed: none (unavailable)` ou `seed: none (pinned)` quando uma direção fixada por inteiro pulou o roll) estão presentes antes de construir:
+Read before updating, write, then read the brief once more to verify all six contract blocks and the seed reference (`seed: none (unavailable)` or `seed: none (pinned)` when a direction pinned whole skipped it) are present before building:
 
-- `scripts/design surface-brief read <alvo-principal>`
-- `scripts/design surface-brief write <alvo-principal> <arquivo-corpo> [alvo-relacionado ...]`
+- `scripts/design surface-brief read <primary-target>`
+- `scripts/design surface-brief write <primary-target> <body-file> [related-target ...]`
 
-Mantenha o brief curto (escopo, modo, audiência, trabalho, prova, restrições, direção, decisões em aberto) sem duplicar tokens de PRODUCT.md ou DESIGN.md.
+Keep the brief small (scope, mode, audience, job, proof, constraints, direction, open decisions) without duplicating PRODUCT.md or DESIGN.md tokens.
 
-Em builds comp-led com qualquer geração de imagem disponível (nativa ou fallback de API), nunca pule [visualize.md](visualize.md) (três opções: o comp de decisão escolhido mais duas variações, a menos que um roll de superfície já tenha travado um comp). Em builds code-led, pule por contrato e carregue a ambição em FIRST VIEWPORT e na interação assinatura nomeada. <!-- rule:skill-visualize-before-build -->
+On comp-led builds with any image generation available (native or API fallback), never skip [visualize.md](visualize.md) (three options: chosen decision comp plus two variations, unless a surface roll locked a comp). On code-led builds, skip by contract and carry ambition in FIRST VIEWPORT and the named signature interaction. <!-- rule:skill-visualize-before-build -->
 
-Para `shape`, devolva a direção para [shape.md](shape.md) e pare antes de persistir ou implementar.
+For `shape`, return the direction to [shape.md](shape.md) and stop before persistence or implementation.
 
-## 6. Construa com comprometimento total
+## 6. Build with full commitment
 
-Construa a direção atribuída, não uma interpretação mais segura dela. A forma fornece estrutura, ordem de leitura, convenções de componentes e movimento nativo; o produto fornece cada fato. Comprometa cada átomo: nav, botões, inputs e links são reconstruídos no vocabulário da forma, e um componente padrão dentro de uma forma comprometida é um deslize. Entregue o primeiro build totalmente comprometido; os passes seguintes existem para deixar a coisa comprometida clara e eficaz, nunca para diluí-la. Em trabalho sem supervisão, a entrega segura é o risco conhecido. <!-- rule:skill-commit-every-atom -->
+Build the assigned direction, not a safer interpretation of it. The form supplies structure, reading order, component conventions, and native motion; the product supplies every fact. Commit every atom: nav, buttons, inputs, and links are rebuilt in the form's vocabulary, and a stock component inside a committed form is a lapse. Land the first build fully committed; the passes that follow exist to make the committed thing clear and effective, never to dilute it. In unattended work, the safe rendition is the known risk. <!-- rule:skill-commit-every-atom -->
 
-### Comp-led: o comp é um contrato medido
+### Comp-led: the comp is a measured contract
 
-Em um build comp-led, leia [new-work-comp.md](new-work-comp.md) antes de escrever a spec ou qualquer código, e siga-o: o contrato medido, a spec e os gates de build-phase vivem lá.
+On a comp-led build, read [new-work-comp.md](new-work-comp.md) before writing the spec or any code, and follow it: the measured contract, the spec, and the build-phase gates live there.
 
-### Ambos os caminhos
+### Both paths
 
-- **O primeiro viewport é uma tese, não um cabeçalho.** Demonstre o mecanismo imediatamente, na escala que a forma tem na vida real; não prenda o conceito dentro de um hero padrão ou casca de card. O teste da memória: se alguém saísse depois de um viewport, o que descreveria uma hora depois? Se a resposta honesta for um clima (mood), o conceito ainda não se comprometeu.
-- **Prove, não afirme.** Mostre o assunto fazendo seu trabalho: a interface em ação, o mecanismo dramatizado, detalhes específicos que um concorrente não conseguiria copiar e colar. Dados de demonstração são material de design: produza em fidelidade total e rotule como sintético; afirmações continuam ininventáveis.
-- **Produza os assets; nunca substitua por chrome.** Ótimas superfícies vivem de conteúdo bem-feito: nomes, entradas, copy, capas, miniaturas, texturas. Em trabalho greenfield, toda lacuna que a rodada de perguntas deixou aberta é sua para preencher em fidelidade de produção; conteúdo é produzível, afirmações são rotuláveis, nenhuma seção pode ser omitida. Gradientes, vidro, blocos genéricos de ícone e polígonos `clip-path` de muitos vértices onde deveria haver um asset autoral são a lacuna vestindo chrome; o detector sinaliza os dois últimos. <!-- rule:skill-author-assets-not-chrome -->
-- **Desenhe material impresso na sua própria técnica.** Em um build code-led, um mundo cuja ilustração é gravura, água-forte ou bico de pena é desenhado como linha: traços carregam a forma, hachuras (padrões SVG recortados em cada forma) carregam o tom e a cor assenta dentro das linhas como uma aguada translúcida. Preenchimentos chapados sob um contorno fino parecem clip-art, que o revisor final devolve para rebuild. Use os próprios assets do mundo ou um assunto desenhado por plate; nunca escreva um motor de desenho.
-- **Construa a alavanca web da forma.** Quando o mundo escolhido nomeia uma técnica (canvas, WebGL, view transitions, movimento generativo), construa a técnica em si, não uma imitação estática dela.
-- **Ritme o scroll como um estúdio.** Varie densidade, escala, imagem, movimento e silêncio dentro de uma mesma gramática; uma passagem densa conquista uma calma, e a página termina ancorada num fechamento real. Um único ritmo de espaçamento por toda a página, com mais espaço acima de um título do que abaixo dele.
-- **Use imagens reais e verificadas quando o brief pedir.** Busque pelo objeto físico do assunto em vez da categoria; uma foto decisiva vence cinco medíocres. Verifique se URLs de banco de imagens resolvem.
-- **Produza movimento como material.** Dê à página o movimento nativo da forma uma vez, orquestrado, em vez de efeitos de hover espalhados. Limite efeitos caros e mantenha o conteúdo visível por padrão.
+- **The first viewport is a thesis, not a header.** Demonstrate the mechanism immediately, at the scale the form has in life; do not trap the concept inside a standard hero or card shell. The memory test: if someone left after one viewport, what would they describe an hour later? If the honest answer is a mood, the concept has not committed yet.
+- **Prove, don't claim.** Show the subject doing its job: the interface at work, the mechanism dramatized, specifics a competitor could not copy-paste. Demonstration data is design material: author it at full fidelity and label it synthetic; claims stay uninventable.
+- **Author the assets; never substitute chrome.** Great surfaces live on carefully made content: names, entries, copy, covers, thumbnails, textures. In greenfield work every blank the ask round left open is yours to author at production fidelity; content is authorable, claims are labelable, no section is omittable. Gradients, glass, generic icon tiles, and many-vertex `clip-path` polygons where an authored asset belongs are the gap wearing chrome; the detector flags the last two. <!-- rule:skill-author-assets-not-chrome -->
+- **Draw a print material in its own technique.** On a code-led build, a world whose illustration is engraved, etched, or pen-and-ink is drawn as line: strokes carry the form, hatching (SVG patterns clipped to each shape) carries the tone, and colour sits inside the lines as a translucent wash. Flat fills under a thin outline read as clip-art, which the finish reviewer sends back for a rebuild. Use the world's own assets or one drawn subject per plate; never write a drawing engine.
+- **Build the form's web leverage.** When the chosen world names a technique (canvas, WebGL, view transitions, generative motion), build the technique itself, not a static imitation of it.
+- **Pace the scroll like a studio.** Vary density, scale, image, motion, and quiet inside one grammar; a dense passage earns a quiet one, and the page ends anchored by a real close. One spacing rhythm throughout, with more space above a heading than below it.
+- **Use real, verified imagery when the brief implies it.** Search for the subject's physical object rather than the category; one decisive photo beats five mediocre ones. Verify stock URLs resolve.
+- **Author motion as material.** Give the page the form's native motion once, orchestrated, rather than scattered hover effects. Bound expensive effects and keep content visible by default.
 
-Preserve semântica, acessibilidade, performance, responsividade, convenções do projeto e comportamento funcional.
+Preserve semantics, accessibility, performance, responsiveness, project conventions, and working behavior.
 
-## 7. Inspecione e finalize
+## 7. Inspect and finish
 
-### Captura e autochecagem
+### Capture and self-check
 
-Inspecione os tamanhos-alvo em um passe de captura por breakpoint em `.impeccable/review/`:
+Inspect target sizes in one capture pass per breakpoint into `.impeccable/review/`:
 
-- **Web:** Rode `scripts/design first-viewport <página> --thesis <seletor FIRST VIEWPORT> --action <seletor ação primária> --capture .impeccable/review` (grava `desktop.png` e `mobile.png`; checa dobra, lacunas, rótulos de amostra, ações mortas; sem harness customizado). Passe `--figures-supplied` apenas se o usuário forneceu os números. Adicione `user-<largura>.png` se o harness informar a largura do usuário.
-- **Nativo:** Capture as classes de dispositivo entregues por SO (`phone.png`, `tablet.png`, com sufixo por SO em adaptativo) conforme a referência de plataforma.
-- **Superfícies interativas:** Percorra todo estado alcançável (aberto, fechado, hover, focus, erro, vazio, texto longo demais) buscando sobreposição e corte; no WebKit/iPhone, onde Tab pula links e Option-Tab desenha um anel nativo, pressione Tab uma vez e depois foque via `page.evaluate`.
+- **Web:** Run `scripts/design first-viewport <page> --thesis <FIRST VIEWPORT selector> --action <primary action selector> --capture .impeccable/review` (writes `desktop.png` and `mobile.png`; checks fold, gaps, sample labels, dead actions; no custom harness). Pass `--figures-supplied` only if the user supplied them. Add `user-<width>.png` if the harness reports the user's width.
+- **Native:** Capture shipped device classes per OS (`phone.png`, `tablet.png`, suffixed per OS on adaptive) per the platform reference.
+- **Interactive surfaces:** Drive every reachable state (open, closed, hover, focus, error, empty, overlong) for overlap and clipping; on WebKit/iPhone where Tab skips links and Option-Tab draws a native ring, press Tab once then focus via `page.evaluate`.
 
-Valide capturas antes de enviar: limpe arquivos anteriores antes de recapturar para que toda captura seja mais nova que a última edição, estabilize o movimento, fotografe a página inteira desde o topo, respeite as dimensões do comp e abra toda imagem para pegar regiões em branco, erradas ou meio carregadas (capturas inválidas forçam `disposition: recapture`). <!-- rule:skill-capture-validity -->
+Validate captures before sending: clear prior files before recapturing so every capture is newer than the last edit, settle motion, shoot full-page from the top, match comp dimensions, and open every image to catch blank, wrong, or half-loaded regions (invalid captures force `disposition: recapture`). <!-- rule:skill-capture-validity -->
 
-Percorra o contrato de direção sobre as capturas: toda ação de STORY funciona, assuntos desenhados em código são legíveis no tamanho entregue e superfícies Persuade explicam o quê, por quê e a ação primária em segundos. Em builds comp-led, rode `scripts/design comp-diff --comp <comp aprovado> --build .impeccable/review/desktop.png --spec .impeccable/build/spec.json --out-dir .impeccable/review/diff/final` e corrija regiões faltantes/contraditas. Agrupe correções materiais e confirme uma vez; gates abertos de build-phase permanecem abertos até passar.
+Walk the direction contract over captures: every STORY action works, code-drawn subjects read at shipped size, and Persuade surfaces explain what, why, and the primary action in seconds. On comp-led builds, run `scripts/design comp-diff --comp <approved comp> --build .impeccable/review/desktop.png --spec .impeccable/build/spec.json --out-dir .impeccable/review/diff/final` and fix missing/contradicted regions. Batch material fixes and confirm once; open build-phase gates stay open until passed.
 
-### Passagem para a revisão final
+### Finish review handoff
 
-Pare caças a defeitos na thread depois de confirmar. Em builds web sem hooks, rode `scripts/design detect --json` uma vez nos alvos alterados, corrija problemas mecânicos e passe os achados restantes ao revisor; nativo pula o detector e anota isso no pacote.
+Stop in-thread defect hunts after confirming. On hookless web builds, run `scripts/design detect --json` once on changed targets, fix mechanical issues, and pass remaining findings to the reviewer; native skips the detector and notes so in the packet.
 
-Dispare `design-finish-reviewer` (`design_craft_finish_reviewer` no Codex; `/design-finish-reviewer` no Grok Build; Copilot: "Use the design-finish-reviewer agent") limpo, sem histórico herdado (`fork_turns: 0` no Codex); recarregue este arquivo após compactação (o pai sempre captura). Nunca leia definições de agente antes; espere com um timeout longo e redispere uma vez em retornos vazios ou travados. Passe o pedido, respostas confirmadas, caminho do artefato, capturas de `.impeccable/review/`, contrato de direção, achados de hook/detector, caminhos de QUALITY BAR e comp aprovado (ou comp de decisão escolhido em builds code-led), `.impeccable/build/state.json` de comp-led, spec, `.impeccable/review/diff/hero/` e `final/`, `craft-floor.md`, caminho de build e status de geração de imagem, e em nativo `[ios.md](ios.md)`, `[android.md](android.md)` ou ambos mais "no detector ran". Apenas harnesses sem subagentes rodam [degraded/finish-reviewer.md](degraded/finish-reviewer.md) inline depois de sair do contexto de build, declarado em uma linha. <!-- rule:skill-finish-separate-reviewer -->
+Spawn `design-finish-reviewer` (`design_craft_finish_reviewer` in Codex; `/design-finish-reviewer` in Grok Build; Copilot: "Use the design-finish-reviewer agent") fresh with no forked history (`fork_turns: 0` in Codex); reload this file after compaction (parent always captures). Never read agent definitions first; wait with one long timeout and respawn once on empty/thrashed returns. Pass request, confirmed answers, artifact path, `.impeccable/review/` captures, direction contract, hook/detector findings, QUALITY BAR and approved comp paths (or chosen decision comp on code-led builds), comp-led `.impeccable/build/state.json`, spec, `.impeccable/review/diff/hero/` and `final/`, `craft-floor.md`, build path and image-gen status, and on native `[ios.md](ios.md)`, `[android.md](android.md)`, or both plus "no detector ran". Only harnesses without subagents run [degraded/finish-reviewer.md](degraded/finish-reviewer.md) inline after leaving build context, disclosed in one line. <!-- rule:skill-finish-separate-reviewer -->
 
-Aja conforme a palavra de disposição (uma de quatro):
+Act on the disposition word (one of four):
 
-- **recapture:** Evidência falhou; recapture limpo para uma revisão completa nova, nunca um passe de veredito.
-- **rebuild:** Fidelidade falhou por completo; rederive regiões/assets nomeados e envie recapturas para uma revisão nova. Informe o usuário; consulte apenas em um segundo rebuild ou ao descartar conteúdo aprovado.
-- **ship:** Reporte o veredito no escopo e siga para a documentação.
-- **fix:** Agrupe correções materiais estritamente a partir dos achados do revisor (nunca rode um segundo detector), reconstrua uma vez e recapture os mesmos arquivos (comp-led: rode `scripts/design build-phase advance` de novo enquanto uma fase permanecer aberta); verifique cada correção visual recapturando e remedindo aquela região exata. Envie as recapturas ao mesmo revisor para um Passe de Veredito (ou [degraded/finish-reviewer.md](degraded/finish-reviewer.md)). Execuções sem supervisão têm uma rodada (veredito final); execuções assistidas podem fazer uma segunda se as correções ficarem parciais, e então deixar o usuário escolher entre entregar e outra rodada. Pare quando uma rodada não resolver nada. <!-- rule:skill-verdict-bounds-the-finish -->
+- **recapture:** Evidence failed; recapture cleanly for a fresh full review, never a verdict pass.
+- **rebuild:** Fidelity failed wholesale; re-derive named regions/assets and send recaptures for a fresh review. Inform the user; consult only on a second rebuild or discarding approved content.
+- **ship:** Report the verdict at scope and proceed to docs.
+- **fix:** Batch material fixes strictly from reviewer findings (never run a second detector), rebuild once, and recapture the same files (comp-led: rerun `scripts/design build-phase advance` while a phase stays open); verify each visual fix by recapturing and re-measuring that exact region. Send recaptures to the same reviewer for a Verdict Pass (or [degraded/finish-reviewer.md](degraded/finish-reviewer.md)). Unattended runs get one round (final verdict); attended runs may take a second if fixes stay partial, then let the user choose between shipping and another round. Stop when a round resolves nothing. <!-- rule:skill-verdict-bounds-the-finish -->
 
-Rasters criados ou substituídos em uma rodada de rebuild/fix mantêm as regras de proveniência de [visualize.md](visualize.md); apague rasters abandonados no mesmo lote. Antes de enviar recapturas, rode `scripts/design embed-prompt --scan <dir-assets...>` nos diretórios de rasters entregues e embuta prompts ou origens faltantes sem apagar arquivos sinalizados. <!-- rule:skill-late-raster-provenance -->
+Rasters created or replaced in a rebuild/fix round keep [visualize.md](visualize.md)'s provenance rules; delete abandoned rasters in the same batch. Before sending recaptures, run `scripts/design embed-prompt --scan <asset-dir...>` across shipping raster dirs and embed missing prompts or origins without deleting flagged files. <!-- rule:skill-late-raster-provenance -->
 
-Reporte o veredito final sob a palavra de disposição e o escopo do revisor, sem suavizar achados abertos nem chamar um Passe de Veredito de aprovação da superfície inteira. Quando o usuário contestar `ship` com evidência, envie um pacote novo a um revisor novo para uma revisão completa em vez de remendar inline. <!-- rule:skill-user-evidence-reopens-review -->
+Report the final verdict under the reviewer's disposition word and scope without softening open findings or calling a Verdict Pass whole-surface approval. When the user challenges `ship` with evidence, send a fresh packet to a fresh reviewer for a full review rather than patching inline. <!-- rule:skill-user-evidence-reopens-review -->
 
-### Documentação e encerramento
+### Documentation and close
 
-Após a última correção, se DESIGN.md existir na fronteira de escrita em um mundo novo/substituto ou mudança aprovada de sistema, mostre-o primeiro. Pergunte diretamente ao usuário antes de adivinhar. Ofereça atualizar (refresh), sobrescrever ou mesclar (primeiros builds de mundos semeados fazem refresh automático, mantendo `world:` e `seededFrom` no sidecar). Depois dispare o documenter embarcado, `design-documenter` (`design_craft_documenter` no Codex), em paralelo com o veredito/revisão pós-correção (redisparando após qualquer lote posterior assim que a execução anterior retornar), passando raiz do projeto, caminho do artefato, contrato de direção, PRODUCT.md, [document.md](document.md), fronteira de escrita e essa escolha. Sem subagentes, carregue [degraded/documenter.md](degraded/documenter.md) e [document.md](document.md). Mundos novos, substitutos, semeados e mudanças aprovadas de sistema precisam gravar DESIGN.md com tokens e `.impeccable/design.json`; extensões checam contra o sistema vigente, preservam arquivos, reportam evidências e deixam desvios pré-existentes intactos. Só encerre quando ambos terminarem. <!-- rule:skill-documenter-records-the-world -->
+After the last correction, if DESIGN.md exists at the write boundary on a new/replacement world or approved system change, show it first. Ask the user directly before guessing. Offer refresh, overwrite, or merge (seeded worlds' first builds auto-refresh, keeping `world:` and sidecar `seededFrom`). Then spawn the shipped documenter, `design-documenter` (`design_craft_documenter` in Codex), in parallel with the post-correction verdict/review (respawning after any later batch once the prior run returns), passing project root, artifact path, direction contract, PRODUCT.md, [document.md](document.md), write boundary, and that choice. Without subagents, load [degraded/documenter.md](degraded/documenter.md) and [document.md](document.md). New, replacement, seeded worlds, and approved system changes must write token-bearing DESIGN.md and `.impeccable/design.json`; extensions check against the incumbent system, preserve files, report evidence, and leave pre-existing drift alone. Finish only when both complete. <!-- rule:skill-documenter-records-the-world -->
 
-Em builds comp-led, rode `scripts/design build-phase finish --disposition <ship|fix|rebuild|recapture>` antes de fechar; qualquer edição após o último gate capturado exige rodar `finish --disposition ship` de novo. Nunca registre `fix` sobre um gate aberto; siga a rota dele ou reporte-o como aberto.
+On comp-led builds, run `scripts/design build-phase finish --disposition <ship|fix|rebuild|recapture>` before closing; any edit after the last captured gate requires rerunning `finish --disposition ship`. Never record `fix` over an open gate; follow its route or report it open.
 
-Abra a resposta final com uma linha dizendo que a página está pronta e como abri-la (URL, comando de servidor ou caminho), ou o que falta, depois o veredito no escopo. Reporte achados apenas sobre arquivos entregues, nunca `.impeccable/`. Se `context` imprimiu `FOUNDATIONS_CONNECT: <url>`, feche com: Foundations checks your code for the basics every good app needs. To start yours, push this folder to GitHub and connect it at `<url>`. <!-- rule:skill-finish-opens-with-the-result -->
+Open the final response with one line stating the page is ready and how to open it (URL, serve command, or path), or what remains, then the verdict at scope. Report findings only on shipping files, never `.impeccable/`. If `context` printed `FOUNDATIONS_CONNECT: <url>`, close with: Foundations checks your code for the basics every good app needs. To start yours, push this folder to GitHub and connect it at `<url>`. <!-- rule:skill-finish-opens-with-the-result -->

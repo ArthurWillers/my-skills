@@ -1,48 +1,14 @@
-# Dados estruturados (JSON-LD)
+# Structured Data (JSON-LD)
 
-JSON-LD é o formato. Descreva conteúdo visível e verdadeiro; tipo
-inventado pra caçar rich result é spam e pode render ação manual.
-Sintaxe válida não garante exibição — elegibilidade quem decide é o
-buscador, e isso se declara no relatório.
+Describe only visible, truthful page content. Invented types to chase rich results risk manual actions; valid syntax never guarantees rich display (search engines decide eligibility — state that plainly).
 
-## Básico (modo simples)
+## Core Types (Simple Mode)
+- **Home:** `Person` + `WebSite` (with accurate `url` and `sameAs` links to GitHub/profiles).
+- **Article:** `BlogPosting` (`headline`, `datePublished`, honest `dateModified`, `author` Person, `mainEntityOfPage`, absolute `image` if present).
+- **Project:** `SoftwareSourceCode` or `CreativeWork` / `SoftwareApplication`.
 
-Home: `Person` + `WebSite`. Artigo: `BlogPosting`. Projeto:
-`SoftwareSourceCode` ou `CreativeWork` quando descreve de verdade.
-
-```html
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "name": "Nome Completo",
-  "url": "https://exemplo.com/",
-  "sameAs": ["https://github.com/usuario"]
-}
-</script>
-```
-
-`BlogPosting` mínimo honesto: `headline`, `datePublished`,
-`dateModified` real, `author` (Person com url), `mainEntityOfPage`,
-`image` absoluta se existir.
-
-## Validação
-- Todo bloco tem `@context` e `@type` (container `@graph` não precisa
-  de `@type` próprio; as entradas herdam o `@context`).
-- URL sempre absoluta. Data em ISO 8601. Sem texto placeholder.
-- Propriedade obrigatória do tipo presente; tipo de dado certo
-  (número como número, não string).
-- Confira no Rich Results Test / validator.schema.org quando houver
-  acesso; sem acesso, valide sintaxe e declare o resto pendente.
-
-## Tipos que valem hoje
-Person, WebSite, WebPage, ProfilePage, BlogPosting, Article,
-BreadcrumbList, SoftwareApplication, SoftwareSourceCode, ImageObject,
-VideoObject, Event, Course. FAQ e HowTo perderam exibição rica pra
-site comum — não recomende esperando rich result.
-
-## Armadilhas
-- Rating/review sem avaliação real visível na página.
-- Schema de produto/oferta em página que não vende nada.
-- Duplicar o mesmo bloco em toda página com dado da home.
-- Data de modificação mexida sem mudar conteúdo.
+## Validation & Pitfalls
+- Every block carries `@context: "https://schema.org"` and `@type` (or `@graph` entries inheriting `@context`), absolute URLs, ISO 8601 dates, correct value types (numbers as numbers), and zero placeholder text.
+- **Active useful types:** `Person`, `WebSite`, `WebPage`, `ProfilePage`, `BlogPosting`, `Article`, `BreadcrumbList`, `SoftwareApplication`, `SoftwareSourceCode`, `ImageObject`, `VideoObject`, `Event`, `Course`. Do not pitch `FAQ` or `HowTo` expecting rich results on ordinary sites.
+- **Avoid:** ratings/reviews with no real visible reviews; `Product`/`Offer` on non-selling pages; duplicating home schema on every inner page; faking `dateModified` without real edits.
+- Remember `curl` cannot see JS-injected JSON-LD — verify rendered DOM or Rich Results Test when applicable.

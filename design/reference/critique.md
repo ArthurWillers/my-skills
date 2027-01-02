@@ -1,236 +1,236 @@
-### Objetivo
+### Purpose
 
-Resolver um alvo estável, rodar duas avaliações independentes, sintetizar uma crítica de design, persistir um snapshot e perguntar ao usuário o que melhorar a seguir. A resposta no chat é o entregável principal; o snapshot persistido é o arquivo histórico dela.
+Resolve one stable target, run two independent assessments, synthesize a design critique, persist a snapshot, and ask the user what to improve next. The chat response is the primary deliverable; the persisted snapshot is its archive.
 
-### Invariantes rígidas
+### Hard Invariants
 
-- Tanto a Avaliação A (revisão de design) quanto a Avaliação B (detector e evidência de navegador) são obrigatórias. Plataformas nativas rodam apenas a A (veja Orquestração das avaliações).
-- Sempre que uma ferramenta de sub-agent estiver exposta, Avaliação A e Avaliação B DEVEM rodar como dois sub-agents isolados. Rodar inline quando existe ferramenta de sub-agent é uma execução degradada e é proibido, salvo se não houver ferramenta de sub-agent (ou o usuário tiver recusado em harnesses que pedem permissão).
-- Toda execução degradada DEVE abrir o relatório com `⚠️ DEGRADED: single-context (<reason>)` na primeira linha. Uma crítica degradada silenciosa é uma crítica falha.
-- A Avaliação A precisa concluir antes que achados do detector entrem na síntese, para que achados determinísticos nunca ancorem o julgamento de design.
-- Pular `scripts/design detect` faz a crítica falhar, salvo se a plataforma for nativa ou se o detector estiver ausente ou quebrar após uma tentativa real.
-- Alvos visualizáveis exigem inspeção no navegador quando disponível. Qualquer servidor local iniciado apenas para a crítica deve rodar em background, registrar seu método de parada e ser encerrado antes de reportar, a menos que o usuário peça para mantê-lo. Nunca afirme que existe um overlay visível a menos que a injeção de script tenha dado certo e o detector tenha rodado na página.
-- Escreva o relatório inteiro primeiro e coloque as perguntas de fechamento por último, sem nada depois delas, porque texto emitido após uma pergunta estruturada fica retido até o usuário responder. Uma execução que termine sem perguntas direcionadas nem uma linha literal `Questions skipped: <reason>` está incompleta.
+- Both Assessment A (design review) and Assessment B (detector and browser evidence) are required. Native platforms run A alone (see Assessment Orchestration).
+- Whenever a sub-agent tool is exposed, Assessment A and Assessment B MUST run as two isolated sub-agents. Running inline when a sub-agent tool exists is a degraded run and is forbidden unless no sub-agent tool exists (or the user declined on harnesses that require permission).
+- Any degraded run MUST open its report with `⚠️ DEGRADED: single-context (<reason>)` on the first line. A silent degraded critique is a failed critique.
+- Assessment A must complete before detector findings enter synthesis so deterministic findings never anchor design judgment.
+- Skipping `scripts/design detect` fails the critique unless the platform is native or the detector is missing or crashes after a real attempt.
+- Viewable targets require browser inspection when available. Any local server started only for critique must run in the background, record its stop method, and be stopped before reporting unless the user asks to keep it. Never claim a visible overlay exists unless script injection succeeded and the detector ran in the page.
+- Write the entire report first and place the closing questions last, with nothing after them, because prose emitted after a structured question is withheld until the user answers. A run that ends with neither targeted questions nor a literal `Questions skipped: <reason>` line is incomplete.
 
 ### Setup
 
-1. **Resolva o alvo** para um caminho de arquivo ou URL concreto, preferindo um caminho de código-fonte a uma URL de servidor de desenvolvimento quando ambos apontarem para a mesma superfície, porque caminhos ficam estáveis enquanto portas mudam.
-2. **Confirme que o alvo gera um slug limpo**:
+1. **Resolve the target** to a concrete file path or URL, preferring a source path over a dev-server URL when both refer to the same surface because paths stay stable while ports drift.
+2. **Confirm the target slugs cleanly**:
    ```bash
    scripts/design critique-storage slug '<resolved-path-or-url>'
    ```
-   Passe o alvo resolvido diretamente aos comandos seguintes e nunca escreva um slug na mão; se isso sair com código diferente de zero, pule a persistência e a tendência nesta execução e continue a crítica.
-3. **Leia `.impeccable/critique/ignore.md`** se existir e descarte silenciosamente os achados correspondentes. É a única entrada de execuções anteriores que a revisão e suas notas consomem.
+   Pass the resolved target directly to later commands and never hand-write a slug; if this exits non-zero, skip persistence and trend for this run and continue the critique.
+3. **Read `.impeccable/critique/ignore.md`** if present and silently drop matching findings. It is the only prior-run input the review and its scores consume.
 
-### Orquestração das avaliações
+### Assessment Orchestration
 
-**Plataformas nativas** (`ios` / `android` / `adaptive`): a Avaliação B não se aplica porque `scripts/design detect` e o overlay de navegador leem apenas marcação web. Rode apenas a Avaliação A neste contexto e pule os dois gates de sub-agent abaixo, incluindo a pergunta de permissão do Codex; este é o método nativo completo e não leva banner de execução degradada. Não rode `scripts/design detect` em código-fonte nativo porque sua saída vazia parece limpa.
+**Native platforms** (`ios` / `android` / `adaptive`): Assessment B does not apply because `scripts/design detect` and the browser overlay read only web markup. Run Assessment A alone in this context and skip both sub-agent gates below, the Codex permission question included; this is the complete native method and carries no degraded banner. Do not run `scripts/design detect` on native source because its empty output reads as clean.
 
-Delegue Avaliação A e Avaliação B a sub-agents separados que nunca veem a saída um do outro, e retenha os achados do usuário até a síntese.
+Delegate Assessment A and Assessment B to separate sub-agents that never see each other's output, and withhold findings from the user until synthesis.
 
-Gate de sub-agent (todos os harnesses):
-- Salvo sobrescrita abaixo, lance A e B como dois sub-agents isolados em paralelo sempre que uma ferramenta de sub-agent estiver exposta.
-- Apps desktop (veja **Apps desktop** em Avaliação B) rodam em sequência em vez de paralelo para que ambos os agentes não controlem a mesma janela ao mesmo tempo: prepare a janela, rode A até ela restaurar a janela e então rode B. Como ambos continuam sendo sub-agents isolados, isso não é degradado.
-- Se e somente se nenhuma ferramenta de sub-agent estiver exposta (ou o usuário tiver recusado), faça fallback sequencial: leia [critique-rubric.md](critique-rubric.md), conclua a Avaliação A, depois rode a Avaliação B, sintetize e emita o banner degradado. Sempre declare o método no cabeçalho do relatório.
+Sub-agent gate (all harnesses):
+- Unless overridden below, spawn A and B as two isolated parallel sub-agents whenever a sub-agent tool is exposed.
+- Desktop apps (see **Desktop apps** under Assessment B) run sequentially instead of in parallel so both agents do not drive one window at once: seed the window, run A until it restores the window, then run B. Because both remain isolated sub-agents, this is not degraded.
+- If and only if no sub-agent tool is exposed (or the user declined), fall back sequentially: read [critique-rubric.md](critique-rubric.md), finish Assessment A, then run Assessment B, synthesize, and emit the degraded banner. Always declare the method in the report header.
 
 <codex>
-Gate de sub-agent do Codex (sobrescreve o padrão acima):
-- Pedir permissão é normal, não degradado. Se `spawn_agent` estiver exposto e o usuário já tiver permitido sub-agents, lance A e B imediatamente (em sequência para apps desktop).
-- Caso contrário, se `spawn_agent` estiver exposto, pergunte uma vez: "Esta crítica foi projetada para rodar dois sub-agents independentes para uma avaliação sem ancoragem. Posso usar sub-agents nesta crítica?" Pare até o usuário responder. Se recusado, rode em sequência com `⚠️ DEGRADED: single-context (sub-agents declined by user)`.
-- Se `spawn_agent` estiver indisponível, rode em sequência com `⚠️ DEGRADED: single-context (spawn_agent unavailable in this session)`. Se o spawn falhar após permissão, rode em sequência com `⚠️ DEGRADED: single-context (sub-agent spawn failed: <exact error>)`.
-- Prefira `fork_context: false` com prompts autocontidos (cwd, alvo, URL ativa, referências, contexto do produto e contrato de saída). Ao usar `fork_context: true`, omita `agent_type`, `model` e `reasoning_effort`.
+Codex sub-agent gate (overrides the default above):
+- Asking permission is normal, not degraded. If `spawn_agent` is exposed and the user already permitted sub-agents, spawn A and B immediately (sequentially for desktop apps).
+- Otherwise, if `spawn_agent` is exposed, ask once: "This critique is designed to run two independent sub-agents for an unanchored assessment. May I use sub-agents for this critique?" Stop until the user answers. If declined, run sequentially with `⚠️ DEGRADED: single-context (sub-agents declined by user)`.
+- If `spawn_agent` is unavailable, run sequentially with `⚠️ DEGRADED: single-context (spawn_agent unavailable in this session)`. If spawning fails after permission, run sequentially with `⚠️ DEGRADED: single-context (sub-agent spawn failed: <exact error>)`.
+- Prefer `fork_context: false` with self-contained prompts (cwd, target, live URL, references, product context, and output contract). When using `fork_context: true`, omit `agent_type`, `model`, and `reasoning_effort`.
 </codex>
 
-**Execução somente leitura ou delegada:** Quando a execução não puder lançar agentes, escrever no repo ou perguntar ao usuário (subagent, CI ou headless), mantenha o caminho nativo acima se for nativo; caso contrário leia [critique-rubric.md](critique-rubric.md), rode a Avaliação A inline abrindo com `⚠️ DEGRADED: single-context (delegated read-only run)`, rode a Avaliação B via `detect --json` no código-fonte mais `detect --json <url> --viewport <WxH>` nos viewports alvo (390x844 para celular) sem live-server ou overlay, pule a persistência de snapshot (anotado em Notas da execução) e encerre com `Questions skipped: delegated run`.
+**Read-only or delegated run:** Where the run cannot spawn agents, write to the repo, or ask the user (subagent, CI, or headless), keep the native path above if native; otherwise read [critique-rubric.md](critique-rubric.md), run Assessment A inline led by `⚠️ DEGRADED: single-context (delegated read-only run)`, run Assessment B via `detect --json` on source plus `detect --json <url> --viewport <WxH>` at target viewports (390x844 for phone) without live-server or overlay, skip snapshot persistence (noted in Run Notes), and close with `Questions skipped: delegated run`.
 
-Quando houver automação de navegador disponível, cada avaliação abre sua própria aba nova em vez de reutilizar uma aba existente (exceto apps desktop).
+When browser automation is available, each assessment opens its own fresh tab rather than reusing an existing tab (except desktop apps).
 
-### Avaliação A: Revisão de design
+### Assessment A: Design Review
 
-Leia os arquivos de código relevantes e inspecione visualmente a página ativa quando houver automação de navegador disponível; pense como um diretor de design. Quando o app não puder rodar e existirem goldens de regressão visual ou fixtures de screenshot commitados, inspecione-os e verifique alvo e atualidade em relação aos tokens, CSS, componentes ou assets atuais.
+Read relevant source files and visually inspect the live page when browser automation is available; think like a design director. When the app cannot run and committed visual-regression goldens or screenshot fixtures exist, inspect them and verify their target and freshness against current tokens, CSS, components, or assets.
 
-Avalie:
-- **Especificidade do design:** A composição, a interação e a linguagem visual estão ancoradas neste produto, ou um produto sem relação poderia usar tudo igual? Julgue isso antes de ver a saída do detector.
-- **Design holístico:** Hierarquia, arquitetura da informação, adequação emocional, descobrabilidade, composição, tipografia, cor, acessibilidade, estados, copy e edge cases.
-- **Carga cognitiva:** Consulte a Avaliação de Carga Cognitiva em [critique-rubric.md](critique-rubric.md) e reporte falhas do checklist e pontos de decisão com mais de quatro opções visíveis.
-- **Jornada emocional:** Regra do pico-fim, vales emocionais e segurança em momentos de alto risco.
-- **Heurísticas de Nielsen:** Consulte o Guia de Pontuação das Heurísticas em [critique-rubric.md](critique-rubric.md) e pontue todas as dez heurísticas de 0 a 4, marcando qualquer heurística que a regra de aplicabilidade do modo permitir como `n/a` em vez de forçar uma nota.
-- **Sinais de alerta por persona:** Selecione personas usando a tabela em [critique-rubric.md](critique-rubric.md), mais 1 a 2 personas específicas do projeto de `## Users` do PRODUCT.md quando existir, e percorra a ação principal com cada uma.
+Evaluate:
+- **Design specificity:** Is the composition, interaction, and visual language grounded in this product, or could an unrelated product use it unchanged? Judge this before seeing detector output.
+- **Holistic design:** Hierarchy, information architecture, emotional fit, discoverability, composition, typography, color, accessibility, states, copy, and edge cases.
+- **Cognitive load:** Consult the Cognitive Load Assessment in [critique-rubric.md](critique-rubric.md) and report checklist failures and decision points with more than four visible options.
+- **Emotional journey:** Peak-end rule, emotional valleys, and reassurance at high-stakes moments.
+- **Nielsen heuristics:** Consult the Heuristics Scoring Guide in [critique-rubric.md](critique-rubric.md) and score all ten heuristics from 0 to 4, marking any heuristic the mode-applicability rule allows as `n/a` rather than forcing a score.
+- **Persona red flags:** Select personas using the table in [critique-rubric.md](critique-rubric.md), plus 1 to 2 project-specific personas from PRODUCT.md's `## Users` when present, and walk each through the primary action.
 
-Passe o caminho para [critique-rubric.md](critique-rubric.md) quando a Avaliação A rodar em um sub-agent para que o pai não precise carregá-lo; leia-o diretamente quando a A rodar inline ou em alvos nativos.
+Pass the path to [critique-rubric.md](critique-rubric.md) when Assessment A runs in a sub-agent so the parent skips loading it; read it directly when A runs inline or on native targets.
 
-Reporte cada defeito como seu próprio achado (`F1`, `F2`, e assim por diante) com severidade P0-P3, heurística, localização, o que está errado e o conserto, sem limitar nem agrupar, para que a próxima execução consiga verificar cada um. Para toda heurística abaixo de 4, nomeie os achados cujos consertos rendem o próximo ponto (`F3, F7 -> 3`), P0 e P1 primeiro. Retorne o veredito de especificidade do design, notas das heurísticas com próximos pontos, carga cognitiva, jornada emocional, 2 a 3 pontos fortes, todos os achados, sinais de alerta por persona e perguntas provocativas.
+Report every defect as its own finding (`F1`, `F2`, and so on) with P0-P3 severity, heuristic, location, what is wrong, and the fix, without capping or bundling so the next run can verify each one. For every heuristic below 4, name the findings whose fixes earn its next point (`F3, F7 -> 3`), P0 and P1 first. Return the design-specificity verdict, heuristic scores with next points, cognitive load, emotional journey, 2 to 3 strengths, every finding, persona red flags, and provocative questions.
 
-### Avaliação B: Detector e evidência de navegador
+### Assessment B: Detector and Browser Evidence
 
-Em alvos web, a Avaliação B é obrigatória e deve permanecer isolada da Avaliação A até que ambas terminem.
+On web targets, Assessment B is mandatory and must remain isolated from Assessment A until both finish.
 
-Varredura via CLI:
+CLI scan:
 ```bash
 scripts/design detect --json '[target]'
 ```
-Passe arquivos ou diretórios de marcação como `[target]` (nunca arquivos somente CSS); pule a varredura CLI para URLs e use visualização no navegador; reduza o escopo ou pergunte em árvores com 500+ arquivos escaneáveis. Exit 0 significa sem achados e exit 2 significa achados; reporte sempre o que foi escaneado (arquivos, URLs e viewports) em vez de chamar uma varredura vazia de limpa, porque o detector não julga layout. Se o detector estiver ausente ou falhar ao carregar, reporte a varredura determinística como indisponível e continue com a revisão no navegador e manual.
+Pass markup files or directories as `[target]` (never CSS-only files); skip the CLI scan for URLs and use browser visualization; narrow scope or ask on trees with 500+ scannable files. Exit 0 means no findings and exit 2 means findings; always report what was scanned (files, URLs, and viewports) rather than calling an empty scan clean, because the detector does not judge layout. If the detector is missing or fails to load, report the deterministic scan unavailable and continue with browser and manual review.
 
-A visualização no navegador é obrigatória para alvos visualizáveis quando houver automação de navegador disponível (prefira uma URL localhost a `file://`, salvo se o navegador suportar `file://`):
-1. Abra uma aba nova e navegue, preferindo ferramentas nativas de screenshot do navegador antes de scripts customizados de Playwright ou Puppeteer.
-2. Teste a injeção mutável definindo `document.title` e anexando uma tag `<script>`; APIs de evaluate somente leitura não contam. Se mutação não estiver disponível, pule o live-server e a injeção e reporte o sinal de fallback.
-3. Se a mutação funcionar, inicie `scripts/design live-server --background`, apresente o navegador se suportado, rotule `[Human]`, role até o topo, injete `http://localhost:PORT/detect.js`, aguarde 2 a 3 segundos, leia as mensagens de console `impeccable` e então rode `scripts/design live-server stop --keep-inject` (usando `--keep-inject` para que uma crítica somente leitura nunca edite o HTML de entrada do projeto).
-4. Se nenhuma linha `[impeccable]` aparecer, ou aparecer apenas `detector core unavailable`, inspecione os logs de console sem filtro: em caso de violação de CSP para `detect.js` ou WebAssembly, reporte `overlay blocked by CSP`, sugira servir sem esse header sem fazer proxy nem remover headers por conta própria e pule as páginas restantes; caso contrário reporte o erro observado como sinal de fallback.
-5. Em alvos com múltiplas telas, injete em 3 a 5 páginas representativas.
+Browser visualization is required for viewable targets when browser automation is available (prefer a localhost URL over `file://` unless the browser supports `file://`):
+1. Open a fresh tab and navigate, preferring native browser screenshot tools before custom Playwright or Puppeteer scripts.
+2. Preflight mutable injection by setting `document.title` and appending a `<script>` tag; read-only evaluate APIs do not count. If mutation is unavailable, skip the live server and injection and report the fallback signal.
+3. If mutation works, start `scripts/design live-server --background`, present the browser if supported, label `[Human]`, scroll to the top, inject `http://localhost:PORT/detect.js`, wait 2 to 3 seconds, read `impeccable` console messages, then run `scripts/design live-server stop --keep-inject` (using `--keep-inject` so a read-only critique never edits the project's entry HTML).
+4. If no `[impeccable]` line appears, or only `detector core unavailable` appears, inspect unfiltered console logs: on a CSP violation for `detect.js` or WebAssembly, report `overlay blocked by CSP`, suggest serving without that header without proxying or stripping headers yourself, and skip remaining pages; otherwise report the observed error as the fallback signal.
+5. On multi-view targets, inject across 3 to 5 representative pages.
 
-**Alinhamento** (URLs, inclusive em execução delegada): rode `scripts/design measure align <url>` e `measure optical` por página e viewport (`--selector` se houver escopo); pare em 0 ocorrências. Senão rode novamente com `--overlay <tmp>.png` (válido em execução delegada) e leia cada recorte. Recortes de outra página ou estado (uma tela de login) significam que não foi medido; diga isso. Caso contrário mantenha um candidato, com o caminho do recorte em `Onde`, apenas se o recorte mostrar o desvio em 1x; os demais são falsos positivos.
+**Alignment** (URLs, delegated too): run `scripts/design measure align <url>` and `measure optical` per page and viewport (`--selector` if scoped); stop at 0 hits. Else rerun with `--overlay <tmp>.png` (fine when delegated) and read every crop. Crops of another page or state (a sign-in wall) mean it was unmeasured; say so. Otherwise keep a candidate, crop path in `Where`, only if its crop shows the miss at 1x; others are false positives.
 
-**Apps desktop** (Electron, NW.js, CEF, WebView2): abra com uma porta DevTools somente local (`--remote-debugging-port=9222`, ou `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222` no WebView2, vinculada a 127.0.0.1 com dados de teste), prepare o estado com a janela visível na tela para que as leituras de contraste de pixel rodem, escaneie com `scripts/design detect --cdp 9222 --target '<URL or title fragment>' --json` e capture screenshots via CDP (`Page.captureScreenshot`) sem overlay de live-server. Rode A e depois B em turnos e restaure o estado da janela após cada um. Tauri no macOS (WKWebView) e Linux (WebKitGTK) não expõem CDP: rode apenas a Avaliação A e a varredura de código-fonte e anote isso em Notas da execução.
-
-<codex>
-Nota do navegador no Codex: Use a skill Browser e pule `file://`. Chame `visibility.set(true)` apenas depois que a injeção mutável for confirmada e verifique com `get()`. Leia os resultados com `tab.dev.logs({ filter: "impeccable" })` e erros de fallback com `tab.dev.logs()` sem filtro. A superfície `evaluate(...)` do Playwright é somente leitura; não conte com ela para mutação.
-</codex>
-
-Retorne achados e contagens do CLI, achados de console do navegador, falsos positivos e passos de navegador pulados ou falhos com motivos concretos. Reutilize achados CLI aproveitáveis da Avaliação B em vez de rodar `scripts/design detect` novamente no pai.
+**Desktop apps** (Electron, NW.js, CEF, WebView2): launch with a local-only DevTools port (`--remote-debugging-port=9222`, or `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222` on WebView2, bound to 127.0.0.1 with test data), seed the state with the window visible on screen so pixel contrast reads run, scan with `scripts/design detect --cdp 9222 --target '<URL or title fragment>' --json`, and capture screenshots via CDP (`Page.captureScreenshot`) without a live-server overlay. Run A then B in turns and restore the window state after each. Tauri on macOS (WKWebView) and Linux (WebKitGTK) expose no CDP: run Assessment A and the source scan only and note so in Run Notes.
 
 <codex>
-Prestação de contas de falhas no Codex: As Notas da execução finais devem reportar slug do alvo, lista de ignore, independência das avaliações, detector CLI, visibilidade do navegador, injeção de overlay, limpeza do live-server, limpeza de arquivos temporários e qualquer sinal de fallback. Não rode checagens de status do repo nem verificações sem relação depois de montar o relatório.
+Codex Browser note: Use the Browser skill and skip `file://`. Call `visibility.set(true)` only after mutable injection is confirmed and verify with `get()`. Read results with `tab.dev.logs({ filter: "impeccable" })` and fallback errors with `tab.dev.logs()` unfiltered. Playwright's `evaluate(...)` surface is read-only; do not rely on it for mutation.
 </codex>
 
-### Gerar relatório combinado de crítica
-
-Sintetize as duas avaliações em uma crítica coesa de diretor de design em vez de concatená-las, apontando concordâncias, problemas que só o detector pegou e falsos positivos do detector. Apresente o relatório estruturado completo no chat em vez de um resumo com link.
+Return CLI findings and counts, browser console findings, false positives, and skipped or failed browser steps with concrete reasons. Reuse usable CLI findings from Assessment B instead of rerunning `scripts/design detect` in the parent.
 
 <codex>
-Nota de resposta final no Codex: `$design critique` produz um artefato de relatório completo, então a resposta no chat deve ultrapassar o tamanho de um fechamento conciso. Nunca dê o título "Critique Summary" (ou "Resumo da Crítica") a menos que peçam um resumo.
+Codex failure accounting: Final Run Notes must report target slug, ignore list, assessment independence, CLI detector, browser visibility, overlay injection, live-server cleanup, temp-file cleanup, and any fallback signal. Do not run repo status checks or unrelated verification after assembling the report.
 </codex>
 
-#### Proveniência no cabeçalho do relatório
+### Generate Combined Critique Report
 
-Declare o método na primeira linha:
+Synthesize both assessments into one cohesive design-director critique rather than concatenating them, calling out agreement, issues only the detector caught, and detector false positives. Present the full structured report in chat rather than a summary and link.
+
+<codex>
+Codex final-answer note: `$design critique` produces a full report artifact, so the chat response should exceed concise close-out length. Never title it "Critique Summary" unless asked for a summary.
+</codex>
+
+#### Report header provenance
+
+Declare the method on the first line:
 - Dual-agent: `Method: dual-agent (A: <agent-id> · B: <agent-id>)`
-- Degradado: `⚠️ DEGRADED: single-context (<reason>)`
-- Nativo: `Method: design review only (detector not applicable, native platform)`
+- Degraded: `⚠️ DEGRADED: single-context (<reason>)`
+- Native: `Method: design review only (detector not applicable, native platform)`
 
-#### Nota de Saúde do Design
-> *Use as notas da Avaliação A e as bandas de nota em [Pontuando o relatório](#pontuando-o-relatório).*
+#### Design Health Score
+> *Use Assessment A's scores and the rating bands under [Scoring the report](#scoring-the-report).*
 
-| # | Heurística | Nota | Problema principal |
+| # | Heuristic | Score | Key Issue |
 |---|-----------|-------|-----------|
-| 1 | Visibilidade do status do sistema | ? | [achado específico e próximo ponto, ou "n/a" se sólido] |
-| 2 | Correspondência entre sistema e mundo real | ? | |
-| 3 | Controle e liberdade do usuário | ? | |
-| 4 | Consistência e padrões | ? | |
-| 5 | Prevenção de erros | ? | |
-| 6 | Reconhecimento em vez de memorização | ? | |
-| 7 | Flexibilidade e eficiência de uso | ? | |
-| 8 | Estética e design minimalista | ? | |
-| 9 | Recuperação de erros | ? | |
-| 10 | Ajuda e documentação | ? | |
-| **Total** | | **??/[máximo aplicável]** | **[Banda de nota]** |
+| 1 | Visibility of System Status | ? | [specific finding and next point, or "n/a" if solid] |
+| 2 | Match System / Real World | ? | |
+| 3 | User Control and Freedom | ? | |
+| 4 | Consistency and Standards | ? | |
+| 5 | Error Prevention | ? | |
+| 6 | Recognition Rather Than Recall | ? | |
+| 7 | Flexibility and Efficiency | ? | |
+| 8 | Aesthetic and Minimalist Design | ? | |
+| 9 | Error Recovery | ? | |
+| 10 | Help and Documentation | ? | |
+| **Total** | | **??/[applicable max]** | **[Rating band]** |
 
-O máximo aplicável é 4 vezes o número de heurísticas pontuadas (nunca imprima `/40` sobre um conjunto parcial). Pontue com honestidade: 4 significa genuinamente excelente, e a maioria das interfaces reais fica entre 20 e 32 de 40. Em superfícies `Persuade` e `Experience`, as heurísticas 7, 10 ou qualquer heurística genuinamente inaplicável podem ser marcadas como `n/a` com uma linha de justificativa, renormalizando o total e a banda de nota (por exemplo **24/32**) e registrando tanto `max_score` quanto `na_heuristics` no snapshot.
+The applicable maximum is 4 times the number of scored heuristics (never print `/40` over a partial set). Score honestly: a 4 means genuinely excellent, and most real interfaces land between 20 and 32 out of 40. On Persuade and Experience surfaces, heuristics 7, 10, or any genuinely inapplicable heuristic may be marked `n/a` with a one-line reason, renormalizing the total and rating band (for example **24/32**) and recording both `max_score` and `na_heuristics` in the snapshot.
 
-#### Veredito de especificidade do design
+#### Design Specificity Verdict
 
-**Comece aqui.** Diga se o trabalho parece criado para este produto ou intercambiável dentro da categoria.
-- **Avaliação do LLM:** Avaliação sem ancoragem sobre coerência, mesmice estrutural, escolhas intercambiáveis de categoria e caráter de produto desperdiçado.
-- **Varredura determinística:** Resuma contagens do detector, localizações de arquivos, problemas novos encontrados e falsos positivos. Em plataformas nativas, escreva `not applicable (native platform)`.
-- **Overlays visuais:** Se a injeção funcionou, informe que os overlays estão visíveis na aba **[Human]** e resuma a saída do console; se a injeção falhou, diga que não há overlay confiável disponível e informe o sinal de fallback.
+**Start here.** State whether the work feels authored for this product or category-interchangeable.
+- **LLM assessment:** Unanchored evaluation of coherence, structural sameness, category-interchangeable choices, and missed product character.
+- **Deterministic scan:** Summarize detector counts, file locations, newly caught issues, and false positives. On native platforms, write `not applicable (native platform)` instead.
+- **Visual overlays:** If injection succeeded, note that overlays are visible in the **[Human]** tab and summarize console output; if injection failed, say no reliable overlay is available and give the fallback signal.
 
-#### Impressão geral
-Uma reação direta cobrindo o que funciona, o que falha e a maior oportunidade isolada.
+#### Overall Impression
+A brief gut reaction covering what works, what fails, and the single biggest opportunity.
 
-#### O que está funcionando
-Destaque 2 a 3 pontos fortes específicos e por que funcionam.
+#### What's Working
+Highlight 2 to 3 specific strengths and why they work.
 
-#### Problemas prioritários
-Liste os 3 a 5 problemas de maior impacto em ordem de importância, marcados com **severidade P0-P3**:
-- **[F? · P?] O quê:** Nomeie o problema com clareza.
-- **Por que importa:** Como prejudica usuários ou objetivos do produto.
-- **Conserto:** Correção concreta.
-- **Comando sugerido:** Entre shape, init, document, extract, critique, audit, polish, bolder, quieter, distill, harden, onboard, animate, colorize, typeset, layout, delight, overdrive, clarify, adapt, optimize, live, generate.
+#### Priority Issues
+List the 3 to 5 highest-impact problems ordered by importance, tagged with **P0-P3 severity**:
+- **[F? · P?] What:** Name the problem clearly.
+- **Why it matters:** How it hurts users or product goals.
+- **Fix:** Concrete fix.
+- **Suggested command:** From shape, init, document, extract, critique, audit, polish, bolder, quieter, distill, harden, onboard, animate, colorize, typeset, layout, delight, overdrive, clarify, adapt, optimize, live, generate.
 
-#### Sinais de alerta por persona
-> *Use as personas selecionadas na Avaliação A de [critique-rubric.md](critique-rubric.md) mais 1 a 2 personas do projeto de `## Users` e `## Brand Commitments` do PRODUCT.md quando PRODUCT.md tiver uma seção `## Users`.*
+#### Persona Red Flags
+> *Use Assessment A's selected personas from [critique-rubric.md](critique-rubric.md) plus 1 to 2 project personas from PRODUCT.md `## Users` and `## Brand Commitments` when PRODUCT.md has a `## Users` section.*
 
-Percorra a ação principal com cada persona e nomeie os elementos e interações exatos que falham para ela, em vez de traços genéricos de persona.
+Walk each persona through the primary action and name the exact elements and interactions that fail them rather than generic persona traits.
 
-#### Observações menores
-Notas breves sobre problemas menores que valem o ajuste.
+#### Minor Observations
+Brief notes on smaller issues worth fixing.
 
-#### Perguntas para considerar
-Perguntas provocativas que podem destravar soluções mais fortes.
+#### Questions to Consider
+Provocative questions that could unlock stronger solutions.
 
-#### Todos os achados
-Informe a contagem total no chat (ou a tabela completa quando nenhum snapshot for salvo). Liste cada achado sobrevivente, um por linha: `| ID | P | H | Onde | O quê | Conserto |`.
+#### All Findings
+Give the total count in chat (or the full table when no snapshot is saved). List every surviving finding one per row: `| ID | P | H | Where | What | Fix |`.
 
-#### Notas da execução
-Apenas no chat final (exclua do corpo do snapshot persistido para que status de persistência obsoleto nunca seja arquivado). Reporte de forma compacta cada passo pulado ou falho com o motivo observado e o fallback usado, além do status final de gravação do snapshot e tendência.
+#### Run Notes
+Final chat only (exclude from persisted snapshot body so stale persistence status is never archived). Compactly report each skipped or failed step with the observed reason and fallback used, plus final snapshot write and trend status.
 
-Seja direto, específico e honesto: nomeie elementos exatos, diga o impacto no usuário, dê consertos concretos (nunca "considere explorar"), priorize sem pena e nunca suavize críticas.
+Be direct, specific, and honest: name exact elements, state user impact, give concrete fixes (never "consider exploring"), prioritize ruthlessly, and never soften criticism.
 
-### Entregar o relatório
+### Deliver the Report
 
-Entregue o relatório completo no chat antes de rodar qualquer passo de persistência, porque escrever direto em arquivo sem entregar no chat faz o comando falhar. Continue após a persistência com a linha de tendência e as perguntas de fechamento.
+Deliver the complete report in chat before running any persistence steps, because composing straight into a file without delivering in chat fails the command. Continue after persistence with the trend line and closing questions.
 
-### Desde a última execução
+### Since Last Run
 
-Apenas quando uma execução anterior deixou um snapshot: abra o `.impeccable/critique/*.md` mais recente cujo `target_identity` no frontmatter corresponda a este alvo, a menos que diga `closed: true`. Abra-o apenas depois de entregar o relatório e **nunca** altere as notas ou achados deste relatório. Confira cada linha da tabela `All Findings` (ou Priority Issues em snapshots mais antigos) contra o código atual ou o que as avaliações desta execução observaram, marcando cada ID anterior como `fixed`, `partly fixed`, `still open` ou `unchecked`.
+Only when an earlier run left a snapshot: open the newest `.impeccable/critique/*.md` whose frontmatter `target_identity` matches this target, unless it says `closed: true`. Open it only after delivering the report, and **never** alter this report's scores or findings. Check each row of its `All Findings` table (or Priority Issues on older snapshots) against current code or what this run's assessments observed, marking each earlier ID `fixed`, `partly fixed`, `still open`, or `unchecked`.
 
-### Persistir o snapshot
+### Persist the Snapshot
 
-Salve o relatório em `.impeccable/critique/` para que `/design polish` possa herdar os problemas prioritários dele. Pule se o slug do Setup tiver sido nulo e diga: `"Not saved: critique one page, component or file to keep its history."`
+Save the report to `.impeccable/critique/` so `/design polish` can inherit its priority issues. Skip if Setup's slug was null and state: `"Not saved: critique one page, component or file to keep its history."`
 
-1. Escreva o relatório completo entregue (incluindo Desde a última execução e a tabela completa de Todos os achados, parando antes de Perguntar ao usuário e excluindo Notas da execução) em um arquivo temporário.
-2. Escreva o JSON de metadados abaixo em um segundo arquivo temporário com sua ferramenta de arquivo (se só houver shell, use heredoc entre aspas; nunca coloque texto de página em um comando de shell) e rode o comando de gravação:
+1. Write the full delivered report (including Since Last Run and full All Findings, stopping before Ask the User and excluding Run Notes) to a temp file.
+2. Write the metadata JSON below to a second temp file with your file tool (with shell only, use a quoted heredoc; never put page text in a shell command), then run the write command:
    ```
    {"target":"<user phrasing>","title":"<page title, or empty>","url":"<http(s) URL you viewed, or empty>","pr":"<PR number checked out, or empty>","heuristics":[{"n":<1-10>,"score":<0-4>}],"total_score":<n>,"max_score":<n>,"na_heuristics":"<comma-separated numbers, or empty>","p0_count":<n>,"p1_count":<n>,"p2_count":<n>,"p3_count":<n>}
    scripts/design critique-storage write '<resolved target>' <body-file> --meta <meta-file>
    ```
-   Use o `<title>` observado ou o primeiro h1 em `title`, omita heurísticas N/A, defina `max_score` como o máximo aplicável e conte `p*_count` a partir de Todos os achados. Para arquivos locais, o helper registra uma impressão digital exata do conteúdo para que `polish` detecte edições. Deixe o arquivo salvo aberto no disco (`polish` o fecha). Repita palavra por palavra qualquer `Saved to Impeccable: <link>`, `Not saved to Impeccable: <reason>` ou a linha de histórico Pro (incluindo `savedTo` do detect); `REPORTS OFF:` pula a leitura de tendência.
-3. Apague ambos os arquivos temporários independentemente do resultado (reporte `temp-file cleanup failed: <reason>` se a exclusão falhar, sem bloquear).
-4. **Leia a tendência** para dar contexto:
+   Use the observed `<title>` or first h1 for `title`, omit N/A heuristics, set `max_score` to the applicable maximum, and count `p*_count` from All Findings. For local files the helper records an exact content fingerprint so polish detects edits. Leave the saved file open on disk (polish closes it). Echo any `Saved to Impeccable: <link>`, `Not saved to Impeccable: <reason>`, or the Pro history line (including detect's `savedTo`) word for word; `REPORTS OFF:` skips trend reading.
+3. Delete both temp files regardless of outcome (report `temp-file cleanup failed: <reason>` if deletion fails, without blocking).
+4. **Read the trend** for context:
    ```bash
    scripts/design critique-storage trend '<resolved target>' 5
    ```
-   Adicione uma linha legível antes das perguntas (nunca despeje o JSON do helper):
-   > **Tendência para `<slug>` (últimas 5 execuções): 24 → 28 → 32 → 29 → 32 (de 40)**
-   > Gravado em `.impeccable/critique/<filename>`.
-   Quando as entradas tiverem valores diferentes de `max_score` (ausente conta como 40), imprima cada denominador (`24/32 → 30/40`) e anote que os conjuntos de heurísticas diferiram. Na primeira execução, diga `"Primeira execução para este alvo, ainda sem tendência."` Erros de persistência nunca bloqueiam o encerramento da execução.
+   Append one human-readable line before the questions (never dump helper JSON):
+   > **Trend for `<slug>` (last 5 runs): 24 → 28 → 32 → 29 → 32 (out of 40)**
+   > Wrote `.impeccable/critique/<filename>`.
+   When entries have different `max_score` values (missing counts as 40), print each denominator (`24/32 → 30/40`) and note the heuristic sets differed. On the first run, say `"First run for this target, no trend yet."` Persistence errors never block closing the run.
 
-### Perguntar ao usuário
+### Ask the User
 
-Na mesma mensagem após o relatório entregue e a linha de tendência, faça 2 a 4 perguntas concretas, ancoradas nos achados, com 2 a 3 opções cada. Pergunte diretamente ao usuário antes de adivinhar. Cubra direção de prioridade (principais categorias de problema), intenção de design (se apareceu descompasso de tom), escopo (top 3, apenas críticos ou todos os problemas) e restrições opcionais do que não tocar se muitas áreas forem afetadas. Nunca faça perguntas genéricas sobre público nem termine apenas com perguntas abertas.
+In the same message after the delivered report and trend line, ask 2 to 4 concrete, finding-grounded questions with 2 to 3 options each. Ask the user directly before guessing. Cover priority direction (top issue categories), design intent (if a tonal mismatch appeared), scope (top 3, critical only, or all issues), and optional off-limits constraints if many areas are affected. Never ask generic audience questions or end with only open-ended prompts.
 
-Pular só é permitido quando o relatório tiver **menos de 3 Problemas prioritários** ou em uma execução somente leitura ou delegada. Emita ou as perguntas direcionadas ou a linha literal `Questions skipped: <reason>` nomeando a contagem ou a execução delegada.
+Skipping is permitted only when the report has **fewer than 3 Priority Issues** or on a read-only or delegated run. Emit either the targeted questions or the literal line `Questions skipped: <reason>` naming the count or delegated run.
 
-### Ações recomendadas
+### Recommended Actions
 
-Depois de receber as respostas, liste comandos priorizados dentre shape, init, document, extract, critique, audit, polish, bolder, quieter, distill, harden, onboard, animate, colorize, typeset, layout, delight, overdrive, clarify, adapt, optimize, live, generate alinhados às prioridades, escopo e restrições do usuário, mapeando cada Problema prioritário com contexto específico de foco, pulando comandos com zero problemas e terminando com `/design polish` se qualquer correção tiver sido recomendada. Feche com:
+After receiving answers, list prioritized commands from shape, init, document, extract, critique, audit, polish, bolder, quieter, distill, harden, onboard, animate, colorize, typeset, layout, delight, overdrive, clarify, adapt, optimize, live, generate matching the user's priorities, scope, and off-limits constraints, mapping each Priority Issue with specific focus context, skipping zero-issue commands, and ending with `/design polish` if any fixes were recommended. Close with:
 
-> Você pode pedir para eu rodar um de cada vez, todos juntos ou na ordem que preferir.
+> You can ask me to run these one at a time, all at once, or in any order you prefer.
 >
-> Rode `/design critique` novamente depois das correções para ver sua nota subir.
+> Re-run `/design critique` after fixes to see your score improve.
 
 ---
 
-## Material de referência
+## Reference Material
 
-A Avaliação A pontua segundo [critique-rubric.md](critique-rubric.md).
+Assessment A scores against [critique-rubric.md](critique-rubric.md).
 
-### Pontuando o relatório
+### Scoring the report
 
-| Faixa de pontuação (de 40) | Porcentagem | Banda | O que significa |
+| Score Range (of 40) | Percentage | Rating | What It Means |
 |---|---|---|---|
-| 36–40 | 90%+ | Excellent | Só polimento menor; pode publicar |
-| 28–35 | 70%+ | Good | Corrija pontos fracos; base sólida |
-| 20–27 | 50%+ | Acceptable | Precisa de melhorias relevantes antes de deixar usuários satisfeitos |
-| 12–19 | 30%+ | Poor | Exige grande reforma de UX; experiência central quebrada |
-| 0–11 | <30% | Critical | Precisa de redesign; inutilizável no estado atual |
+| 36–40 | 90%+ | Excellent | Minor polish only; ship it |
+| 28–35 | 70%+ | Good | Address weak areas, solid foundation |
+| 20–27 | 50%+ | Acceptable | Significant improvements needed before users are happy |
+| 12–19 | 30%+ | Poor | Major UX overhaul required; core experience broken |
+| 0–11 | <30% | Critical | Redesign needed; unusable in current state |
 
-Quando houver heurísticas marcadas como `n/a`, leia a banda pela porcentagem (por exemplo 24/32 dá 75%, que é Good).
+When heuristics were scored `n/a`, read the band from the percentage (for example 24/32 is 75%, which is Good).
 
-#### Severidade dos problemas (P0–P3)
+#### Issue Severity (P0–P3)
 
-- **P0 (Bloqueante):** Impede completamente concluir a tarefa; corrija imediatamente.
-- **P1 (Grave):** Causa dificuldade ou confusão relevante; corrija antes do lançamento.
-- **P2 (Menor):** Incômodo com contorno possível; corrija na próxima passada.
-- **P3 (Polimento):** Bom corrigir, sem impacto real no usuário; corrija se houver tempo.
+- **P0 (Blocking):** Prevents task completion entirely; fix immediately.
+- **P1 (Major):** Causes significant difficulty or confusion; fix before release.
+- **P2 (Minor):** Annoyance with a workaround; fix in the next pass.
+- **P3 (Polish):** Nice to fix with no real user impact; fix if time permits.
 
-Regra prática: se um usuário abriria chamado no suporte por causa disso, é no mínimo P1.
+Rule of thumb: if a user would contact support about it, it is at least P1.

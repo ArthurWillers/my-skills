@@ -1,20 +1,20 @@
 # Salesforce Experience Cloud (Aura / Lightning Community)
 
-Portais Salesforce voltados ao público — usados por empresas, governos, ONGs e fornecedores SaaS no mundo todo para sites de clientes/comunidades. Formato comum de URL: `<tenant>.my.site.com` ou `<tenant>.force.com`.
+Public-facing Salesforce portals — used by enterprises, governments, NGOs, and SaaS vendors worldwide for customer/community sites. Common URL form: `<tenant>.my.site.com` or `<tenant>.force.com`.
 
-O ponto interessante: a maioria desses portais expõe **métodos Apex acessíveis sem autenticação** via framework Aura. Se você encontrar o método certo, obtém JSON limpo.
+The interesting thing: most of these portals expose **Apex methods reachable without authentication** via the Aura framework. If you find the right method, you get clean JSON.
 
-## Quando você vê isso
+## When you see this
 
-- A URL contém `.my.site.com`, `.force.com`, `.lightning.force.com` ou um login com marca Salesforce
-- A aba Network do DevTools mostra requisições para `/s/sfsites/aura?...&aura.ApexAction.execute=1`
-- O corpo da requisição contém os campos de formulário `aura.context` e `aura.token`
-- Os headers de resposta incluem `X-SFDC-*` (ex.: `X-SFDC-Request-Id`)
-- O código-fonte da página menciona `Aura.initApplication` ou `forceCommunity`
+- URL contains `.my.site.com`, `.force.com`, `.lightning.force.com`, or a Salesforce-branded sign-in
+- DevTools Network shows requests to `/s/sfsites/aura?...&aura.ApexAction.execute=1`
+- Request body contains `aura.context` and `aura.token` form fields
+- Response headers include `X-SFDC-*` (e.g. `X-SFDC-Request-Id`)
+- Page source mentions `Aura.initApplication` or `forceCommunity`
 
-## Como funciona
+## How it works
 
-Aura é o framework de Lightning Components da Salesforce. O navegador envia POST de "actions" serializadas para um único endpoint:
+Aura is Salesforce's Lightning Component framework. The browser POSTs serialized "actions" to a single endpoint:
 
 ```
 POST https://<tenant>.my.site.com/s/sfsites/aura?r=5&aura.ApexAction.execute=1
@@ -26,13 +26,13 @@ message=<urlencoded JSON describing the action>
 &aura.token=<auth token, or "null" for public actions>
 ```
 
-Cada `action` referencia:
-- `descriptor`: geralmente `aura://ApexActionController/ACTION$execute`
-- `params.classname`: nome de uma classe Apex (ex.: `MyAppController`)
-- `params.method`: um método nessa classe (ex.: `searchRecords`)
-- `params.params`: um objeto JSON passado como argumentos do método
+Each `action` references:
+- `descriptor`: usually `aura://ApexActionController/ACTION$execute`
+- `params.classname`: an Apex class name (e.g. `MyAppController`)
+- `params.method`: a method on that class (e.g. `searchRecords`)
+- `params.params`: a JSON object passed as the method's arguments
 
-A resposta envolve o valor de retorno em duas camadas:
+The response wraps the return value in two layers:
 ```json
 {
   "actions": [{
@@ -45,7 +45,7 @@ A resposta envolve o valor de retorno em duas camadas:
 }
 ```
 
-## Padrão — requisição mínima
+## Pattern — minimal request
 
 ```python
 import json
@@ -122,44 +122,44 @@ records = result["records"]
 total = result["totalRecords"]
 ```
 
-## Descobrindo a classe Apex + método
+## Discovering the Apex class + method
 
-O `classname` e o `method` vêm do site em execução. Três formas confiáveis:
+The `classname` and `method` come from the live site. Three reliable ways:
 
-1. **Aba Network do DevTools** → clique em qualquer POST de action → corpo da requisição. O `classname` e o `method` ficam visíveis (URL-decoded) nos dados do formulário.
-2. **O header de requisição `x-sfdc-lds-endpoints`** é a fonte mais limpa. Ele contém `ApexActionController.execute:MyController.myMethod`.
-3. **Arquivo HAR** → busque com grep por `descriptor.*ApexAction` ou `x-sfdc-lds-endpoints`.
+1. **DevTools Network tab** → click any action POST → request body. The `classname` and `method` are visible (URL-decoded) in the form data.
+2. **Request header `x-sfdc-lds-endpoints`** is the cleanest source. It contains `ApexActionController.execute:MyController.myMethod`.
+3. **HAR file** → grep for `descriptor.*ApexAction` or `x-sfdc-lds-endpoints`.
 
-## `fwuid` — UID do framework, rotaciona em upgrades da org
+## `fwuid` — framework UID, rotates on org upgrade
 
-`fwuid` é um hash que identifica a versão do framework Aura implantada nessa org Salesforce. **Ele rotaciona quando a Salesforce atualiza a org do cliente** (a cada poucas semanas/meses).
+`fwuid` is a hash identifying the Aura framework version deployed in this Salesforce org. **It rotates when Salesforce upgrades the customer's org** (every few weeks/months).
 
-**Sintomas de `fwuid` expirado:** a resposta é:
+**Symptoms of stale `fwuid`:** the response is:
 ```json
 {"actions": [{"state": "INCOMPLETE", "error": [{"exceptionType": "aura:ClientOutOfSync"}]}]}
 ```
-ou contém a string `aura:fwuidNotFound`.
+or contains the string `aura:fwuidNotFound`.
 
-**Recuperação:** busque um `fwuid` fresco em uma página ao vivo. Mais simples: faça GET na URL da página, parseie a resposta HTML, encontre o JS inline que define `Aura.initApplication({...})` ou similar e extraia `fwuid`. Ou tenha um helper de fallback que busca novamente quando vê o erro e refaz a tentativa.
+**Recovery:** Re-fetch a fresh `fwuid` from a live page. Simplest: GET the page URL, parse the HTML response, find the inline JS that sets `Aura.initApplication({...})` or similar, extract `fwuid`. Or just have a fallback re-fetch helper that triggers when you see the error and retries.
 
-**Mitigação em produção:** não deixe `fwuid` hardcoded no código-fonte. Leia de variável de ambiente ou de um cache atualizável, com atualização automática ao receber o erro `ClientOutOfSync`.
+**Mitigation in production:** Don't hardcode `fwuid` in source. Read it from env or a refreshable cache, with auto-refresh on the `ClientOutOfSync` error.
 
-## Limites silenciosos de `pageSize`
+## `pageSize` silent caps
 
-Métodos Apex da Salesforce frequentemente têm um limite hardcoded no servidor para `pageSize`. Você pode pedir 1000 e receber 250. **Sempre teste o limite real antes de desenhar o loop de pagination:**
+Salesforce Apex methods very often have a hardcoded server-side cap on `pageSize`. You can ask for 1000 and get 250. **Always test the actual cap before designing the pagination loop:**
 
 ```python
 result = call_apex(..., params={"pageNumber": 1, "pageSize": 1000})
 actual_cap = len(result["records"])  # likely much less than 1000
 ```
 
-Limites comuns observados na prática: 200, 250, 500. Planeje de acordo.
+Common caps observed in the wild: 200, 250, 500. Plan accordingly.
 
-## Padrões de pagination
+## Pagination patterns
 
-APIs Aura geralmente usam `pageNumber` + `pageSize`. Dois estilos:
+Aura APIs are usually `pageNumber` + `pageSize`. Two styles:
 
-**Estilo 1 — total conhecido:**
+**Style 1 — known total:**
 ```python
 total = first_page["totalRecords"]
 pages = math.ceil(total / page_size)
@@ -167,7 +167,7 @@ for p in range(1, pages + 1):
     yield from call_apex(..., params={"pageNumber": p, "pageSize": page_size})["records"]
 ```
 
-**Estilo 2 — buscar até página incompleta:**
+**Style 2 — fetch until short page:**
 ```python
 page = 1
 while True:
@@ -180,11 +180,11 @@ while True:
     page += 1
 ```
 
-O Estilo 2 é mais seguro quando `totalRecords` tem bugs ou está ausente.
+Style 2 is safer when `totalRecords` is buggy or absent.
 
-## Fatiamento por ano quando os resultados excedem limites de consulta
+## Year-slicing when results exceed query limits
 
-O SOQL da Salesforce tem limite rígido de 50.000 linhas por consulta (e métodos Apex frequentemente impõem limites próprios ainda menores). Se o seu conjunto completo de resultados exceder o limite, fatie por um campo de data e concatene:
+Salesforce SOQL is hard-capped at 50,000 rows per query (and Apex methods often impose their own lower caps). If your full result set exceeds the cap, slice by a date field and concatenate:
 
 ```python
 seen = set()
@@ -197,28 +197,28 @@ for year in range(2015, today.year + 1):
         yield rec
 ```
 
-O conjunto `seen` é essencial porque fatias adjacentes podem retornar o mesmo registro se uma fronteira de data cruzar sua lógica de filtro.
+The `seen` set is essential because adjacent slices can return the same record if a date boundary straddles your filter logic.
 
-## Autenticação — quando você precisa dela
+## Authentication — when you need it
 
-A maioria dos portais públicos de comunidade Salesforce expõe pelo menos um método Apex anônimo (tipicamente um método de "search" ou "list"). Envie `aura.token=null` e funciona.
+Most public-facing Salesforce community portals expose at least one anonymous Apex method (typically a "search" or "list" method). Send `aura.token=null` and it works.
 
-Se o método exigir login, você receberá `"state": "ERROR"` com `"exceptionType": "AuraHandledException"` e uma indicação de redirecionamento para login. Nesse caso:
+If the method requires login, you'll get `"state": "ERROR"` with `"exceptionType": "AuraHandledException"` and a redirect-to-login hint. Then:
 
-1. Execute um fluxo de login via Playwright uma vez
-2. Capture o cookie `sid` + o `aura.token` de uma resposta de rede
-3. Reutilize ambos em `requests` para coletas em volume (veja `../browser-automation/`)
+1. Drive a Playwright login flow once
+2. Capture the `sid` cookie + the `aura.token` from a network response
+3. Reuse both in `requests` for bulk fetches (see `../browser-automation/`)
 
-## Pegadinhas
+## Gotchas
 
-- A URL do endpoint precisa incluir `?r=<small_int>` e `aura.ApexAction.execute=1`. O valor de `r` é um contador; reutilizar `5` funciona bem.
-- `message`, `aura.context`, `aura.pageURI`, `aura.token` precisam todos de URL-encoding. Use `urllib.parse.quote(..., safe='')` por segurança.
-- A resposta é JSON, mas o formato externo é `{"actions": [...]}` — mesmo em chamadas de ação única. Sempre navegue até `["actions"][0]["returnValue"]["returnValue"]`.
-- `state` pode ser `SUCCESS`, `ERROR` ou `INCOMPLETE`. Apenas `SUCCESS` é utilizável.
-- `cacheable: false` geralmente deve permanecer false para scraping — cache é para UX do navegador, irrelevante aqui.
-- O header `Referer` deve corresponder à página de onde a ação se originaria naturalmente. Alguns sites validam isso ocasionalmente.
+- The endpoint URL must include `?r=<small_int>` and `aura.ApexAction.execute=1`. The `r` value is a counter; reuse `5` and you're fine.
+- `message`, `aura.context`, `aura.pageURI`, `aura.token` all need URL-encoding. Use `urllib.parse.quote(..., safe='')` to be safe.
+- The response is JSON, but the outer shape is `{"actions": [...]}` — even single-action calls. Always navigate to `["actions"][0]["returnValue"]["returnValue"]`.
+- `state` can be `SUCCESS`, `ERROR`, or `INCOMPLETE`. Only `SUCCESS` is usable.
+- `cacheable: false` should usually stay false for scraping — caching is for browser UX, irrelevant here.
+- The `Referer` header should match the page where the action would naturally originate. Sites occasionally validate this.
 
-## Relacionados
+## Related
 
-- `../discovery/har-driven-workflow.md` — extrair `classname`, `method`, `fwuid` e o formato completo da requisição a partir de um arquivo HAR
-- `../browser-automation/session-cache.md` — capturar cookie `sid` + `aura.token` via login com Playwright
+- `../discovery/har-driven-workflow.md` — extract `classname`, `method`, `fwuid`, and full request shape from a HAR file
+- `../browser-automation/session-cache.md` — capturing `sid` cookie + `aura.token` via Playwright login

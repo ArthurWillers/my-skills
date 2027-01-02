@@ -1,86 +1,86 @@
-> **Contexto adicional necessário**: cores de marca existentes.
+> **Additional context needed**: existing brand colors.
 
-Introduza cor como hierarquia, significado e atmosfera. Preserve convenções confirmadas de marca e semântica; não substitua um mundo visual sob o pretexto de colori-lo.
+Introduce color as hierarchy, meaning, and atmosphere. Preserve confirmed brand and semantic conventions; do not replace a visual world under the guise of colorizing it.
 
 ---
 
-## Modo de visita
+## Visitor mode
 
-- **Persuade + Experience:** a cor pode carregar a voz e ocupar regiões grandes quando o mundo escolhido pedir isso.
-- **Operate + Read:** a cor codifica principalmente ação, seleção, status, orientação e hierarquia de leitura. Raridade dá força a um acento.
+- **Persuade + Experience:** color may carry the voice and own large regions when the selected world calls for it.
+- **Operate + Read:** color primarily encodes action, selection, status, wayfinding, and reading hierarchy. Rarity gives an accent force.
 
-## Audite antes de escolher
+## Audit before choosing
 
-Leia o DESIGN.md, tokens, assets, temas atuais e estados representativos. Identifique:
+Read DESIGN.md, tokens, assets, current themes, and representative states. Identify:
 
-- quais cores são compromissos confirmados da marca;
-- papéis atuais de superfície, texto, ação e semântica;
-- lugares onde a escala de cinza obscurece hierarquia ou estado;
-- falhas de contraste e comunicação apenas por cor;
-- requisitos de claro/escuro ou visualização de dados;
-- se a tarefa pede mais cor ou uma nova identidade.
+- which colors are confirmed brand commitments;
+- current surface, text, action, and semantic roles;
+- places where grayscale obscures hierarchy or state;
+- contrast failures and color-only communication;
+- light/dark or data-visualization requirements;
+- whether the task asks for more color or a new identity.
 
-Se uma nova identidade for necessária, use [new-work.md](new-work.md). Pergunte apenas quando uma decisão vinculante de marca não puder ser inferida.
+If a new identity is required, use [new-work.md](new-work.md). Ask only when a binding brand decision cannot be inferred.
 
-## Escolha uma estratégia
+## Choose a strategy
 
-Nomeie a temperatura emocional pretendida, a relação dominante, a faixa de contraste e a dosagem de cor antes de editar. A estratégia pode ser contida ou imersiva; ela deve seguir o brief e o mundo escolhido em vez de uma regra fixa de porcentagem.
+Name the intended emotional temperature, dominant relationship, contrast range, and color dosage before editing. The strategy may be restrained or immersive; it must follow the brief and selected world rather than a fixed percentage rule.
 
-Construa papéis, não um saco de amostras:
+Build roles, not a bag of swatches:
 
-- canvas e superfícies elevadas;
-- texto primário e secundário;
-- ação, foco e seleção;
-- bordas e separadores;
-- sucesso, aviso, erro e informação;
-- categorias ou escalas de dados quando necessário.
+- canvas and elevated surfaces;
+- primary and secondary text;
+- action, focus, and selection;
+- borders and separators;
+- success, warning, error, and information;
+- data categories or scales when needed.
 
-Use o espaço de cor já existente no projeto. Para uma paleta web nova, prefira OKLCH porque luminosidade e croma podem ser ajustados de forma previsível. Escolha matiz a partir do significado do produto e da direção visual, nunca de uma associação padrão de categoria.
+Use the project's existing color space. For a new web palette, prefer OKLCH because lightness and chroma can be adjusted predictably. Choose hue from product meaning and visual direction, never from a default category association.
 
-## Aplique em escala de sistema
+## Apply at system scale
 
-- Deixe a cor mais forte dominar uma região ou papel deliberado em vez de espalhar pequenos acentos.
-- Mantenha a ação principal fácil de achar; não gaste a cor dela em decoração.
-- Tinja neutros apenas quando o matiz da marca realmente criar coesão. Cinza neutro é válido quando serve ao mundo visual.
-- Em superfícies coloridas, derive o texto secundário do matiz do primeiro plano ou da superfície em vez de usar cinza genérico lavado.
-- Mantenha significados semânticos consistentes, mas respeite convenções de plataforma e domínio em vez de assumir matizes fixos.
-- Para dados, use luminosidade, croma, forma, rótulo ou padrão distintos para que a cor não seja o único código.
-- No modo escuro, projete elevação de superfície e contraste explicitamente; não inverta o tema claro mecanicamente.
-- Defina valores primitivos e tokens semânticos quando o projeto tiver sistema de tokens. Mudanças de tema normalmente devem remapear papéis semânticos.
+- Let the strongest color own a deliberate region or role instead of scattering tiny accents.
+- Keep the primary action easy to find; do not spend its color on decoration.
+- Tint neutrals only when the brand hue genuinely creates cohesion. Neutral gray is valid when it serves the world.
+- On colored surfaces, derive secondary text from the foreground or surface hue rather than using washed-out generic gray.
+- Keep semantic meanings consistent, but respect platform and domain conventions instead of assuming fixed hues.
+- For data, use distinct lightness, chroma, shape, label, or pattern so color is not the only code.
+- In dark mode, design surface elevation and contrast explicitly; do not invert the light theme mechanically.
+- Define primitive values and semantic tokens when the project has a token system. Theme changes should normally remap semantic roles.
 
-Decoração sem relação com hierarquia, estado, conteúdo ou mundo visual não é estratégia de cor.
+Decoration without a relationship to hierarchy, state, content, or the visual world is not a color strategy.
 
-## Contraste e percepção
+## Contrast and perception
 
-Verifique pares calculados de primeiro plano/fundo:
+Verify computed foreground/background pairs:
 
-| Conteúdo | Mínimo WCAG AA |
+| Content | WCAG AA minimum |
 |---|---|
-| texto de corpo | 4.5:1 |
-| texto grande | 3:1 |
-| controles, ícones, indicadores de foco | 3:1 |
+| body text | 4.5:1 |
+| large text | 3:1 |
+| controls, icons, focus indicators | 3:1 |
 
-Não confie apenas no olho. Verifique estados interativos, overlays, texto sobre imagens, conteúdo desabilitado e ambos os temas. Simule deficiências visuais comuns. Informação transmitida por cor também precisa de texto, forma, iconografia ou posição.
+Do not rely on eyesight alone. Check interactive states, overlays, text on images, disabled content, and both themes. Simulate common vision deficiencies. Information conveyed by color also needs text, shape, iconography, or position.
 
-Ao derivar rampas OKLCH, varie a luminosidade e reduza o croma perto do branco e do preto. Não mantenha croma alto em luminosidade extrema apenas para deixar a matemática uniforme. Prefira cores explícitas a cadeias de overlays translúcidos quando alpha tornar o contraste dependente do contexto.
+When deriving OKLCH ramps, vary lightness and reduce chroma near white and black. Do not keep high chroma at extreme lightness merely to make the math uniform. Prefer explicit colors over chains of translucent overlays when alpha would make contrast context-dependent.
 
-## Verifique
+## Verify
 
-- Toda cor tem um papel estável ou um propósito atmosférico específico do mundo visual.
-- A atenção pousa na ação, no conteúdo ou no estado pretendido.
-- A paleta funciona em estados calmos, densos, interativos, de erro e vazios.
-- Os temas claro e escuro são compostos individualmente, não invertidos mecanicamente.
-- Contraste e pistas não baseadas em cor passam em todos os estados relevantes.
-- O resultado é reconhecivelmente deste produto, não um tratamento "colorido" genérico.
+- Every color has a stable role or a world-specific atmospheric purpose.
+- Attention lands on the intended action, content, or state.
+- The palette works across quiet, dense, interactive, error, and empty states.
+- Light and dark themes are each composed, not mechanically inverted.
+- Contrast and non-color cues pass in all relevant states.
+- The result is recognizably this product, not a generic “colorful” treatment.
 
-Quando a paleta conquistar seu lugar, passe para `/design polish` para a passada final.
+When the palette earns its place, hand off to `/design polish` for the final pass.
 
-## Parâmetros de assinatura do modo live
+## Live-mode signature params
 
-Quando invocado a partir do modo live, toda variante declara um parâmetro `color-amount`. Escreva o CSS contra `var(--p-color-amount, 0.5)` para que o usuário possa mover do neutro até a estratégia completa de cor da variante sem regeneração.
+When invoked from live mode, every variant declares a `color-amount` parameter. Author CSS against `var(--p-color-amount, 0.5)` so the user can move from neutral to the variant's full color strategy without regeneration.
 
 ```json
 {"id":"color-amount","kind":"range","min":0,"max":1,"step":0.05,"default":0.5,"label":"Color amount"}
 ```
 
-Adicione no máximo dois parâmetros específicos da variante, como paleta, temperatura ou comportamento de tingimento. Siga o contrato de parâmetros de [live.md](live.md).
+Add at most two variant-specific parameters, such as palette, temperature, or tint behavior. Follow [live.md](live.md)'s parameter contract.

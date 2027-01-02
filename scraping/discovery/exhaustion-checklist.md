@@ -1,52 +1,52 @@
-# Checklist de exaustão — antes de alguém dizer "blocked"
+# Exhaustion checklist — before anyone says "blocked"
 
-## Quando você vê isto
+## When you see this
 
-Você está prestes a reportar que um alvo é impossível, bloqueado ou não tem rota. Pare e execute este checklist primeiro.
+You are about to report that a target is impossible, blocked, or has no route. Stop and run this checklist first.
 
-"Impossível" é a resposta errada mais cara que um agente de extração pode dar: ela encerra a busca e, na prática, uma rota frequentemente existe uma família abaixo (um feed que o site publica, uma cópia em dados abertos, um host irmão, um arquivo histórico ou simplesmente pedir acesso). Agentes tendem a parar depois que as rotas óbvias falham. Este checklist transforma "tentei de tudo" em uma afirmação respaldada por evidências.
+"Impossible" is the most expensive wrong answer an extraction agent can give: it ends the search, and in practice a route often exists one family further down (a feed the site publishes, an open-data copy, a sibling host, an archive, or simply asking for access). Agents tend to stop after the obvious routes fail. This checklist makes "I tried everything" a claim backed by evidence.
 
-## Como funciona
+## How it works
 
-Três regras:
+Three rules:
 
-1. **Um agente nunca declara um alvo como `blocked`.** Ele pode declarar `stuck`, e apenas quando cada linha abaixo tiver evidência ou um motivo explícito de N/A. `blocked` é uma decisão de quem é dono do projeto, tomada após revisar o relatório de stuck (e, em configurações multiagente, depois que agentes novos o contestarem).
-2. **Evidência significa um id de requisição, uma entrada HAR ou um timestamp + URL em um log**, não uma frase. Uma linha sem evidência é uma linha não tentada.
-3. **As famílias são um mapa de cobertura, não uma ordem.** Trabalhe na ordem da escada de extração (mais barato primeiro: descoberta e cópias públicas, depois clientes HTTP, depois proxies, depois navegadores, depois unblockers pagos). O checklist apenas pergunta, no final, se todas as famílias foram cobertas.
+1. **An agent never declares a target `blocked`.** It may declare `stuck`, and only when every row below has evidence or an explicit N/A reason. `blocked` is a decision for whoever owns the project, taken after reviewing the stuck report (and, in multi-agent setups, after fresh agents have challenged it).
+2. **Evidence means a request id, a HAR entry, or a timestamp + URL in a log**, not a sentence. A row with no evidence is a row not tried.
+3. **The families are a coverage map, not an order.** Work in the order of the extraction ladder (cheapest first: discovery and public copies, then HTTP clients, then proxies, then browsers, then paid unblockers). The checklist only asks, at the end, whether every family has been covered.
 
-Cada tentativa é registrada como um objeto, no mesmo formato em todas as famílias:
+Every attempt is recorded as one object, the same shape in every family:
 
 ```json
 {"attempt": "GET /items/123/history.rss", "url": "https://example.com/items/123/history.rss", "client": "curl_cffi chrome", "egress": "dc-US", "status": 403, "challenged": "datadome", "evidence": "req_0088", "outcome": "challenge page, no records"}
 ```
 
-- `client`: a ferramenta e o perfil (`requests`, `curl_cffi chrome`, `patchright`, `unblocker`, `manual`).
-- `egress`: o caminho de rede, ex.: `none` (nenhuma requisição enviada, como um e-mail rascunhado), `local`, `dc-US`, `res-US`, `unblocker`.
-- `status`: status HTTP, ou `null` quando a requisição falhou antes de obter resposta.
-- `challenged`: o fornecedor cujo marcador foi encontrado, ou `null`.
+- `client`: the tool and profile (`requests`, `curl_cffi chrome`, `patchright`, `unblocker`, `manual`).
+- `egress`: the network path, e.g. `none` (no request sent, such as a drafted email), `local`, `dc-US`, `res-US`, `unblocker`.
+- `status`: HTTP status, or `null` when the request failed before a response.
+- `challenged`: the vendor whose marker was found, or `null`.
 
-## Padrão / código
+## Pattern / code
 
-Cada família aponta para o arquivo nesta skill que contém a técnica. Faça pelo menos uma tentativa em cada família; o projeto pode definir um mínimo mais alto (tentativas, endpoints distintos, orçamento gasto).
+Each family points to the file in this skill that holds the technique. Try at least one attempt in every family; the project may set a higher minimum (attempts, distinct endpoints, budget spent).
 
-| # | Família | Concluído quando você tiver evidência para… | Técnica |
+| # | Family | Done when you have evidence for… | Technique |
 |---|---|---|---|
-| A | **Descoberta** | robots.txt e os Termos de Serviço lidos (registre-os como restrições: caminhos proibidos, cláusulas de acesso automatizado), sitemaps, JSON embutido (`__NEXT_DATA__`, `application/ld+json`, estado inline), caminhos comuns de API, a caixa de busca, link-graph a partir da página de entrada | `autonomous-discovery.md`, `link-graph-traversal.md` |
-| B | **Dados em outro lugar** | portais de dados abertos (CKAN/Socrata/ArcGIS/OData), downloads em massa, o portal da organização matriz ou irmã, agregadores/registros oficiais, busca pelo nome do conjunto de dados fora do site, cópias arquivadas (Wayback Machine CDX, índice Common Crawl) | `google-deep-research.md`, `../site-patterns/README.md` |
-| C | **API oculta** | as XHRs que a página **realmente faz**, encontradas e reproduzidas: cada Fetch/XHR no DevTools ou em um HAR, GraphQL, payloads RSC/flight, APIs de paginação e facetas, postbacks de formulário | `devtools-workflow.md`, `har-driven-workflow.md`, `../site-patterns/` |
-| D | **Lacunas de proteção** | variantes de uma rota bloqueada que a página **não chama**: a matriz de sufixo/formato, irmão, host/versão, sindicação, exportação e superfície de app, com cada acerto classificado sob a regra de aprovação (sign-off) | `../anti-bot/protection-gaps.md` |
-| E | **Fingerprint de cliente** | requisições simples com headers realistas, `curl_cffi` com aliases `chrome`/`safari`/`firefox`, um cliente alternativo (`primp`/`rnet`) | `../anti-bot/tls-http-clients.md`, `../anti-bot/browser-impersonation.md` |
-| F | **Caminho de rede** | proxy de datacenter, com segmentação geográfica para o país do site, residencial, sessão sticky, ritmo mais lento, um horário diferente do dia | `../networking/` |
-| G | **Navegador real** | navegador stealth (`patchright`/`camoufox`), renderização por unblocker gerenciado com captura de resposta, coleta de token/cookie reproduzida em HTTP | `../anti-bot/modern-stealth-browsers.md`, `../browser-automation/` |
-| H | **Tratamento de desafios** | fornecedor anti-bot identificado; tipo de CAPTCHA identificado; solver ou intervenção humana tentada onde o projeto permite | `../anti-bot/anti-bot-vendors.md`, `../anti-bot/captcha-solvers.md` |
-| I | **Limites rígidos** | Login, pagamento, acordo assinado e bypass de origem (IP de origem ou host de origem não listado contornando a CDN) são paradas rígidas: registre a página exata e o requisito, não ultrapasse. Um aviso de isenção de responsabilidade com clique (click-through disclaimer): registre o texto; se proibir acesso automatizado, marque a rota como `needs_signoff` | pare aqui — nunca ultrapasse um login |
-| J | **Pedir acesso** | uma chave de API oficial ou solicitação de dados, um pedido de registros públicos/FOIA quando o dono for um órgão público, contato com o dono do site, licenciamento junto a um agregador ou fornecedor de dados. Evidência: a solicitação rascunhada (para o dono do projeto enviar) ou enviada, com data e destinatário | — |
+| A | **Discovery** | robots.txt and the ToS read (record them as constraints: disallowed paths, automated-access clauses), sitemaps, embedded JSON (`__NEXT_DATA__`, `application/ld+json`, inline state), common API paths, the search box, link-graph from the entry page | `autonomous-discovery.md`, `link-graph-traversal.md` |
+| B | **Data elsewhere** | open-data portals (CKAN/Socrata/ArcGIS/OData), bulk downloads, the parent or sibling organization's portal, official aggregators/registries, a search for the dataset name off-site, archived copies (Wayback Machine CDX, Common Crawl index) | `google-deep-research.md`, `../site-patterns/README.md` |
+| C | **Hidden API** | the XHRs the page **actually makes**, found and replayed: every Fetch/XHR in DevTools or a HAR, GraphQL, RSC/flight payloads, pagination and facet APIs, form postbacks | `devtools-workflow.md`, `har-driven-workflow.md`, `../site-patterns/` |
+| D | **Protection gaps** | variants of a blocked route that the page **does not call**: the suffix/format, sibling, host/version, syndication, export and app-surface matrix, with each hit classified under the sign-off rule | `../anti-bot/protection-gaps.md` |
+| E | **Client fingerprint** | plain requests with realistic headers, `curl_cffi` with `chrome`/`safari`/`firefox` aliases, an alternative client (`primp`/`rnet`) | `../anti-bot/tls-http-clients.md`, `../anti-bot/browser-impersonation.md` |
+| F | **Network path** | datacenter proxy, geo-targeted to the site's country, residential, sticky session, slower pacing, a different time of day | `../networking/` |
+| G | **Real browser** | stealth browser (`patchright`/`camoufox`), managed-unblocker render with response capture, token/cookie harvest replayed in HTTP | `../anti-bot/modern-stealth-browsers.md`, `../browser-automation/` |
+| H | **Challenge handling** | anti-bot vendor identified; CAPTCHA type identified; solver or human takeover tried where the project allows it | `../anti-bot/anti-bot-vendors.md`, `../anti-bot/captcha-solvers.md` |
+| I | **Hard limits** | Login, payment, a signed agreement, and origin bypass (origin IP or unlisted origin host around the CDN) are hard stops: record the exact page and requirement, do not cross. A click-through disclaimer: record its text; if it forbids automated access, mark the route `needs_signoff` | stop here — never get past a login |
+| J | **Asking for access** | an official API key or data request, a public-records/FOIA request where the owner is a public body, contacting the site owner, licensing from an aggregator or data vendor. Evidence: the request drafted (for the project owner to send) or sent, with date and recipient | — |
 
-C e D diferem pela origem da URL: C reproduz requisições que a própria página emite; D constrói requisições que a página nunca emite. Um acerto em D cai sob a regra de sign-off em `../anti-bot/protection-gaps.md`; um acerto em C normalmente não.
+C and D differ by where the URL comes from: C replays requests the page itself issues; D constructs requests the page never issues. A hit in D falls under the sign-off rule in `../anti-bot/protection-gaps.md`; a hit in C usually does not.
 
-### O relatório de stuck
+### The stuck report
 
-Quando todas as linhas estiverem cobertas, reporte `stuck` neste formato. Ele é a entrada para quem revisar ou contestar o resultado:
+When every row is covered, report `stuck` in this shape. It is the input for whoever reviews or challenges the result:
 
 ```json
 {
@@ -65,18 +65,18 @@ Quando todas as linhas estiverem cobertas, reporte `stuck` neste formato. Ele é
 }
 ```
 
-## Pegadinhas
+## Gotchas
 
-- **Um único 403 não é um bloqueio.** Nem um bloqueio a partir de um IP ou de um país — um alvo "bloqueado" do exterior frequentemente está aberto a partir de um IP no próprio país.
-- Um `200` com uma página de desafio no body é uma falha, e um `403` na página HTML não diz nada sobre suas XHRs. Registre os marcadores de header e body.
-- *Páginas* exclusivas para login não tornam o *site* inteiro exclusivo para login. Verifique se os mesmos registros aparecem em uma superfície pública.
-- Uma rota parcial (listagem funciona, detalhe bloqueado; páginas recentes funcionam, histórico limitado) é progresso — reporte-a como `best_partial`, nunca como "blocked".
-- Um contestador revisando um relatório de stuck não deve repetir tentativas já registradas; o trabalho dele são as famílias e ideias que o primeiro agente não cobriu.
-- Anote por que uma linha é N/A. "Não aplicável" sem motivo soa como "pulado".
-- Um agente rascunha pedidos de acesso (família J); o dono do projeto decide se e por quem eles serão enviados.
+- **One 403 is not a block.** Neither is a block from one IP or one country — a target "blocked" from abroad is often open from an IP in its own country.
+- A `200` with a challenge page in the body is a failure, and a `403` on the HTML page says nothing about its XHRs. Record the header and body markers.
+- Login-only *pages* do not make the whole *site* login-only. Check whether the same records appear on a public surface.
+- A partial route (list works, detail blocked; recent pages work, history capped) is progress — report it as `best_partial`, never as "blocked".
+- A challenger reviewing a stuck report must not repeat recorded attempts; its job is the families and ideas the first agent did not cover.
+- Write down why a row is N/A. "Not applicable" without a reason reads as "skipped".
+- An agent drafts access requests (family J); the project owner decides whether and from whom they are sent.
 
-## Relacionados
+## Related
 
-- `../anti-bot/protection-gaps.md` — família D em profundidade e a regra de sign-off
-- `../anti-bot/ban-detection.md` — ler um bloqueio corretamente antes de escalar
-- `../reference/README.md` — checklist de autocrítica e especificação do relatório de reconhecimento para o final de uma execução
+- `../anti-bot/protection-gaps.md` — family D in depth, and the sign-off rule
+- `../anti-bot/ban-detection.md` — reading a block correctly before escalating
+- `../reference/README.md` — self-critique checklist and recon report spec for the end of a run

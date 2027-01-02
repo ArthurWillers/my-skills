@@ -1,21 +1,21 @@
-# Portal de mapa GeoJSON com query de bbox
+# GeoJSON map portal with bbox query
 
-Uma interface de "buscar no mapa" pode expor uma API espacial customizada — por exemplo, um catálogo de locais exibido em um mapa Leaflet, Mapbox GL ou OpenLayers. O frontend envia os limites visíveis do mapa e os filtros selecionados, e recebe de volta features GeoJSON.
+A "search on a map" UI can expose a custom spatial API — for example, a catalog of locations displayed on a Leaflet, Mapbox GL, or OpenLayers map. The frontend sends the visible map bounds and selected filters, then receives GeoJSON features.
 
-Se o alvo falar ArcGIS REST, consulte `arcgis-feature-server.md`. Esta página cobre APIs customizadas cujo schema de requisição precisa ser descoberto a partir do tráfego observado.
+If your target speaks ArcGIS REST, see `arcgis-feature-server.md` instead. This page covers custom APIs whose request schema must be discovered from observed traffic.
 
-## Quando você vir isso
+## When you see this
 
-- Interações no mapa disparam requisições contendo uma bounding box geográfica.
-- As respostas contêm features GeoJSON com `properties` e `geometry`.
-- Mover o mapa (pan), dar zoom ou alterar um filtro muda as features retornadas.
-- Nenhum caminho padrão do ArcGIS (`/arcgis/rest/services/...`) aparece nas requisições.
+- Map interactions trigger requests containing a geographic bounding box.
+- Responses contain GeoJSON features with `properties` and `geometry`.
+- Panning, zooming, or changing a filter changes the returned features.
+- No standard ArcGIS path (`/arcgis/rest/services/...`) appears in the requests.
 
-## Como funciona
+## How it works
 
-O servidor retorna as features dentro do retângulo solicitado. Uma bounding box maior pode cobrir o dataset inteiro, mas pagination ou fatias espaciais menores ainda podem ser necessárias.
+The server returns the features inside the requested rectangle. A larger bounding box may cover the whole dataset, but pagination or smaller spatial slices can still be required.
 
-**O endpoint, as chaves da requisição e o campo `total` abaixo são ilustrativos.** Mapeie-os para a API observada antes de usar o código. O primeiro exemplo assume pagination por offset e um total preciso para a bounding box correspondente.
+**The endpoint, request keys, and `total` field below are illustrative.** Map them to the observed API before using the code. The first example assumes offset pagination and an accurate total for the matching bounding box.
 
 ```python
 import httpx
@@ -42,14 +42,14 @@ def fetch_all(client: httpx.Client, page_size: int = 1000):
             return
 ```
 
-Verifique dois comportamentos antes de confiar em uma única bounding box ampla:
+Check two behaviors before relying on a single wide bounding box:
 
-1. **Limites de resultados.** Compare o total reportado com as features realmente retornadas. Se a API ignorar a pagination, subdivida os limites em vez disso.
-2. **Clustering (agrupamento).** Em níveis de zoom amplos, algumas APIs retornam agregados em vez de locais individuais. Use limites menores e confirme que a resposta contém registros individuais.
+1. **Result caps.** Compare the reported total with the features actually returned. If the API ignores pagination, subdivide the bounds instead.
+2. **Clustering.** At wide zoom levels, some APIs return aggregates instead of individual locations. Use smaller bounds and confirm that the response contains individual records.
 
-## Fallback de quadtree com bbox
+## Bbox quadtree fallback
 
-Quando a pagination não estiver disponível, subdivida recursivamente a bounding box até que cada resposta contenha todas as features correspondentes. Este exemplo ilustrativo assume um `total` preciso para cada caixa; sem essa contagem, estabeleça outra forma de detectar truncamento antes de tratar uma fatia como completa.
+When pagination is unavailable, recursively subdivide a bounding box until each response contains all matching features. This illustrative example assumes an accurate `total` for each box; without that count, establish a separate way to detect truncation before treating a slice as complete.
 
 ```python
 def quadtree_fetch(client, bbox: dict, cap: int = 5000, max_depth: int = 16):
@@ -79,11 +79,11 @@ def quadtree_fetch(client, bbox: dict, cap: int = 5000, max_depth: int = 16):
         yield from quadtree_fetch(client, sub, cap, max_depth - 1)
 ```
 
-Deduplique as features por um ID estável no final — features em fronteiras compartilhadas podem retornar duas vezes. Se muitos registros compartilharem a mesma localização, a divisão espacial sozinha pode nunca evitar o limite; use outro filtro ou um endpoint em massa.
+Deduplicate features by stable ID at the end — features on shared boundaries may be returned twice. If many records share a location, spatial splitting alone may never avoid the cap; use another filter or a bulk endpoint.
 
-## Descobrindo o schema da requisição
+## Discovering the request schema
 
-Capture as requisições do mapa em um HAR e compare os bodies antes e depois de mover o mapa, dar zoom e alterar filtros. Identifique quais valores descrevem limites, pagination e filtros. Preserve os nomes e formatos observados no alvo atual em vez de copiar o schema de outro site.
+Capture map requests in a HAR and compare the bodies before and after panning, zooming, and changing filters. Identify which values describe bounds, pagination, and filters. Preserve the names and formats observed on the current target instead of borrowing a schema from another site.
 
 ```bash
 # Inspect a few POST bodies from a local capture.
@@ -92,17 +92,17 @@ python3 -c "import json,sys; r=json.load(open(sys.argv[1])); \
                     if e['request']['method']=='POST' and 'postData' in e['request']][:3], indent=2))" capture.har
 ```
 
-## Pegadinhas
+## Gotchas
 
-- **Ordem das coordenadas:** GeoJSON usa `[longitude, latitude]`; confirme a ordem das coordenadas da requisição contra um ponto conhecido.
-- **Projeção:** Verifique o sistema de referência de coordenadas antes de montar os limites. Transforme as coordenadas quando a API usar um sistema projetado.
-- **Truncamento:** Uma resposta bem-sucedida não garante completude. Valide contagens e pagination, e inspecione se os resultados estão agrupados (clustered).
-- **Formatos de filtro:** Derive formatos de data e número das requisições observadas; não presuma unidades ou serialização.
-- **Pagination:** Confirme que alterar o offset realmente muda os registros retornados antes de confiar nisso.
-- **Autenticação e throttling:** Leve adiante o estado de sessão exigido pela requisição observada e respeite os rate limits do alvo.
+- **Coordinate order:** GeoJSON uses `[longitude, latitude]`; confirm the request's coordinate order against a known point.
+- **Projection:** Check the coordinate reference system before constructing bounds. Transform coordinates when the API uses a projected system.
+- **Truncation:** A successful response does not establish completeness. Validate counts and pagination, and inspect whether results are clustered.
+- **Filter formats:** Derive date and numeric formats from observed requests; do not assume units or serialization.
+- **Pagination:** Verify that changing the offset actually changes the returned records before relying on it.
+- **Authentication and throttling:** Carry the required session state from the observed request and respect the target's rate limits.
 
-## Relacionados
+## Related
 
-- `arcgis-feature-server.md` — APIs Esri ArcGIS documentadas
-- `../discovery/har-driven-workflow.md` — recuperar um endpoint e seu schema de requisição a partir de uma sessão
-- `spa-frameworks.md` — descoberta de API para interfaces de mapa renderizadas por uma SPA
+- `arcgis-feature-server.md` — documented Esri ArcGIS APIs
+- `../discovery/har-driven-workflow.md` — recover an endpoint and its request schema from a session
+- `spa-frameworks.md` — API discovery for map interfaces rendered by an SPA

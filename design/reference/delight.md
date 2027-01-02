@@ -1,70 +1,70 @@
-> **Contexto adicional necessário**: o alcance emocional da marca.
+> **Additional context needed**: the brand's emotional range.
 
-Torne a experiência memorável nos momentos que merecem. Encanto (delight) não é uma camada de fofura genérica; é o caráter do produto revelado por meio de uma interação útil, uma resposta humana ou um detalhe inesperadamente bem pensado.
+Make the experience memorable at moments that earn it. Delight is not a layer of generic whimsy; it is product character revealed through a useful interaction, a humane response, or an unexpectedly considered detail.
 
 ---
 
-## Modo do visitante
+## Visitor mode
 
-- **Persuade + Experience:** personalidade pode permear voz, composição, motion e descoberta, desde que o artefato continue sendo o foco.
-- **Operate + Read:** concentre o encanto em momentos significativos como primeiro uso, conclusão, recuperação ou domínio. Confiabilidade sustenta todo o resto.
+- **Persuade + Experience:** personality may run through voice, composition, motion, and discovery, provided the artifact remains the focus.
+- **Operate + Read:** concentrate delight at meaningful moments such as first use, completion, recovery, or mastery. Reliability carries everything else.
 
-## Encontre a oportunidade
+## Find the opportunity
 
-Inspecione o alvo, o DESIGN.md, a voz do produto, a frequência de uso repetido e o contexto emocional. Procure por:
+Inspect the target, DESIGN.md, product voice, repeated-use frequency, and emotional context. Look for:
 
-- esforço que merece reconhecimento;
-- espera que pode se tornar informativa;
-- um estado vazio ou de primeiro uso que pode orientar;
-- um momento de erro ou recuperação que precisa de empatia;
-- uma interação cuja resposta física ou verbal possa expressar a marca;
-- uma capacidade útil que as pessoas possam gostar de descobrir.
+- effort worth acknowledging;
+- waiting that can become informative;
+- an empty or first-use state that can orient;
+- an error or recovery moment that needs empathy;
+- an interaction whose physical or verbal response could express the brand;
+- a useful capability people might enjoy discovering.
 
-Não fabrique celebração para um clique comum. Pergunte apenas quando o alcance emocional da marca ou o peso da situação não puderem ser inferidos.
+Do not manufacture a celebration for an ordinary click. Ask only when the brand's emotional range or the stakes cannot be inferred.
 
-## Defina uma tese de encanto
+## Define one delight thesis
 
-Diga em uma frase o que o usuário deve sentir e por que esse sentimento pertence a este produto. Depois escolha o menor sistema capaz de entregar isso:
+State in one sentence what the user should feel and why that feeling belongs to this product. Then choose the smallest system that can deliver it:
 
-- uma resposta distinta a uma ação significativa;
-- linguagem específica do produto que esclarece enquanto carrega voz;
-- uma interação ou transição com um comportamento material reconhecível;
-- uma ilustração, som, retorno háptico ou detalhe ambiental ancorado no mundo do produto;
-- uma recompensa de descoberta que revela utilidade real.
+- a distinctive response to a meaningful action;
+- product-specific language that clarifies while carrying voice;
+- an interaction or transition with a recognizable material behavior;
+- an illustration, sound, haptic, or environmental detail grounded in the product world;
+- a discovery reward that reveals real utility.
 
-Derive o tratamento do mecanismo do produto e do mundo visual, não de um catálogo pronto.
+Derive the treatment from product mechanism and visual world, not a stock catalog.
 
-## Construa para o momento emocional
+## Build for the emotional moment
 
-- **Sucesso:** alinhe a resposta ao esforço e à consequência. Marcos grandes podem se expandir; salvamentos rotineiros devem apenas passar certeza.
-- **Espera:** mostre progresso verdadeiro, contexto útil ou atividade específica do produto. Nunca finja trabalho nem atrase a conclusão para encenar um floreio.
-- **Estado vazio e primeiro uso:** deixe a próxima ação clara antes de adicionar personalidade.
-- **Erro e recuperação:** comece pelo problema e pela recuperação. Calor humano pode reduzir o estresse; piadas não devem banalizar perda, dinheiro, privacidade ou trabalho bloqueado.
-- **Interação repetida:** mantenha a resposta satisfatória depois da centésima vez. Variação só ajuda quando continua coerente e previsível o bastante para gerar confiança.
-- **Descoberta:** recompense a curiosidade sem esconder funcionalidade obrigatória.
+- **Success:** match the response to the effort and consequence. Major milestones can expand; routine saves should simply feel certain.
+- **Waiting:** show truthful progress, useful context, or product-specific activity. Never fake work or delay completion to stage a flourish.
+- **Empty and first use:** make the next action clear before adding personality.
+- **Error and recovery:** lead with the problem and recovery. Warmth may reduce stress; jokes must not trivialize loss, money, privacy, or blocked work.
+- **Repeated interaction:** keep the response satisfying after the hundredth use. Variation is useful only when it remains coherent and predictable enough to trust.
+- **Discovery:** reward curiosity without hiding required functionality.
 
-A copy precisa usar a linguagem do produto. Fofura genérica é pior do que clareza neutra.
+Copy must use the product's language. Generic whimsy is worse than neutral clarity.
 
-## Proteja a experiência
+## Protect the experience
 
-O encanto não deve:
+Delight must not:
 
-- atrasar, bloquear ou obscurecer a tarefa principal;
-- sobrescrever convenções da plataforma ou acessibilidade;
-- adicionar afirmações factuais não pedidas;
-- tocar som sem consentimento nem ignorar configurações de mudo;
-- tornar-se obrigatório, impossível de pular ou cansativo na repetição;
-- adicionar uma dependência ou custo de asset desproporcional ao momento.
+- delay, block, or obscure the primary task;
+- override platform conventions or accessibility;
+- add unrequested factual claims;
+- play sound without consent or ignore mute settings;
+- become mandatory, unskippable, or exhausting on repeat;
+- add a dependency or asset cost disproportionate to the moment.
 
-Para motion autoral, carregue [animate.md](animate.md). Respeite leitores de tela, uso por teclado, toque, localização e contexto cultural. Loops não essenciais param quando ficam ocultos. Mantenha a intensidade da celebração proporcional à frequência e à consequência.
+For authored motion, load [animate.md](animate.md). Respect screen readers, keyboard use, touch, localization, and cultural context. Nonessential loops stop when hidden. Make celebration intensity proportional to frequency and consequence.
 
-## Verificar
+## Verify
 
-- O momento é específico o bastante para que um produto vizinho não consiga usá-lo igual.
-- Melhora compreensão, confiança, motivação ou recuperação emocional.
-- A interface continua rápida e óbvia sem o floreio.
-- A repetição não transforma charme em atrito.
-- Caminhos no mudo, teclado, toque e localizados funcionam.
-- O resultado parece parte do mundo escolhido, não um tratamento genérico de “delight”.
+- The moment is specific enough that a neighboring product could not use it unchanged.
+- It improves comprehension, confidence, motivation, or emotional recovery.
+- The interface remains fast and obvious without the flourish.
+- Repetition does not turn charm into friction.
+- Muted, keyboard, touch, and localized paths work.
+- The result feels like the selected world, not a generic “delight” treatment.
 
-Quando a personalidade parecer merecida, passe para `/design polish` para a passada final.
+When the personality feels earned, hand off to `/design polish` for the final pass.

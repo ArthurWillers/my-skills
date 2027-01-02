@@ -1,110 +1,100 @@
-A tipografia carrega informação, hierarquia e voz. Melhore-a dentro do mundo visual estabelecido; não substitua a identidade a menos que o usuário tenha pedido.
+Typography carries information, hierarchy, and voice. Improve it inside the established visual world; do not replace the identity unless the user asked to.
 
 ---
 
-## Modo do visitante
+## Visitor mode
 
-- **Persuade + Experience:** a tipografia display pode carregar a voz. Use contraste decisivo e escala responsiva quando a composição se beneficiar.
-- **Operate + Read:** estabilidade, escaneabilidade e largura de linha vêm primeiro. Uma única família bem ajustada e uma escala fixa de papéis costumam ser a escolha certa.
-- **Nativo:** siga [ios.md](ios.md) ou [android.md](android.md), incluindo escala da plataforma e comportamento de acessibilidade.
+- **Persuade + Experience:** display type may carry the voice. Use decisive contrast and responsive scale when the composition benefits.
+- **Operate + Read:** stability, scanability, and measure come first. A single well-tuned family and fixed role scale are often right.
+- **Native:** follow [ios.md](ios.md) or [android.md](android.md), including platform scaling and accessibility behavior.
 
-Se a troca de tipografia criar uma identidade nova, passe por [new-work.md](new-work.md) e atualize o `DESIGN.md`. Caso contrário, preserve as famílias confirmadas e melhore o uso delas.
+If typography replacement would create a new identity, route through [new-work.md](new-work.md) and update DESIGN.md. Otherwise preserve confirmed families and improve their use.
 
-## Duas avaliações isoladas
+## Two isolated assessments
 
-Quando houver ferramenta de subagente disponível e permitida, rode estas duas de forma independente; caso contrário, rode você mesmo nesta ordem. Não deixe achados do detector ancorarem a avaliação de design.
+When a sub-agent tool is available and permitted, run these independently; otherwise run them yourself in this order. Do not let detector findings anchor the design assessment.
 
-1. **Avaliação tipográfica:** inspecione páginas e estilos representativos. Responda cada pergunta abaixo com arquivo, seletor ou valor computado:
-   - **Autoridade e encaixe:** Quais famílias, pesos e papéis estão estabelecidos? Eles servem ao produto e ao mundo escolhido, ou são padrões não examinados? Toda família presente é necessária?
-   - **Hierarquia:** Dá para distinguir de relance título, corpo, rótulo, metadado e dado? Tamanhos ou pesos vizinhos estão próximos demais para cumprir funções diferentes?
-   - **Escala e consistência:** Existe uma escala deliberada de papéis, ou uma coleção de valores arbitrários? Papéis repetidos permanecem idênticos entre telas e estados?
-   - **Leitura:** O texto corrido fica dentro de uma medida confortável de 45–75 caracteres? Entrelinha, ritmo de parágrafo, contraste e tracking estão ajustados para a fonte, largura, idioma e superfície reais?
-   - **Estresse:** O que acontece com títulos longos, expansão de localização, zoom, containers estreitos, pesos ausentes e fallback de fonte?
-   - **Entrega:** Só os assets realmente usados estão sendo carregados? As métricas de fallback, estratégia de carregamento e configurações de variable font evitam texto invisível e reflow disruptivo?
-2. **Varredura mecânica:** rode:
+1. **Typographic assessment:** inspect representative pages and styles. Answer every question below with a file, selector, or computed value:
+   - **Authority and fit:** Which faces, weights, and roles are established? Do they fit the product and selected world, or are they unexamined defaults? Is every family necessary?
+   - **Hierarchy:** Can heading, body, label, metadata, and data roles be distinguished at a glance? Are adjacent sizes or weights too close to carry different jobs?
+   - **Scale and consistency:** Is there a deliberate role scale, or a collection of arbitrary values? Do repeated roles stay identical across screens and states?
+   - **Reading:** Does body copy stay within a comfortable 45–75 character measure? Are line height, paragraph rhythm, contrast, and tracking tuned to the actual face, width, language, and surface?
+   - **Stress:** What happens with long headings, localization expansion, zoom, narrow containers, missing weights, and font fallback?
+   - **Delivery:** Are only used assets loaded? Do fallback metrics, loading strategy, and variable-font settings avoid invisible text and disruptive reflow?
+2. **Mechanical scan:** run:
 
 ```bash
 scripts/design detect --json --scope type [target files or dirs, each single-quoted]
 ```
 
-Inspecione também valores dinâmicos ou arbitrários de fonte que o detector não consegue interpretar. Sintetize as duas avaliações antes de editar, registrando o que cada uma pegou sozinha. Uma varredura limpa é piso, não prova de boa tipografia.
+Also inspect dynamic or arbitrary font values the detector cannot interpret. Synthesize both assessments before editing, noting what each caught alone. A clean scan is a floor, not proof of good typography.
 
-## Defina o sistema
+## Set the system
 
-Antes de editar, declare:
+Before editing, state:
 
-- os papéis de que a interface precisa;
-- o contraste pretendido entre esses papéis;
-- a medida de leitura e a densidade;
-- quais famílias e pesos existentes têm autoridade;
-- quaisquer restrições de performance, localização ou acessibilidade.
+- the roles the interface needs;
+- the intended contrast between those roles;
+- the reading measure and density;
+- which existing faces and weights are authoritative;
+- any performance, localization, or accessibility constraints.
 
-Use o menor número de papéis e famílias que torne a hierarquia inconfundível. Combine tamanho, peso, espaço e tom de forma deliberada em vez de jogar todo o trabalho só no tamanho. Nomes de papéis e tokens devem descrever propósito, não valores.
+Use the fewest roles and families that make the hierarchy unmistakable. Combine size, weight, space, and tone deliberately instead of asking size alone to do all the work. Role names and tokens should describe purpose rather than values.
 
-## Aplique
+## Apply
 
-- Mantenha o texto corrido confortavelmente legível e com suporte a zoom. Use 1rem / 16px como piso comum de corpo na web, salvo quando um papel denso, convenção da plataforma ou preferência do usuário justificar diferente.
-- Mantenha prosa na faixa de 45–75ch. Ajuste a entrelinha de modo inverso à medida: linhas mais largas geralmente pedem mais leading.
-- Compense texto claro em fundos escuros nos três eixos perceptuais: um pouco mais de entrelinha, um toque a mais de tracking e um degrau a mais de peso quando a fonte pedir.
-- Ajuste a entrelinha à fonte, largura, idioma e contraste, não a uma proporção universal.
-- Mantenha papéis repetidos consistentes entre telas e estados.
-- Use recursos numéricos, tabulares, de código e de rótulo quando o conteúdo se beneficiar.
-- Carregue apenas os assets e pesos de fonte usados. Forneça fallbacks compatíveis em métrica e evite bloquear o texto.
-- Deixe a tipografia display de marketing responder ao espaço disponível quando útil; mantenha superfícies densas de produto e leitura espacialmente previsíveis.
-- Preserve o zoom do navegador, ajustes de fonte do usuário, Dynamic Type e escala de texto da plataforma.
-- Use espaçamento entre parágrafos ou recuo de primeira linha como ritmo principal de parágrafo; combinar os dois costuma marcar a fronteira em dobro.
+- Keep body copy comfortably readable and zoomable. Use 1rem / 16px as the ordinary web body floor unless a dense role, platform convention, or user setting justifies otherwise.
+- Keep prose in the 45–75ch range. Tune line height inversely with measure: wider lines generally need more leading.
+- Compensate light text on dark surfaces on all three perceptual axes: slightly more line height, a touch more tracking, and one step more weight when the face needs it.
+- Tune line height to the face, width, language, and contrast, not a universal ratio.
+- Keep repeated roles consistent across screens and states.
+- Use numeric, tabular, code, and label features when their content benefits.
+- **Inter legibility OpenType features (when using Inter):** enable `"cv05"` (lowercase `l` with tail) and `"ss01"`/`"ss03"` (disambiguated digits & rounded/distinct glyphs) — plus `"zero"` (slashed zero) in codes/IDs/data tables — so `I`, `l`, `1`, and `O`, `0` stay unmistakable at UI sizes:
+  ```css
+  font-feature-settings: "cv05" 1, "ss01" 1, "ss03" 1;
+  ```
+- Load only used font assets and weights. Provide metric-compatible fallbacks and avoid blocking text.
+- Let marketing display type respond to available space when useful; keep dense product and reading surfaces spatially predictable.
+- Preserve browser zoom, user font settings, Dynamic Type, and platform text scaling.
+- Use paragraph spacing or first-line indentation as the primary paragraph rhythm; combining both usually double-marks the boundary.
 
-Não torne a tipografia decorativa às custas da compreensão, nem introduza uma segunda família sem um papel claro que só ela consiga cumprir.
+Do not make type decorative at the expense of comprehension, or introduce a second family without a clear role it alone can perform.
 
-## Inter
+## Line breaks
 
-Projetos que usam **Inter** ativam por padrão o conjunto completo de legibilidade:
+After Matthew Butterick's *Practical Typography*, paraphrased; where his numbers differ from these, these stand.
 
-```css
-font-feature-settings: "cv01", "cv02", "cv03", "cv04", "cv05", "cv08", "cv09", "zero";
-```
+- Set `text-wrap: balance` on headings and short centered blocks, and `text-wrap: pretty` on body copy. Both are progressive: a browser that ignores them keeps its default wrap.
+- `pretty` pulls a word down beside a lone last word. It does not fill the last line, and a two-word tail is fine.
+- In a column too narrow for either to help, edit the copy or widen the column.
+- Break a heading by hand only between phrases, and check the break at every width the heading renders at. A hard break that lands mid-line on a phone is worse than the default wrap.
+- An uneven break can carry meaning: a headline that lands on one word for weight, a poster line, a pull quote. Make it deliberate with a hard break or a wrap set on that element, and keep it rare. The detector's `straggler` and `unbalanced-heading` findings are advisory for this reason; say which breaks are intended.
 
-- **Motivo:** na Inter padrão, `"AI"` e `"Al"` são idênticos, `6`/`9`/`3` pequenos confundem com `8` e `0` confunde com `O`.
-- **O que cada um resolve:** `cv08` (`I` com serifas), `cv05` (`l` com cauda), `zero` (`0` cortado), `cv01` (`1` com base), `cv02` (`4` aberto), `cv03` (`6` aberto), `cv04` (`9` aberto), `cv09` (`3` de topo reto).
-- **Não ativar por padrão:** `cv06`, `cv10`, `cv11`, `cv12`, `cv13`, `ss03`, `ss07` (preferência estética que altera o caráter da fonte).
-- **Entrega:** prefira a fonte **completa self-hosted** (OFL), não o subset do Google Fonts (que vem sem os glifos `cv*`).
-- **Combinação:** some em usos existentes de `font-feature-settings` (não sobrescreva) e mantenha `font-variant-numeric: tabular-nums` separado.
+## Optical alignment
 
-## Quebras de linha
+- Put `text-box: trim-both cap alphabetic` on the label element, not the flex container. On an `inline-flex` button the text is an anonymous flex item, and trim on the button never reaches it. Wrap the label in a `<span>` with `display: block` and trim that.
+- For a trimmed label's fallback face, set `size-adjust` in the fallback `@font-face` to the web font's cap height over the fallback's, both per em. `ascent-override`, `descent-override` and `line-gap-override` change only what trim removes.
+- Judge the rendered component: centered caps are not a centered word. Most of a mixed-case label sits in the x-height, whose center is below the cap center, so a trimmed label can still look low. Check real labels at every size the control ships.
 
-Adaptado de *Practical Typography*, de Matthew Butterick; onde os números dele diferirem destes, valem estes.
+## Verify
 
-- Defina `text-wrap: balance` em títulos e blocos curtos centralizados, e `text-wrap: pretty` no corpo de texto. Ambos são progressivos: um navegador que os ignore mantém a quebra padrão.
-- `pretty` puxa uma palavra para baixo ao lado de uma última palavra solitária. Ele não preenche a última linha, e um final de duas palavras está ótimo.
-- Em uma coluna estreita demais para qualquer um dos dois ajudar, edite o texto ou alargue a coluna.
-- Quebre um título manualmente apenas entre sintagmas/frases, e cheque a quebra em todas as larguras em que o título renderiza. Uma quebra forçada que cai no meio da linha no celular é pior do que a quebra padrão.
-- Uma quebra irregular pode carregar sentido: uma manchete que aterrissa em uma palavra para ganhar peso, uma linha de pôster, uma citação destacada. Torne-a deliberada com quebra manual ou regra de wrap naquele elemento, e use raramente. Os achados `straggler` e `unbalanced-heading` do detector são consultivos por esse motivo; diga quais quebras são intencionais.
+- Primary, secondary, body, and metadata roles are recognizable without reading the copy.
+- Long text remains comfortable across relevant widths and languages.
+- The typography belongs to the product and its established world.
+- Loading does not create disruptive reflow or invisible text.
+- Zoom, text scaling, focus, contrast, and reduced viewport paths remain usable.
+- The final mechanical scan has no unexplained findings.
 
-## Alinhamento óptico
+Answer each item with rendered or source evidence, then rerun the scan. Do not substitute a bare “yes” for verification.
 
-- Coloque `text-box: trim-both cap alphabetic` no elemento do rótulo, não no container flex. Em um botão `inline-flex`, o texto é um item flex anônimo, e o trim no botão nunca chega até ele. Envolva o rótulo em um `<span>` com `display: block` e aplique o trim nele.
-- Para a fonte fallback de um rótulo com trim, defina `size-adjust` no `@font-face` de fallback como a altura de maiúsculas (cap height) da web font dividida pela da fallback, ambas por em. `ascent-override`, `descent-override` e `line-gap-override` alteram apenas o que o trim remove.
-- Julgue o componente renderizado: maiúsculas centralizadas não equivalem a uma palavra centralizada. A maior parte de um rótulo em caixa mista fica na altura de x (x-height), cujo centro está abaixo do centro das maiúsculas, então um rótulo com trim ainda pode parecer baixo. Verifique rótulos reais em todos os tamanhos em que o controle vai a produção.
+When the hierarchy holds, hand off to `/design polish`.
 
-## Verifique
+## Live-mode signature params
 
-- Papéis primário, secundário, corpo e metadado são reconhecíveis sem ler o texto.
-- Textos longos continuam confortáveis nas larguras e idiomas relevantes.
-- A tipografia pertence ao produto e ao mundo estabelecido.
-- O carregamento não cria reflow disruptivo nem texto invisível.
-- Zoom, escala de texto, foco, contraste e caminhos em viewport reduzido continuam utilizáveis.
-- A varredura mecânica final não tem achados sem explicação.
-
-Responda cada item com evidência renderizada ou de código-fonte e rode a varredura de novo. Não troque verificação por um simples "sim".
-
-Quando a hierarquia se sustentar, encaminhe para `/design polish`.
-
-## Parâmetros assinatura do modo live
-
-Cada variante declara um parâmetro grosso `scale` e constrói sua escala tipográfica em cima de `var(--p-scale, 1)`.
+Every variant declares a coarse `scale` parameter and authors its type ramp against `var(--p-scale, 1)`.
 
 ```json
 {"id":"scale","kind":"range","min":0.85,"max":1.3,"step":0.05,"default":1,"label":"Scale"}
 ```
 
-Adicione no máximo um parâmetro de pareamento ou peso quando representar uma escolha real do sistema. Siga o contrato de parâmetros de [live.md](live.md).
+Add at most one pairing or weight parameter when it represents a real system choice. Follow [live.md](live.md)'s parameter contract.

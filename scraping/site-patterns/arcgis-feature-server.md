@@ -1,30 +1,30 @@
 # ArcGIS REST — FeatureServer / MapServer
 
-A ArcGIS REST API da Esri é o endpoint GIS mais comum da internet pública — portais governamentais de dados abertos, concessionárias, cadastros imobiliários, dashboards de segurança pública e praticamente qualquer mapa "Leaflet/MapboxGL com divisas administrativas" que você já viu. Se o alvo tem uma interface de mapa alimentada por um host `*.arcgis.com` ou um caminho self-hosted `/arcgis/rest/...`, você quase certamente não precisa de navegador nem de parser — existe uma API JSON documentada por trás.
+Esri's ArcGIS REST API is the single most common GIS endpoint on the public internet — government open-data portals, utilities, cadastres, public-safety dashboards, and any "Leaflet/MapboxGL with administrative boundaries" map you've ever seen. If your target has a map UI sourced from a `*.arcgis.com` host or a self-hosted `/arcgis/rest/...` path, you almost certainly don't need a browser or a parser — there's a documented JSON API behind it.
 
-## Quando você vir isso
+## When you see this
 
-- URL contém `/arcgis/rest/services/<FOLDER>/<SERVICE>/{FeatureServer,MapServer}/<LAYER_INDEX>/query`
-- Host é `services<N>.arcgis.com` (tenants do ArcGIS Online), `<org>.maps.arcgis.com`, ou um reverse-proxy self-hosted `*/arcgis/rest/...`
-- Resposta é JSON com `{features: [{attributes: {...}, geometry: {...}}], exceededTransferLimit: bool}`
-- Endpoint de metadados da camada `<service>/<layer_index>?f=json` retorna `{fields: [...], maxRecordCount: 1000, supportsPagination: true, ...}`
+- URL contains `/arcgis/rest/services/<FOLDER>/<SERVICE>/{FeatureServer,MapServer}/<LAYER_INDEX>/query`
+- Host is `services<N>.arcgis.com` (ArcGIS Online tenants), `<org>.maps.arcgis.com`, or a self-hosted `*/arcgis/rest/...` reverse-proxy
+- Response is JSON with `{features: [{attributes: {...}, geometry: {...}}], exceededTransferLimit: bool}`
+- Layer metadata endpoint `<service>/<layer_index>?f=json` returns `{fields: [...], maxRecordCount: 1000, supportsPagination: true, ...}`
 
-## Como funciona
+## How it works
 
-O ArcGIS expõe cada camada como uma coleção consultável de features. Uma query é um GET (ou POST) para `/<layer>/query` com uma cláusula `where` parecida com SQL, mais parâmetros opcionais espaciais e de pagination. O servidor retorna JSON ou GeoJSON; serviços públicos não exigem autenticação.
+ArcGIS exposes each layer as a queryable feature collection. A query is a GET (or POST) to `/<layer>/query` with a SQL-like `where` clause plus optional spatial and pagination params. The server returns JSON or GeoJSON; no auth needed for public services.
 
-Os quatro parâmetros de query que cobrem 95% do trabalho de scraping:
+The four query params that cover 95% of scraping work:
 
-| Parâmetro | Finalidade |
+| Param | Purpose |
 |---|---|
-| `where` | Filtro estilo SQL, ex.: `where=1=1` (tudo), `where=CATEGORY='Example'`, `where=DateField>=date'2024-01-01'` (nomes de campos e valores são ilustrativos; inspecione os metadados da camada) |
-| `outFields` | Lista separada por vírgulas dos campos a retornar, ou `*` para tudo |
+| `where` | SQL-like filter, e.g. `where=1=1` (all), `where=CATEGORY='Example'`, `where=DateField>=date'2024-01-01'` (field names and values are illustrative; inspect layer metadata) |
+| `outFields` | Comma-separated list of fields to return, or `*` for everything |
 | `resultOffset` / `resultRecordCount` | Pagination |
-| `f` | Formato de saída: `json` (Esri JSON), `geojson` (RFC 7946), `pjson` (formatado), `html` (navegador) |
+| `f` | Output format: `json` (Esri JSON), `geojson` (RFC 7946), `pjson` (pretty), `html` (browser) |
 
-Datas em `attributes.*` vêm como **milissegundos epoch** (inteiros), não strings ISO — divida por 1000 e converta.
+Dates in `attributes.*` come back as **epoch milliseconds** (integers), not ISO strings — divide by 1000 and convert.
 
-## Padrão — scrape completo de camada
+## Pattern — full layer scrape
 
 ```python
 import httpx
@@ -68,11 +68,11 @@ def iter_features(client: httpx.Client, page_size: int = 1000):
         offset += page_size
 ```
 
-O fluxo **contar-e-depois-paginar** permite prever o tempo de execução e detectar scrapes parciais — chame `returnCountOnly=true` primeiro.
+The **count-then-paginate** workflow lets you predict run time and detect partial scrapes — call `returnCountOnly=true` first.
 
-## Filtragem espacial (quando precisar)
+## Spatial filtering (when you need it)
 
-O ArcGIS também aceita filtros geométricos — útil quando a camada tem milhões de features, mas você só quer uma região:
+ArcGIS also accepts geometric filters — useful when the layer has millions of features but you only want a region:
 
 ```python
 params = {
@@ -86,31 +86,31 @@ params = {
 }
 ```
 
-Outros tipos de geometria aceitos: `esriGeometryPoint`, `esriGeometryPolyline`, `esriGeometryPolygon`. `wkid: 4326` é lat/lon simples (WGS84).
+Other accepted geometry types: `esriGeometryPoint`, `esriGeometryPolyline`, `esriGeometryPolygon`. `wkid: 4326` is plain lat/lon (WGS84).
 
-## Descoberta de serviços
+## Service discovery
 
-Quando você tem um host, mas não sabe o caminho da camada:
+When you have a host but don't know the layer path:
 
-- `<host>/arcgis/rest/services?f=json` — lista de pastas e serviços na raiz
-- `<host>/arcgis/rest/services/<FOLDER>?f=json` — serviços dentro de uma pasta
-- `<host>/arcgis/rest/services/<SERVICE>/FeatureServer?f=json` — camadas dentro de um serviço (cada uma tem um índice inteiro)
+- `<host>/arcgis/rest/services?f=json` — list of folders and root services
+- `<host>/arcgis/rest/services/<FOLDER>?f=json` — services in a folder
+- `<host>/arcgis/rest/services/<SERVICE>/FeatureServer?f=json` — layers in a service (each has an integer index)
 
-Rastreie o diretório uma vez, salve um snapshot dos schemas de campos e monte o scrape apontando para os índices específicos das camadas.
+Crawl the directory once, snapshot the field schemas, then build your scrape against specific layer indices.
 
-## Pegadinhas
+## Gotchas
 
-- **`exceededTransferLimit: true`** na resposta significa que o servidor truncou o resultado. Você recebeu *algumas* features, mas não todas — continue paginando com `resultOffset`. Se `supportsPagination: false` nos metadados da camada, a única saída é dividir a cláusula `where` em fatias menores (ex.: por intervalo de datas ou faixas de `OBJECTID`).
-- **`maxRecordCount` é imposto pelo servidor** (tipicamente 1000 ou 2000). Pedir `resultRecordCount=5000` limita silenciosamente ao máximo do servidor — sem erro, apenas menos linhas do que você pediu. Sempre leia os metadados da camada primeiro.
-- **`returnGeometry=true` sai caro.** As respostas incham de 10 a 100x quando a geometria é incluída. Deixe `false`, a menos que você realmente precise do formato espacial.
-- **Datas são em milissegundos epoch**, não segundos e não ISO. Use `datetime.fromtimestamp(value / 1000, tz=timezone.utc)`. Datas nulas podem vir como `0`, `-1` ou `null` real, dependendo da camada.
-- **O case dos nomes de campos varia.** Algumas camadas usam `OBJECTID`, outras `objectid`, `Objectid`, `OID_`. Leia os metadados; não deixe fixo no código.
-- **`where=1=1` pode ser rejeitado** em alguns serviços com validadores de query restritivos. Tente `where=OBJECTID>0` como alternativa.
-- **Instâncias self-hosted atrás do ArcGIS Server (vs ArcGIS Online)** podem exigir um token de autenticação via `/arcgis/tokens/generateToken` mesmo para dados "públicos". Se você receber `{"error": {"code": 499}}`, o motivo é esse.
-- **`f=geojson` não tem suporte universal** — instalações mais antigas do ArcGIS Server só emitem Esri JSON. Os dois são conversíveis, mas não idênticos (`attributes` do Esri JSON vira `properties` no GeoJSON; a codificação da geometria difere).
+- **`exceededTransferLimit: true`** in the response means the server truncated your result. You got *some* features but not all — must paginate further with `resultOffset`. If `supportsPagination: false` on the layer metadata, the only way around it is to split the `where` clause into smaller buckets (e.g. by date range or `OBJECTID` ranges).
+- **`maxRecordCount` is server-imposed** (typically 1000 or 2000). Asking for `resultRecordCount=5000` silently caps at the server max — no error, just fewer rows than you asked for. Always read the layer metadata first.
+- **`returnGeometry=true` is expensive.** Responses balloon 10–100x when geometry is included. Set `false` unless you actually need the shape.
+- **Dates are epoch milliseconds**, not seconds and not ISO. `datetime.fromtimestamp(value / 1000, tz=timezone.utc)`. Null dates may come back as `0`, `-1`, or actual `null` depending on the layer.
+- **Field name case varies.** Some layers use `OBJECTID`, others `objectid`, `Objectid`, `OID_`. Read the metadata; don't hardcode.
+- **`where=1=1` may be rejected** on some services with strict query validators. Try `where=OBJECTID>0` as a fallback.
+- **Self-hosted instances behind ArcGIS Server (vs ArcGIS Online)** may require an auth token via `/arcgis/tokens/generateToken` even for "public" data. If you get `{"error": {"code": 499}}`, that's why.
+- **`f=geojson` is not universally supported** — older ArcGIS Server installs only emit Esri JSON. The two are convertible but not identical (Esri JSON's `attributes` becomes GeoJSON's `properties`; the geometry encoding differs).
 
-## Relacionados
+## Related
 
-- `geojson-bbox-map-portal.md` — portais de mapa não-Esri que parecem semelhantes à primeira vista, mas falam um protocolo customizado
-- `../discovery/devtools-workflow.md` — encontrar a URL do FeatureServer quando apenas a interface do mapa está visível
-- `../parsing/document-extraction.md` — quando o ArcGIS apenas hospeda uma camada com URLs de PDFs/documentos (comum para anexos de documentos)
+- `geojson-bbox-map-portal.md` — non-Esri map portals that look superficially similar but speak a custom protocol
+- `../discovery/devtools-workflow.md` — finding the FeatureServer URL when only the map UI is visible
+- `../parsing/document-extraction.md` — when ArcGIS just hosts a layer of PDF/document URLs (common for document attachments)

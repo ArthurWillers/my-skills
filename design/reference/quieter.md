@@ -1,99 +1,99 @@
-Design contido é mais difícil do que design arrojado. Sutileza exige precisão. Reduza a intensidade visual em designs gritantes, agressivos ou hiperestimulantes sem perder personalidade nem deixar o resultado genérico.
+Quiet design is harder than bold design. Subtlety needs precision. Reduce visual intensity in designs that are too loud, aggressive, or overstimulating without losing personality or making the result generic.
 
 ---
 
-## Modo do visitante
+## Visitor mode
 
-Persuade + Experience: "mais contido" significa paleta mais comedida, mais espaço em branco, mais respiro tipográfico. O drama é reduzido, não eliminado; o ponto de vista continua intacto.
+Persuade + Experience: "quieter" means more restrained palette, more whitespace, more typographic air. Drama is reduced, not eliminated; the POV stays intact.
 
-Operate + Read: "mais contido" significa reduzir ruído visual. Menos acentos de fundo, cards mais planos, menos cor, menos movimento. A ferramenta deve desaparecer ainda mais diante da tarefa.
+Operate + Read: "quieter" means reducing visual noise. Fewer background accents, flatter cards, less color, less motion. The tool should disappear more completely into the task.
 
 ---
 
-## Avalie o estado atual
+## Assess Current State
 
-Analise o que faz o design parecer intenso demais:
+Analyze what makes the design feel too intense:
 
-1. **Identifique as fontes de intensidade**:
-   - **Saturação de cor**: Cores excessivamente vibrantes ou saturadas
-   - **Extremos de contraste**: Justaposições de alto contraste em excesso
-   - **Peso visual**: Elementos pesados e em negrito demais competindo entre si
-   - **Excesso de animação**: Movimento demais ou efeitos dramáticos demais
-   - **Complexidade**: Elementos visuais, padrões ou decorações em excesso
-   - **Escala**: Tudo grande e chamativo, sem hierarquia
+1. **Identify intensity sources**:
+   - **Color saturation**: Overly bright or saturated colors
+   - **Contrast extremes**: Too much high-contrast juxtaposition
+   - **Visual weight**: Too many bold, heavy elements competing
+   - **Animation excess**: Too much motion or overly dramatic effects
+   - **Complexity**: Too many visual elements, patterns, or decorations
+   - **Scale**: Everything is large and loud with no hierarchy
 
-2. **Entenda o contexto**:
-   - Qual é o objetivo? (Marketing vs ferramenta vs experiência de leitura)
-   - Quem é o público? (Alguns contextos pedem energia)
-   - O que está funcionando? (Não jogue fora boas ideias)
-   - Qual é a mensagem central? (Preserve o que importa)
+2. **Understand the context**:
+   - What's the purpose? (Marketing vs tool vs reading experience)
+   - Who's the audience? (Some contexts need energy)
+   - What's working? (Don't throw away good ideas)
+   - What's the core message? (Preserve what matters)
 
-Se algum desses pontos não estiver claro no código, não chute. Pergunte diretamente ao usuário antes de assumir.
+If any of these are unclear from the codebase, do not guess. Ask the user directly before guessing.
 
-"Mais contido" significa refinado e confortável aos olhos, não genérico. Contenção genérica tem cara de texto cinza no branco, uma fonte sans em peso uniforme e um grid de cards idênticos; contenção ainda precisa de ponto de vista.
+"Quieter" means refined and easier on the eyes, not generic. Generic quiet looks like gray text on white, one sans at a uniform weight, and a grid of identical cards; restraint still needs a point of view.
 
-## Planeje o refinamento
+## Plan Refinement
 
-Crie uma estratégia para reduzir a intensidade mantendo o impacto:
+Create a strategy to reduce intensity while maintaining impact:
 
-- **Abordagem de cor**: Dessaturar ou migrar para tons mais comedidos?
-- **Abordagem de hierarquia**: Quais elementos devem continuar marcantes (bem poucos) e quais devem recuar?
-- **Abordagem de simplificação**: O que pode ser removido por completo?
-- **Abordagem de sofisticação**: Como sinalizar qualidade por meio da contenção?
+- **Color approach**: Desaturate or shift to more restrained tones?
+- **Hierarchy approach**: Which elements should stay bold (very few), which should recede?
+- **Simplification approach**: What can be removed entirely?
+- **Sophistication approach**: How can we signal quality through restraint?
 
-Sutileza exige precisão. Contenção sem intenção desaba no genérico.
+Subtlety requires precision. Quiet without intent collapses to generic.
 
-## Refine o design
+## Refine the Design
 
-Reduza a intensidade sistematicamente nestas dimensões:
+Systematically reduce intensity across these dimensions:
 
-### Refinamento de cor
-- **Reduza a saturação**: Saia de cores 100% saturadas para 70-85% de saturação
-- **Suavize a paleta**: Substitua cores estridentes por tons fechados
-- **Reduza a variedade de cores**: Use menos cores com mais critério
-- **Domínio dos neutros**: Deixe os neutros fazerem mais trabalho e use cor como acento (regra dos 10%)
-- **Contrastes mais suaves**: Alto contraste só onde realmente importa
-- **Cinzas matizados**: Use cinzas com matiz quente ou frio em vez de cinza puro. Dá profundidade sem gritar
-- **Nunca cinza sobre cor**: Se houver texto cinza em fundo colorido, use um tom mais escuro dessa mesma cor; transparência prende o contraste ao que estiver atrás do texto
+### Color Refinement
+- **Reduce saturation**: Shift from fully saturated to 70-85% saturation
+- **Soften palette**: Replace bright colors with muted tones
+- **Reduce color variety**: Use fewer colors more thoughtfully
+- **Neutral dominance**: Let neutrals do more work, use color as accent (10% rule)
+- **Gentler contrasts**: High contrast only where it matters most
+- **Tinted grays**: Use warm or cool tinted grays instead of pure gray. Adds depth without loudness
+- **Never gray on color**: If you have gray text on a colored background, use a darker shade of that color instead; transparency ties contrast to whatever sits behind the text
 
-### Redução de peso visual
-- **Tipografia**: Reduza pesos de fonte (900 → 600, 700 → 500), diminua tamanhos onde fizer sentido
-- **Hierarquia pela sutileza**: Use peso, tamanho e espaço em vez de cor e negrito pesado
-- **Espaço em branco**: Aumente o respiro, reduza a densidade
-- **Bordas e linhas**: Reduza espessura, diminua opacidade ou remova por completo
+### Visual Weight Reduction
+- **Typography**: Reduce font weights (900 → 600, 700 → 500), decrease sizes where appropriate
+- **Hierarchy through subtlety**: Use weight, size, and space instead of color and boldness
+- **White space**: Increase breathing room, reduce density
+- **Borders & lines**: Reduce thickness, decrease opacity, or remove entirely
 
-### Simplificação
-- **Remova elementos decorativos**: Gradientes, sombras, padrões e texturas que não cumprem função
-- **Simplifique formas**: Reduza extremos de border-radius, simplifique formas customizadas
-- **Reduza camadas**: Achate a hierarquia visual onde for possível
-- **Limpe efeitos**: Reduza ou remova blurs, glows e múltiplas sombras
+### Simplification
+- **Remove decorative elements**: Gradients, shadows, patterns, textures that don't serve purpose
+- **Simplify shapes**: Reduce border radius extremes, simplify custom shapes
+- **Reduce layering**: Flatten visual hierarchy where possible
+- **Clean up effects**: Reduce or remove blur effects, glows, multiple shadows
 
-### Redução de movimento
-- **Reduza a intensidade das animações**: Distâncias mais curtas (10-20px em vez de 40px), easing mais suave
-- **Remova animações decorativas**: Mantenha movimento funcional, elimine floreios
-- **Microinterações sutis**: Substitua efeitos dramáticos por feedback discreto
-- **Easing refinado**: Use ease-out-quart para movimento suave e contido. Nunca bounce nem elastic
-- **Remova animações por completo** se não tiverem um propósito claro
+### Motion Reduction
+- **Reduce animation intensity**: Shorter distances (10-20px instead of 40px), gentler easing
+- **Remove decorative animations**: Keep functional motion, remove flourishes
+- **Subtle micro-interactions**: Replace dramatic effects with gentle feedback
+- **Refined easing**: Use ease-out-quart for smooth, understated motion. Never bounce or elastic
+- **Remove animations entirely** if they're not serving a clear purpose
 
-### Refinamento de composição
-- **Reduza saltos de escala**: Menor contraste entre tamanhos cria sensação mais calma
-- **Alinhe ao grid**: Traga elementos soltos de volta para um alinhamento sistemático
-- **Equilibre o espaçamento**: Troque variações extremas de espaçamento por um ritmo consistente
+### Composition Refinement
+- **Reduce scale jumps**: Smaller contrast between sizes creates calmer feeling
+- **Align to grid**: Bring rogue elements back into systematic alignment
+- **Even out spacing**: Replace extreme spacing variations with consistent rhythm
 
-**Evite**:
-- Deixar tudo do mesmo tamanho/peso (hierarquia continua importando)
-- Remover toda cor (contido ≠ escala de cinza)
-- Eliminar toda personalidade (mantenha caráter por meio do refinamento)
-- Sacrificar usabilidade pela estética (elementos funcionais ainda precisam de affordances claros)
-- Deixar tudo pequeno e leve (algumas âncoras continuam necessárias)
+**Avoid**:
+- Make everything the same size/weight (hierarchy still matters)
+- Remove all color (quiet ≠ grayscale)
+- Eliminate all personality (maintain character through refinement)
+- Sacrifice usability for aesthetics (functional elements still need clear affordances)
+- Make everything small and light (some anchors needed)
 
-## Verifique a qualidade
+## Verify Quality
 
-Garanta que o refinamento preserve a qualidade:
+Ensure refinement maintains quality:
 
-- **Continua funcional**: O usuário ainda conclui tarefas com facilidade?
-- **Continua distinto**: Tem caráter ou ficou genérico?
-- **Leitura melhor**: O texto ficou mais confortável para leitura prolongada?
-- **Contido, não ausente**: O ponto de vista sobrevive aos cortes?
+- **Still functional**: Can users still accomplish tasks easily?
+- **Still distinctive**: Does it have character, or is it generic now?
+- **Better reading**: Is text easier to read for extended periods?
+- **Restrained, not absent**: Does the POV survive the cuts?
 
-Quando o resultado estiver no ponto certo, encaminhe para `/design polish` para o passe final.
+When the result feels right, hand off to `/design polish` for the final pass.

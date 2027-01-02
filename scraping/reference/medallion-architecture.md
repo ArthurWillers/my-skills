@@ -1,27 +1,27 @@
-# Arquitetura medallion — bronze primeiro, silver por adesão
+# Medallion architecture — bronze first, silver opt-in
 
-O contrato de saída padrão da skill. Todo scrape cai primeiro em uma camada **bronze** (bruta). Limpeza, tipagem, deduplicação e visões analíticas (silver / gold) são etapas seguintes explícitas, nunca passos silenciosos.
+The skill's default output contract. Every scrape lands in a **bronze** (raw) layer first. Cleaning, typing, deduplication, and analytics views (silver / gold) are explicit follow-ups, never silent steps.
 
-## O que significam as três camadas
+## What the three layers mean
 
-| Camada | Conteúdo | Schema | Mutabilidade |
+| Layer | Contents | Schema | Mutability |
 |---|---|---|---|
-| **Bronze** (também chamada de bruta / raw) | Tudo o que a fonte retornou, persistido exatamente como veio — payload JSON completo, resposta HTML completa, linha CSV completa, blob PDF. Mais metadados mínimos de captura. | Uma linha por registro da fonte (ou um arquivo por página). Coluna JSON ampla / coluna blob para o payload. | Somente append (append-only); nunca editada in-place. |
-| **Silver** (também chamada de limpa / tipada) | Os dados de bronze, normalizados: datas parseadas, strings sem espaços extras, tipos convertidos, duplicatas mescladas, tabela opcional de rejeições para linhas malformadas. | Schema tipado e restrito desenhado para os dados, uma linha por registro lógico. | Recalculada a partir de bronze; pode ser reconstruída do zero. |
-| **Gold** (também chamada de analítica / serving) | Agregações, joins entre fontes, métricas derivadas, rollups de séries temporais, relatórios. | O que o consumidor precisar — tabelas fato/dimensão, materialized views, features desnormalizadas. | Recalculada a partir de silver. |
+| **Bronze** (a.k.a. raw) | Whatever the source returned, persisted as-is — full JSON payload, full HTML response, full CSV row, PDF blob. Plus minimal capture metadata. | One row per source record (or one file per page). Wide JSON column / blob column for the payload. | Append-only; never edited in-place. |
+| **Silver** (a.k.a. cleaned / typed) | The bronze data, normalized: dates parsed, strings trimmed, types coerced, duplicates merged, optional rejects table for malformed rows. | Tight typed schema designed for the data, one row per logical record. | Recomputed from bronze; can be rebuilt from scratch. |
+| **Gold** (a.k.a. analytics / serving) | Aggregations, joins across sources, derived metrics, time-series rollups, reports. | Whatever the consumer needs — fact/dim tables, materialized views, denormalized features. | Recomputed from silver. |
 
-As camadas formam um pipeline unidirecional: **bronze → silver → gold**. Cada camada downstream pode ser reconstruída a partir da camada anterior sem refazer o scraping.
+The layers form a one-way pipeline: **bronze → silver → gold**. Each downstream layer can be rebuilt from the layer above without re-scraping.
 
-## Por que bronze primeiro importa
+## Why bronze-first matters
 
-1. **Durabilidade como fonte da verdade.** O site que você está fazendo scraping hoje pode mudar amanhã — campos renomeados, layout reorganizado, fornecedor trocado. Bronze preserva o payload original para que você possa recalcular novos schemas silver depois sem precisar fazer scraping novamente.
-2. **Histórico de alterações.** Calcular o hash de cada linha bronze pelo conteúdo permite detectar quando um registro mudou (preço atualizado, disponibilidade alterada) — impossível se você guardasse apenas a versão limpa.
-3. **Falhas honestas.** Um bug no parser da camada silver não destrói dados; você corrige o parser e reexecuta silver a partir de bronze. Sem bronze, bugs de parser viram perda silenciosa de dados.
-4. **Incrementalidade barata.** Bronze faz upsert por chave natural + hash de conteúdo. Silver é reconstruída a partir dos deltas, não do conjunto inteiro.
+1. **Source-of-truth durability.** The site you're scraping today may change tomorrow — fields renamed, layout reflowed, vendor swapped. Bronze preserves the original payload so you can recompute new silver schemas later without re-scraping.
+2. **Change history.** Hashing each bronze row by content lets you detect when a record changed (price updated, availability changed) — impossible if you only kept the cleaned version.
+3. **Honest failures.** A parser bug in silver doesn't destroy data; you fix the parser and re-run silver from bronze. Without bronze, parser bugs are silent data loss.
+4. **Cheap incrementality.** Bronze upserts by natural key + content hash. Silver gets rebuilt from the deltas, not the full set.
 
-## Schema mínimo de bronze
+## Minimum bronze schema
 
-Para qualquer novo scrape, a tabela bronze deve ter pelo menos:
+For any new scrape, the bronze table should have at least:
 
 ```
 source            text       -- which scraper/source produced this row
@@ -31,42 +31,42 @@ content_hash      text       -- sha256 of the canonical-JSON payload
 payload           jsonb      -- the full raw response
 ```
 
-Chave natural: `(source, source_record_id, content_hash)` — o mesmo registro coletado duas vezes sem alterações é deduplicado; alterações geram uma nova linha (histórico de alterações).
+Natural key: `(source, source_record_id, content_hash)` — same record fetched twice with no changes deduplicates; changes produce a new row (change history).
 
-Para scrapes de páginas HTML, persista também o HTML original em `payload` — reparsear o mesmo HTML com um extrator corrigido é mais barato do que buscar a página novamente.
+For HTML-page scrapes, persist the original HTML in `payload` as well — re-parsing the same HTML with a fixed extractor is cheaper than re-fetching the page.
 
-## Quando propor silver ao usuário
+## When to propose silver to the user
 
-**Padrão: não proponha.** Bronze é o contrato. Silver é trabalho extra que o usuário precisa escolher explicitamente.
+**Default: don't.** Bronze is the contract. Silver is extra work the user must opt into.
 
-| Nível do usuário | Política de oferta de silver |
+| User level | Silver-prompting policy |
 |---|---|
-| Iniciante em scraping | **Nunca pergunte.** Entregue bronze no formato escolhido (CSV / JSON / Excel / banco de dados) e pare. Ele vai avisar se quiser algo além. |
-| Alguma experiência | **Ofereça uma vez, em uma linha**, depois que bronze for entregue e confirmado: *"Quer que eu limpe e tipe isso — parsear datas, deduplicar, remover linhas vazias?"* Se ele disser não, pare. |
-| Experiente | **Pergunte explicitamente** depois que bronze for confirmado: *"Bronze entregue. Quer silver (tipado/limpo) por cima? Ou gold (agregações, joins, métricas derivadas)?"* Revise o schema silver proposto antes de construir. |
+| New to scraping | **Never ask.** Deliver bronze in their chosen format (CSV / JSON / Excel / DB) and stop. They will tell you if they want more. |
+| Some experience | **Offer once, in one line**, after bronze is delivered and confirmed: *"Want me to clean & type this — parse dates, dedupe, drop empty rows?"* If they say no, stop. |
+| Experienced | **Ask explicitly** after bronze is confirmed: *"Bronze is in. Want silver (typed/cleaned) on top? Or gold (aggregations, joins, derived metrics)?"* Walk through proposed silver schema before building. |
 
-**Nunca transforme silenciosamente.** Se o usuário disser "me dê a lista de produtos em CSV", o CSV é bronze: todas as colunas que a fonte expôs, datas como strings, status com o valor bruto, sem campos derivados. Silver é opt-in.
+**Never silently transform.** If the user says "give me the product listings as CSV", the CSV is bronze: every column the source exposed, dates as strings, status as the raw value, no derived fields. Silver is opt-in.
 
-**Nunca proponha silver durante o intake inicial.** Faça bronze funcionar de ponta a ponta primeiro. Só depois de o usuário confirmar que bronze atende à necessidade dele é que silver vira assunto.
+**Never propose silver during initial intake.** Get bronze working end-to-end first. Only after the user has confirmed bronze meets their need does silver become a topic.
 
-## Por que não perguntamos sobre silver ao usuário iniciante
+## Why we don't ask the simple user about silver
 
-Quem faz scraping pela primeira vez pensa em uma única saída: a planilha no final. Perguntar "você gostaria de uma camada silver normalizada?" força a pessoa a avaliar um conceito que ela não domina. O comportamento certo é: construa bronze, entregue a planilha, deixe-a ver que funciona e deixe que peça o próximo passo. Se ela nunca pedir, bronze era o escopo certo.
+A first-time scraping user thinks of one output: the spreadsheet at the end. Asking them about "would you like a normalized silver layer" forces them to weigh a concept they don't have. The right behavior is: build bronze, hand them the spreadsheet, let them see it works, and let them ask for the next step. If they never ask, bronze was the right scope.
 
-## Como fica o "formato bronze" conforme a escolha de saída
+## What "bronze format" looks like by output choice
 
-| Saída que o usuário pediu | Forma bronze |
+| Output the user asked for | Bronze form |
 |---|---|
-| CSV | Uma linha por registro da fonte, colunas = tudo o que a fonte expõe (sem renomear), datas como strings. Adicione as colunas `fetched_at` e `source_url`. |
-| Excel (.xlsx) | Igual ao CSV. Uma aba por fonte ou por tipo de página. |
-| JSON | Array de objetos; um objeto por registro da fonte, chaves = as próprias chaves da fonte. Adicione um envelope de nível superior `meta: {fetched_at, source_url, source}`. |
-| Banco de dados | Uma tabela por fonte. Schema = o schema mínimo de bronze acima. Índice em `(source_record_id, content_hash)` para upsert. |
+| CSV | One row per source record, columns = whatever the source exposes (no renaming), dates as strings. Add `fetched_at` and `source_url` columns. |
+| Excel (.xlsx) | Same as CSV. One sheet per source or per page-type. |
+| JSON | Array of objects; one object per source record, keys = source's own keys. Add a top-level `meta: {fetched_at, source_url, source}` envelope. |
+| Database | Table per source. Schema = the minimum bronze schema above. Index on `(source_record_id, content_hash)` for upsert. |
 
-## Blob-bronze: bytes brutos em object storage + manifest sidecar
+## Blob-bronze: raw bytes on object storage + manifest sidecar
 
-O schema mínimo de bronze acima serve bem para fontes **em formato de linhas** (registros no Postgres). Para fontes de **arquivo/documento/dump de API** — downloads de XLSX/ZIP/PDF/NetCDF, ou uma resposta de API que você quer preservar byte a byte — o padrão durável é **bytes brutos em object storage (S3/GCS) com um manifest sidecar em JSON**, e não uma linha de banco de dados. Persista a resposta *exatamente como recebida* (sem decodificar, sem remodelar) para que silver possa ser reconstruída a partir dos bytes originais para sempre.
+The minimum bronze schema above suits **row-shaped** sources (records into Postgres). For **file/document/API-dump** sources — XLSX/ZIP/PDF/NetCDF downloads, or an API response you want byte-exact — the durable pattern is **raw bytes on object storage (S3/GCS) with a JSON manifest sidecar**, not a database row. Persist the response *exactly as received* (no decode, no reshape) so silver can be rebuilt against the original bytes forever.
 
-**Layout — snapshot datado + ponteiro `latest`, cada um com um sidecar `.meta.json`:**
+**Layout — dated snapshot + `latest` pointer, each with a `.meta.json` sidecar:**
 
 ```
 s3://<bucket>/<domain>/<slug>/raw/2026-07-02T14-03-01Z.xlsx        # immutable dated snapshot
@@ -75,19 +75,19 @@ s3://<bucket>/<domain>/<slug>/raw/latest.xlsx                      # pointer to 
 s3://<bucket>/<domain>/<slug>/raw/latest.meta.json
 ```
 
-Para execuções com vários arquivos (ex.: uma resposta por área × ano), grave uma **pasta de execução** com um manifest no nível da execução listando cada arquivo + seu tamanho + hash:
+For multi-file runs (e.g. one response per area × year), write a **run folder** with a run-level manifest listing every file + its size + hash:
 
 ```
 raw/2026-07-02T14-03-01Z/<area>-<year>.json   (many)
 raw/2026-07-02T14-03-01Z.meta.json            # {files:[{name, bytes, sha256}], stats:{...}}
 ```
 
-**Manifest sidecar** — a trilha de auditoria que torna bronze confiável:
+**Manifest sidecar** — the audit trail that makes bronze trustworthy:
 
 ```json
 {
   "source": "entsoe_spot", "upstream_url": "https://...",
-  "fetched_at": "2026-07-02T14-03-01Z", "sha256": "…", "bytes": 184320,
+  "fetched_at": "2026-07-02T14:03:01Z", "sha256": "…", "bytes": 184320,
   "content_type": "application/vnd.ms-excel",
   "run_id": "<orchestrator-run-id>",           // ties the artifact back to the flow run
   "schema": "entso_tyndp_v2024", "coverage": {"countries": ["DE","FR"], "years": [2024]},
@@ -95,14 +95,14 @@ raw/2026-07-02T14-03-01Z.meta.json            # {files:[{name, bytes, sha256}], 
 }
 ```
 
-**Idempotência endereçada por conteúdo.** Calcule o hash dos bytes brutos; se o hash coincidir com o último snapshot, a fonte não mudou — pule a gravação (ou grave apenas um ponteiro, não uma duplicata). Chaves endereçadas por conteúdo (`…/<stem>.<sha256[:16]>.<ext>`) nunca são sobrescritas, então reexecuções são seguras e o histórico fica preservado de graça.
+**Content-addressed idempotency.** Hash the raw bytes; if the hash matches the last snapshot, the source hasn't changed — skip the write (or write a pointer, not a duplicate). Content-addressed keys (`…/<stem>.<sha256[:16]>.<ext>`) are never overwritten, so re-runs are safe and history is preserved for free.
 
-**Emita também uma linha de metadados bronze** (um registro leve no banco, uma linha por execução de extração) junto com a gravação no S3 — isso torna as execuções consultáveis ("o que coletamos, quando, qual o tamanho, mudou?") sem precisar listar o bucket. Isso espelha o contrato medallion: os *bytes* são bronze; parseá-los em linhas tipadas é silver.
+**Also emit a bronze meta row** (a lightweight DB register, one row per extract run) alongside the S3 write — it makes runs queryable ("what did we fetch, when, how big, did it change?") without listing the bucket. This mirrors the medallion contract: the *bytes* are bronze; parsing them into typed rows is silver.
 
-## Relacionados
+## Related
 
-- `../site-patterns/templated-cms-schema-drift.md` — o problema de renomeação silenciosa contra o qual bronze protege
-- `../site-patterns/odata.md`, `../site-patterns/pxweb.md`, `../site-patterns/sdmx-jsonstat.md` — APIs estatísticas cujos joins código→rótulo pertencem à camada silver, não à coleta bruta
-- `../reliability/` — sincronização incremental, watermarks, extração reiniciável; todos assumem bronze como camada de persistência
-- `../reliability/idempotent-runs.md` — mecânica de pular antes de buscar baseada em hash de conteúdo
-- `common-patterns.md` — convenções mais amplas da skill (fallback de fixtures, fontes espelho)
+- `../site-patterns/templated-cms-schema-drift.md` — the silent renaming problem that bronze protects against
+- `../site-patterns/odata.md`, `../site-patterns/pxweb.md`, `../site-patterns/sdmx-jsonstat.md` — statistics APIs whose code→label joins belong in silver, not the raw pull
+- `../reliability/` — incremental sync, watermarks, restartable extraction; all assume bronze as the persistence layer
+- `../reliability/idempotent-runs.md` — content-hash skip-before-fetch mechanics
+- `common-patterns.md` — broader skill conventions (fixture-fallback, mirror sources)

@@ -1,12 +1,12 @@
-# Técnicas de Automação de Navegador
+# Browser Automation Techniques
 
-Padrões avançados de Playwright para extração de dados quando HTTP puro falha.
+Advanced Playwright patterns for data extraction when plain HTTP fails.
 
 ---
 
-## Técnica 1 — Network listener (capturar + replicar)
+## Technique 1 — Network listener (capture + replicate)
 
-A técnica mais poderosa: deixe o navegador fazer as chamadas reais à API, capture-as e depois replique com `requests`. Você roda o navegador uma vez e extrai as chamadas para o trabalho em massa.
+The most powerful technique: let the browser make the real API calls, capture them, then replicate with `requests`. You run the browser once, extract calls for bulk work.
 
 ```python
 from playwright.sync_api import sync_playwright, Response
@@ -78,9 +78,9 @@ for call in calls:
 
 ---
 
-## Técnica 2 — Request listener (capturar headers para replicação)
+## Technique 2 — Request listener (capture headers for replication)
 
-Quando você precisa replicar headers de autenticação ou ver a requisição completa, não apenas a resposta:
+When you need to replicate auth headers or see the full request, not just the response:
 
 ```python
 from playwright.sync_api import sync_playwright, Request
@@ -117,9 +117,9 @@ print(details[0]["headers"])
 
 ---
 
-## Técnica 3 — Injeção de requisições no navegador
+## Technique 3 — Browser request injection
 
-Use o contexto de `fetch` do navegador para fazer chamadas à API que exigem o estado de sessão do navegador (cookies, tokens embutidos no runtime JS):
+Use the browser's fetch context to make API calls that require the browser's session state (cookies, tokens embedded in JS runtime):
 
 ```python
 from playwright.sync_api import sync_playwright
@@ -159,15 +159,15 @@ data = inject_fetch_in_browser(
 )
 ```
 
-**Quando usar injeção vs. escuta (listening):**
-- **Escutar** → você quer ver o que o site chama naturalmente
-- **Injetar** → você conhece a URL da API, mas precisa dos cookies de sessão de um navegador ativo
+**When to use injection vs. listening:**
+- **Listen** → you want to see what the site calls naturally
+- **Inject** → you know the API URL but need the session cookies from a live browser
 
 ---
 
-## Técnica 4 — Iterar chamadas de API dentro da sessão do navegador
+## Technique 4 — Iterating API calls inside browser session
 
-Quando você precisa paginar ou chamar muitas URLs, mas precisa permanecer dentro da sessão do navegador (tokens embutidos em JS que não podem ser extraídos):
+When you need to paginate or call many URLs but must stay within the browser session (tokens embedded in JS that can't be extracted):
 
 ```python
 from playwright.sync_api import sync_playwright
@@ -209,9 +209,9 @@ data = batch_inject_fetches(
 
 ---
 
-## Técnica 5 — Interceptação de rotas (modificar requisições em trânsito)
+## Technique 5 — Route interception (modify requests in flight)
 
-O Playwright consegue interceptar requisições de saída e modificá-las — útil para adicionar headers que o site normalmente adiciona via JS:
+Playwright can intercept outgoing requests and modify them — useful for adding headers the site normally adds via JS:
 
 ```python
 from playwright.sync_api import sync_playwright
@@ -248,11 +248,11 @@ def fetch_with_modified_headers(url: str, extra_headers: dict) -> list[dict]:
 
 ---
 
-## Técnica 6 — Modo stealth (evitar detecção)
+## Technique 6 — Stealth mode (avoid detection)
 
-O Chromium headless tem sinais detectáveis (`navigator.webdriver`, plugins ausentes etc.), **mas o maior entregador em 2026 é o próprio protocolo de automação** — o Playwright padrão vaza o sinal `Runtime.enable` do CDP, então um Playwright "com stealth" ainda pode ser sinalizado *por ser Playwright*. Aplicar patches em propriedades do navigator (a abordagem antiga do `playwright-stealth`) não passa mais por anti-bots sérios.
+Headless Chromium has detectable signals (`navigator.webdriver`, missing plugins, etc.), **but the bigger tell in 2026 is the automation protocol itself** — vanilla Playwright leaks the CDP `Runtime.enable` signal, so a "stealthed" Playwright can still be flagged *because it's Playwright*. Patching navigator properties (the old `playwright-stealth` approach) no longer clears serious anti-bot.
 
-**Use um driver nativamente stealth em vez de aplicar patches no Playwright padrão:**
+**Use a stealth-native driver instead of patching vanilla Playwright:**
 
 ```python
 # Preferred for Cloudflare: patchright (Playwright fork, patches CDP leaks)
@@ -271,29 +271,29 @@ with Camoufox(headless=False, humanize=True, geoip=True) as browser:
     page.goto("https://datadome-protected-site.com")
 ```
 
-Todas as técnicas acima (network listener, interceptação de requisições/rotas, injeção) funcionam sem alterações no `patchright` e no `camoufox` — ambos são compatíveis com a API do Playwright. Guia completo de decisão (nodriver vs patchright vs camoufox, vazamento `Runtime.enable` do CDP, validação no CreepJS): **`../anti-bot/modern-stealth-browsers.md`**.
+Every technique above (network listener, request/route interception, injection) works unchanged under `patchright` and `camoufox` — they're Playwright-API-compatible. Full decision guide (nodriver vs patchright vs camoufox, CDP `Runtime.enable` leak, CreepJS validation): **`../anti-bot/modern-stealth-browsers.md`**.
 
-> Nota sobre legado: a API `stealth_sync(page)` do `playwright-stealth` foi substituída por uma classe `Stealth` nas versões recentes e está amplamente superada para alvos difíceis. O `undetected-chromedriver` agora é mantido como **`nodriver`**.
+> Legacy note: `playwright-stealth`'s `stealth_sync(page)` API was replaced by a `Stealth` class in recent versions and is largely superseded for hard targets. `undetected-chromedriver` is now maintained as **`nodriver`**.
 
 ---
 
-## Quando usar cada técnica
+## When to use each technique
 
-| Situação | Técnica |
+| Situation | Technique |
 |-----------|-----------|
-| Não sabe quais APIs o site chama | Listener (Técnica 1) |
-| Sabe a URL da API, precisa dos headers de autenticação | Request listener (Técnica 2) |
-| Sabe a URL da API, precisa da sessão do navegador | Injeção no navegador (Técnica 3) |
-| Precisa chamar muitas URLs na mesma sessão | Injeção em lote (Técnica 4) |
-| Precisa adicionar headers às requisições do navegador | Interceptação de rotas (Técnica 5) |
-| O site detecta headless | Modo stealth (Técnica 6) |
-| Todas as opções acima falham | Proxies + modo headful (não-headless) |
+| Don't know what APIs the site calls | Listener (Technique 1) |
+| Know the API URL, need auth headers | Request listener (Technique 2) |
+| Know the API URL, need browser session | Browser injection (Technique 3) |
+| Need to call many URLs in same session | Batch injection (Technique 4) |
+| Need to add headers to browser requests | Route interception (Technique 5) |
+| Site detects headless | Stealth mode (Technique 6) |
+| All above fail | Proxies + headful (non-headless) mode |
 
 ---
 
-## Modo headful (último recurso contra detecção)
+## Headful mode (last resort against detection)
 
-Alguns sites detectam `headless=True` diretamente verificando resolução de tela, GPU ou comportamento específico do Chrome headless. Execute em modo headful (navegador visível real) como último recurso:
+Some sites detect `headless=True` directly by checking screen resolution, GPU, or Chrome's headless-specific behavior. Run in headful mode (real visible browser) as a last resort:
 
 ```python
 browser = p.chromium.launch(
@@ -302,4 +302,4 @@ browser = p.chromium.launch(
 )
 ```
 
-Nota: o modo headful requer um display. Em um servidor: use `Xvfb` (framebuffer virtual) ou `xvfb-run python script.py`.
+Note: headful requires a display. On a server: use `Xvfb` (virtual framebuffer) or `xvfb-run python script.py`.

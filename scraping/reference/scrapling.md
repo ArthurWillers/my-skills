@@ -1,8 +1,8 @@
-# Scrapling — o framework tudo-em-um adaptive/stealth
+# Scrapling — the all-in-one adaptive/stealth framework
 
-O Scrapling (D4Vinci, BSD-3, ~67k★, v0.4.x) é incomum: uma **única biblioteca que cobre toda a escada de extração** — HTTP rápido com impersonação TLS, navegador stealth que resolve Cloudflare, automação completa com Playwright, spider estilo Scrapy, CLI e servidor MCP — além de **seletores adaptive que sobrevivem a redesigns de sites**. Vale a pena conhecê-lo bem porque ele condensa grande parte da escalada que esta skill descreve em uma única dependência com uma API consistente.
+Scrapling (D4Vinci, BSD-3, ~67k★, v0.4.x) is unusual: a **single library that spans the whole extraction ladder** — fast HTTP with TLS impersonation, a stealth browser that solves Cloudflare, full Playwright automation, a Scrapy-style spider, a CLI, and an MCP server — plus **adaptive selectors that survive site redesigns**. It's worth knowing well because it collapses a lot of the escalation this skill describes into one dependency with a consistent API.
 
-**Instalação:**
+**Install:**
 ```bash
 pip install "scrapling[fetchers]"   # parser + fetchers
 scrapling install                    # download the browsers (once)
@@ -13,15 +13,15 @@ pip install "scrapling[all]"         # everything
 
 ---
 
-## Os fetchers mapeiam diretamente na escada
+## The fetchers map onto the ladder
 
-O Scrapling expõe três níveis de fetcher (cada um com uma variante `Session` e `Async*Session`). Escolha pelo custo, exatamente como na escada do SKILL.md:
+Scrapling exposes three fetcher tiers (each with a `Session` and an `Async*Session` variant). Pick by cost, exactly like SKILL.md's ladder:
 
-| Scrapling | Nível na escada | Quando usar |
+| Scrapling | Ladder level | Use when |
 |---|---|---|
-| `Fetcher` / `FetcherSession` | L2–L3 (HTTP + impersonação TLS) | APIs simples/JSON e HTML estático; suporta `impersonate=` e **`http3=True`** |
-| `StealthyFetcher` / `StealthySession` | L5–L6 (navegador stealth) | Barreiras Cloudflare/comportamentais — **`solve_cloudflare=True`** embutido (baseado em Camoufox) |
-| `DynamicFetcher` / `DynamicSession` | L6 (Playwright completo) | SPAs pesadas em JS que exigem cliques/renderização |
+| `Fetcher` / `FetcherSession` | L2–L3 (HTTP + TLS impersonation) | Plain/JSON APIs and static HTML; supports `impersonate=` and **`http3=True`** |
+| `StealthyFetcher` / `StealthySession` | L5–L6 (stealth browser) | Cloudflare/behavioral walls — **`solve_cloudflare=True`** built in (Camoufox-based) |
+| `DynamicFetcher` / `DynamicSession` | L6 (full Playwright) | JS-heavy SPAs needing clicks/render |
 
 ```python
 from scrapling.fetchers import Fetcher, StealthyFetcher, DynamicFetcher
@@ -38,13 +38,13 @@ page = StealthyFetcher.fetch("https://cf-protected.com",
 page = DynamicFetcher.fetch("https://spa.example.com", network_idle=True, disable_resources=False)
 ```
 
-Todo fetch retorna uma `Response` parseável — a mesma API de seletores independentemente do nível, então escalar de HTTP para stealth não muda seu código de parsing.
+Every fetch returns a parseable `Response` — same selector API regardless of tier, so escalating from HTTP to stealth doesn't change your parsing code.
 
 ---
 
-## Seletores adaptive — o recurso principal
+## Adaptive selectors — the headline feature
 
-O motivo para recorrer ao Scrapling em vez de parsel puro: ele consegue **relocalizar elementos depois que o markup do site muda.** Na primeira execução você salva um fingerprint estrutural; em execuções futuras ele reencontra o elemento por similaridade mesmo que classes ou posições tenham mudado.
+The reason to reach for Scrapling over plain parsel: it can **relocate elements after the site's markup changes.** On the first run you save a structural fingerprint; on later runs it re-finds the element by similarity even if classes/positions moved.
 
 ```python
 # First run — store the pattern
@@ -58,11 +58,11 @@ first = page.css(".product-card")[0]
 rest  = first.find_similar()                            # all structurally-similar elements
 ```
 
-Essa é a resposta durável para a degradação de seletores — combine-a com a regra bronze primeiro da skill (persistir o HTML bruto) e você terá um scraper que tanto sobrevive a redesigns *quanto* pode ser reexecutado contra o bronze antigo.
+This is the durable answer to selector rot — pair it with the skill's bronze-first rule (persist raw HTML) and you get a scraper that both survives redesigns *and* can be replayed against old bronze.
 
 ---
 
-## API de parsing (estilo parsel, com extras)
+## Parsing API (parsel-like, plus extras)
 
 ```python
 page.css(".quote .text::text").getall()      # CSS + ::text / ::attr() pseudo-elements
@@ -72,13 +72,13 @@ page.find_by_text("Login", tag="button")      # text search
 # Navigation: element.parent, .next_sibling, .below_elements(), .find_similar()
 ```
 
-Desempenho: no mesmo nível de Parsel/Scrapy e aproximadamente **~800× mais rápido que BeautifulSoup+lxml** em árvores grandes — ou seja, não há penalidade de velocidade pelos recursos extras.
+Performance: on par with Parsel/Scrapy and roughly **~800× faster than BeautifulSoup+lxml** on large trees — so there's no speed penalty for the extra features.
 
 ---
 
-## Framework de spider (quando é crawl, não um fetch)
+## Spider framework (when it's a crawl, not a fetch)
 
-Um spider no estilo Scrapy sem a cerimônia do Scrapy, com duas coisas que o Scrapy torna difíceis: **roteamento multi-sessão** (enviar URLs difíceis para uma sessão stealth e as fáceis para HTTP) e **pausar/retomar**.
+A Scrapy-style spider without Scrapy's ceremony, with two things Scrapy makes hard: **multi-session routing** (send hard URLs to a stealth session, easy ones to HTTP) and **pause/resume**.
 
 ```python
 from scrapling.spiders import Spider, Request, Response
@@ -104,21 +104,21 @@ result = MySpider(crawldir="./crawl_data").start()   # Ctrl+C to pause; rerun sa
 result.items.to_jsonl("out.jsonl")
 ```
 
-- `crawldir=` oferece **pausa/retomada graciosa** — alinhado com `reliability/resumable-extraction.md`.
-- `spider.stream()` entrega itens em tempo real.
-- Throttling por domínio embutido, `robots_txt_obey` e cache em disco em modo de desenvolvimento.
+- `crawldir=` gives **graceful pause/resume** — aligns with `reliability/resumable-extraction.md`.
+- `spider.stream()` yields items in real time.
+- Built-in per-domain throttling, `robots_txt_obey`, and dev-mode disk caching.
 
 ---
 
-## Conveniências de rede
+## Networking niceties
 
-- **`ProxyRotator(strategy="cyclic")`** ou rotação customizada; sobrescrita de proxy por requisição em qualquer sessão.
-- **Bloqueio de anúncios/rastreadores** (~3,500 domínios conhecidos) e bloqueio arbitrário de domínios nos fetchers de navegador — reduz banda e ruído.
-- Opção de **DNS-over-HTTPS** (roteia DNS via Cloudflare DoH) para evitar vazamento de DNS ao usar proxies.
+- **`ProxyRotator(strategy="cyclic")`** or custom rotation; per-request proxy override on any session.
+- **Ad/tracker blocking** (~3,500 known domains) and arbitrary domain blocking in browser fetchers — cuts bandwidth and noise.
+- **DNS-over-HTTPS** option (routes DNS through Cloudflare DoH) to prevent DNS leaks when using proxies.
 
 ---
 
-## CLI — extração sem código e conversão de curl
+## CLI — zero-code extraction & curl conversion
 
 ```bash
 scrapling shell        # IPython shell with Scrapling loaded; converts a pasted curl → Scrapling request
@@ -126,36 +126,36 @@ scrapling extract get           'https://example.com' out.md
 scrapling extract fetch         'https://example.com' out.md --css-selector '#products' --impersonate chrome
 scrapling extract stealthy-fetch 'https://cf-demo.com' out.html --css-selector 'a' --solve-cloudflare
 ```
-Saída pela extensão: `.txt` (texto), `.md` (markdown), `.html` (bruto). A conversão de curl→requisição do `scrapling shell` é um atalho rápido para o fluxo "Copy as cURL" do DevTools em `discovery/`.
+Output by extension: `.txt` (text), `.md` (markdown), `.html` (raw). The `scrapling shell` curl→request conversion is a fast path for the DevTools "Copy as cURL" workflow in `discovery/`.
 
-## Servidor MCP — Scrapling como ferramenta de IA
+## MCP server — Scrapling as an AI tool
 
 ```bash
 pip install "scrapling[ai]"
 ```
-Expõe o Scrapling para clientes LLM (Claude, Cursor, …) como um servidor MCP que **pré-extrai o conteúdo direcionado antes que ele chegue ao modelo** — a página é reduzida primeiro à fatia relevante, cortando tokens e custo. Essa é a forma mais limpa de conectar scraping a um agente sem despejar páginas inteiras no contexto. Veja `reference/ai-extraction.md` para o panorama mais amplo de extração com IA.
+Exposes Scrapling to LLM clients (Claude, Cursor, …) as an MCP server that **pre-extracts targeted content before it reaches the model** — the page is reduced to the relevant slice first, cutting tokens and cost. This is the cleanest way to wire scraping into an agent without dumping whole pages into context. See `reference/ai-extraction.md` for the broader AI-extraction picture.
 
 ---
 
-## Quando usar Scrapling vs. a stack à la carte
+## When to use Scrapling vs. the à-la-carte stack
 
-- **Escolha o Scrapling** quando: o markup sofre drift (seletores adaptive), você quer uma única biblioteca cobrindo HTTP→stealth→crawl, precisa resolver Cloudflare sem montar um solver separado, ou está expondo scraping para um agente LLM (MCP).
-- **Fique no à la carte** (`curl_cffi` + `parsel`, ou `patchright`/`camoufox` diretamente) quando: o alvo é estável e estruturado (sem necessidade de adaptatividade), você já tem um pipeline funcionando, ou quer controle fino sobre a engine stealth exata e o fingerprint.
+- **Reach for Scrapling** when: markup drifts (adaptive selectors), you want one lib across HTTP→stealth→crawl, you need Cloudflare solved without wiring a solver, or you're exposing scraping to an LLM agent (MCP).
+- **Stay à la carte** (`curl_cffi` + `parsel`, or `patchright`/`camoufox` directly) when: the target is stable and structured (no need for adaptivity), you already have a working pipeline, or you want fine control over the exact stealth engine and fingerprint.
 
-## Pontos de atenção
+## Gotchas
 
-- **`solve_cloudflare` não faz mágica** — ele resolve Turnstile/interstitial, não um bloqueio duro de WAF/IP. Se você está recebendo "Sorry, you've been blocked", isso é no nível de IP (veja `anti-bot/anti-bot-vendors.md`) — adicione um proxy residencial, o Scrapling não resolve isso.
-- **Os navegadores precisam ser instalados** (`scrapling install`) para os fetchers stealth/dinâmico; o `pip install scrapling` base inclui apenas o parser.
-- **Bronze primeiro continua valendo.** Seletores adaptive reduzem quebras, mas não substituem persistir a resposta bruta — salve o HTML/JSON e depois faça o parse.
-- **HTTP/3** (`http3=True`) é uma vantagem real sobre a maioria dos clientes Python (veja `anti-bot/tls-http-clients.md`) — útil quando um site se comporta de forma diferente sobre h3.
-- Licenciado para uso educacional/pesquisa — respeite os Termos de Uso (ToS) do alvo e a legislação local, como em qualquer scraper.
+- **`solve_cloudflare` is not magic** — it clears Turnstile/interstitial, not a hard WAF/IP block. If you're getting "Sorry, you've been blocked", that's IP-level (see `anti-bot/anti-bot-vendors.md`) — add a residential proxy, Scrapling won't fix it.
+- **Browsers must be installed** (`scrapling install`) for the stealth/dynamic fetchers; the base `pip install scrapling` is parser-only.
+- **Bronze-first still applies.** Adaptive selectors reduce breakage but don't replace persisting the raw response — save the HTML/JSON, then parse.
+- **HTTP/3** (`http3=True`) is a genuine edge over most Python clients (see `anti-bot/tls-http-clients.md`) — useful when a site behaves differently over h3.
+- Licensed for research/educational use — respect the target's ToS and local law, same as any scraper.
 
 ---
 
-## Relacionados
+## Related
 
-- `reference/ai-extraction.md` — Scrapling entre crawl4ai / firecrawl / ScrapeGraphAI; quando a extração com IA faz sentido
-- `anti-bot/modern-stealth-browsers.md` — Camoufox (base do `StealthyFetcher`) vs patchright vs nodriver
-- `anti-bot/anti-bot-vendors.md` — onde `solve_cloudflare` ajuda e onde não ajuda
-- `anti-bot/tls-http-clients.md` — impersonação + HTTP/3 do `Fetcher` no contexto de curl_cffi/primp/rnet
-- `reliability/resumable-extraction.md` — a mesma disciplina de pausar/retomar que `crawldir` entrega
+- `reference/ai-extraction.md` — Scrapling among crawl4ai / firecrawl / ScrapeGraphAI; when AI extraction fits
+- `anti-bot/modern-stealth-browsers.md` — Camoufox (what `StealthyFetcher` builds on) vs patchright vs nodriver
+- `anti-bot/anti-bot-vendors.md` — where `solve_cloudflare` helps and where it doesn't
+- `anti-bot/tls-http-clients.md` — `Fetcher`'s impersonation + HTTP/3 in context of curl_cffi/primp/rnet
+- `reliability/resumable-extraction.md` — the same pause/resume discipline `crawldir` gives you

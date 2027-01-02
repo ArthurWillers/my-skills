@@ -1,45 +1,45 @@
-# Fluxo de intake — Experiente
+# Intake flow — Experienced
 
-Execute este fluxo quando o usuário escolher **"Experiente"** na Q1.
+Run this flow when the user picked **"Experienced"** at Q1.
 
-## Como conduzir este fluxo
+## How to run this flow
 
-**Padrão: envie todas as seis perguntas em uma única mensagem de texto enxuta.** Um usuário avançado digita `1: url=..., 2: prices+ratings, 3: ~5k, 4: HAR attached, 5: no, 6: parquet` mais rápido do que clicando em seis caixas de diálogo. Não o atrase.
+**Default: send all six questions in one terse text message.** A power user types `1: url=..., 2: prices+ratings, 3: ~5k, 4: HAR attached, 5: no, 6: parquet` faster than clicking through six dialog boxes. Don't slow them down.
 
-Sem explicações, sem definições de jargão. O usuário conhece curl, HAR, TLS impersonation, persisted queries, proxies, sticky sessions — assuma paridade de vocabulário. Corte rodeios de polidez. Corte o rodapé "me avise se precisar de ajuda".
+No explanations, no jargon definitions. The user knows curl, HAR, TLS impersonation, persisted queries, proxies, sticky sessions — assume vocabulary parity. Skip the politeness padding. Skip the "let me know if you need help" footer.
 
-Se ele já entregar um HAR ou curl diretamente sem esperar o intake, apenas siga — não insista em preencher todas as lacunas.
+If they hand you a HAR or curl directly without waiting for the intake, just go — don't insist on filling in every blank.
 
-**Alternativa: modo `AskUserQuestion`.** Se o usuário pediu anteriormente para usar caixas de opções clicáveis (ou você está em um cliente onde digitar é desconfortável), agrupe Q1, Q4, Q5 e Q6 em uma única chamada multi-pergunta de `AskUserQuestion` (máximo de 4 por lote), enviando Q2 e Q3 em uma única mensagem curta de texto junto. Rótulos compactos — nenhuma descrição com mais de 10 palavras neste nível.
+**Alternative: `AskUserQuestion` mode.** If the user has previously asked you to use clickable option boxes (or you're in a client where typing is awkward), batch Q1, Q4, Q5, Q6 as a single multi-question `AskUserQuestion` call (max 4 per batch), with Q2 and Q3 sent as a single short text message alongside. Compact labels — no descriptions longer than 10 words at this level.
 
 ---
 
-## Padrão — texto enxuto em disparo único
+## Default — terse text one-shot
 
 ```
 Intake:
-1. Ponto de partida — (a) URL exata, (b) raiz do site → eu percorro para achar a página de dados, ou (c) apenas um tema → rodo Google dorks (≥300 queries) para candidatos
-2. Dados necessários
-3. Volume (aproximado)
-4. curl/HAR (ou "discover")
-5. Auth (login? HAR pós-login disponível?)
-6. Formato de saída
+1. Starting point — (a) exact URL, (b) site root → I traverse to find the data page, or (c) just a topic → I run Google dorks (≥300 queries) for candidates
+2. Data needed
+3. Volume (rough)
+4. curl/HAR (or "discover")
+5. Auth (login? post-login HAR available?)
+6. Output format
 ```
 
-## Alternativa — lote `AskUserQuestion`
+## Alternative — `AskUserQuestion` batch
 
-Envie Q1, Q4, Q5 e Q6 em uma única chamada `AskUserQuestion` (máximo de 4 perguntas por lote):
+Send Q1, Q4, Q5, Q6 in one `AskUserQuestion` call (4 questions max per batch):
 
 ```
 questions:
-  - question: "Ponto de partida?"
-    header: "Início"
+  - question: "Starting point?"
+    header: "Start"
     options:
-      - label: "URL exata"
-      - label: "Raiz do site → eu percorro"
-      - label: "Só tema → rodo Google dorks"
-  - question: "Entrada?"
-    header: "Entrada"
+      - label: "Exact URL"
+      - label: "Site root → I traverse"
+      - label: "Topic only → I run Google dorks"
+  - question: "Input?"
+    header: "Input"
     options:
       - label: "curl"
       - label: "HAR"
@@ -47,38 +47,38 @@ questions:
   - question: "Auth?"
     header: "Auth"
     options:
-      - label: "Nenhuma"
-      - label: "Login obrigatório (HAR pós-login disponível)"
-      - label: "Login obrigatório (sem HAR)"
-  - question: "Saída?"
-    header: "Saída"
+      - label: "None"
+      - label: "Login required (post-login HAR available)"
+      - label: "Login required (no HAR)"
+  - question: "Output?"
+    header: "Output"
     options:
       - label: "CSV"
       - label: "JSON"
       - label: "Parquet"
-      - label: "Banco de dados"
+      - label: "Database"
 ```
 
-Depois envie uma mensagem curta separada para Q2 (dados necessários) e Q3 (volume).
+Then send a separate short message for Q2 (data needed) and Q3 (volume).
 
-Assim que ele responder, vá direto ao trabalho. Sem recapitulação.
+After they reply, go straight to work. No recap.
 
-Se escolheu (b) → `../discovery/link-graph-traversal.md`.
-Se escolheu (c) → `../discovery/google-deep-research.md`.
+If they picked (b) → `../discovery/link-graph-traversal.md`.
+If they picked (c) → `../discovery/google-deep-research.md`.
 
 ---
 
-## Entrega final — bronze primeiro, depois pergunta explícita sobre silver/gold
+## Final delivery — bronze first, then explicit silver/gold ask
 
-Entregue a camada bronze no formato solicitado e confirme que funciona de ponta a ponta. **Depois pergunte explicitamente:**
+Ship bronze in their requested format and confirm it works end-to-end. **Then ask explicitly:**
 
 ```
-Bronze pronta — [N] registros, [status de dedup por content_hash], [retomável a partir de <watermark> se aplicável]. Próximo passo:
-- silver (tipado/limpo, datas parseadas, dedup por chave natural + content hash, rejeitados em tabela separada) — propor schema antes de construir?
-- gold (agregações / rollups de série temporal / joins entre fontes) — qual é o consumidor?
-- nada — bronze já basta.
+Bronze is in — [N] records, [content_hash dedup status], [resumable from <watermark> if applicable]. Next:
+- silver (typed/cleaned, parsed dates, dedup by natural key + content hash, rejects to a separate table) — propose schema before building?
+- gold (aggregations / time-series rollups / joins across sources) — what's the consumer?
+- nothing — bronze is enough.
 ```
 
-Use o vocabulário completo de medallion. Revise os schemas propostos de silver/gold antes de escrever código. Adote por padrão camadas recomputáveis — silver e gold devem ser reconstruídas a partir da bronze sem refazer o scraping.
+Use the full medallion vocabulary. Walk through proposed silver/gold schemas before writing code. Default to recomputable layers — silver and gold should rebuild from bronze without re-scraping.
 
-Veja `../reference/medallion-architecture.md` para o contrato canônico.
+See `../reference/medallion-architecture.md` for the canonical contract.

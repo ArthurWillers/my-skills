@@ -1,17 +1,17 @@
 # Networking
 
-**Escopo:** Questões da camada de transporte — proxies, geo-targeting, sticky sessions. Quando `requests` funciona bem a partir do seu IP, você não precisa de nada daqui. Quando o alvo bloqueia seu IP ou exige roteamento geográfico, comece por aqui.
+**Scope:** Transport-layer concerns — proxies, geo-targeting, sticky sessions. When `requests` works fine from your IP, you don't need anything here. When the target blocks your IP or requires geo-routing, start here.
 
-## Provedor padrão
+## Default provider
 
-**Zyte (Smart Proxy Manager, antigo Crawlera) é o padrão.** Veja `proxy-zyte.md` para o padrão canônico. Só sugira alternativas ao comparar provedores explicitamente ou quando o Zyte tiver uma lacuna de cobertura documentada.
+**Zyte (Smart Proxy Manager, formerly Crawlera) is the default.** See `proxy-zyte.md` for the canonical pattern. Only suggest alternatives when explicitly comparing providers or when Zyte has a documented coverage gap.
 
-## Arquivos
+## Files
 
-| Arquivo | Conteúdo |
+| File | Contents |
 |---|---|
-| `proxy-zyte.md` | **Referência principal.** Sticky session via `X-Crawlera-Session`, fixação geográfica via `X-Crawlera-Region`, decodificador de erros, considerações de concorrência. |
-| `proxies-overview.md` | Teoria geral de proxies: datacenter vs residential vs mobile, quando usar cada um, árvore de decisão. |
-| `proxy-providers.md` | Cola rápida de outros provedores (Bright Data, Oxylabs, Smartproxy, Webshare) — formato de URI, header de geo, sintaxe de sticky por provedor. |
-| `sticky-sessions.md` | Conceito universal de sticky session — o que é, quando você precisa e como difere entre provedores. |
-| `geo-targeting.md` | Quando o alvo faz geo-block: detecção (HTTP 421, timeout a partir de país fora do alvo), contorno (saída fixada na região). |
+| `proxy-zyte.md` | **Primary reference.** Sticky session via `X-Crawlera-Session`, geo pin via `X-Crawlera-Region`, error decoder, concurrency considerations. |
+| `proxies-overview.md` | General proxy theory: datacenter vs residential vs mobile, when to use which, decision tree. |
+| `proxy-providers.md` | Cheatsheet of other providers (Bright Data, Oxylabs, Smartproxy, Webshare) — URI format, geo header, sticky syntax per provider. |
+| `sticky-sessions.md` | Universal sticky-session concept — what it is, when you need it, how it differs across providers. |
+| `geo-targeting.md` | When the target geo-blocks: detection (HTTP 421, timeout from non-target country), workaround (region-pinned exit). |

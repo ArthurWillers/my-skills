@@ -1,26 +1,26 @@
-# Dados Estruturados — JSON-LD, microdata, RDFa, OpenGraph
+# Structured Data — JSON-LD, microdata, RDFa, OpenGraph
 
-## Princípio central
+## Core principle
 
-Muitos sites publicam exatamente os dados que você quer **dentro do markup da página, já estruturados**, para que mecanismos de busca consigam lê-los. Esse é o caminho de extração mais barato e mais estável depois de uma API direta — mais estável do que CSS selectors, porque sites raramente refatoram o markup de SEO, e ele sobrevive a redesigns visuais que quebram scrapers.
+Many sites publish the exact data you want **inside the page markup, already structured**, so search engines can read it. This is the cheapest, most stable extraction path after a direct API — more stable than CSS selectors, because sites rarely refactor their SEO markup, and it survives visual redesigns that break scrapers.
 
-**Verifique se há dados estruturados antes de escrever um único CSS selector ou XPath.** São dados gratuitos que o site entrega de propósito.
+**Check for structured data before writing a single CSS/XPath selector.** It is free data the site hands you on purpose.
 
-Ordem de prioridade (mais útil primeiro):
+Priority order (most useful first):
 
-1. **JSON-LD** (`<script type="application/ld+json">`) — um objeto JSON limpo, sem percorrer o DOM. De longe o melhor caso.
-2. **Microdata** (atributos `itemscope` / `itemprop`) — estruturado, mas exige percorrer o DOM.
-3. **RDFa** (atributos `vocab` / `typeof` / `property`) — mesma ideia, mais raro.
-4. **OpenGraph / Twitter Cards** (`<meta property="og:*">`) — título, imagem, descrição, às vezes preço/disponibilidade.
-5. **`<meta>` / `<link rel>` simples** — URL canônica, paginação (`rel="next"`), autor, data de publicação.
+1. **JSON-LD** (`<script type="application/ld+json">`) — a clean JSON object, no DOM walking. By far the best case.
+2. **Microdata** (`itemscope` / `itemprop` attributes) — structured, but you walk the DOM.
+3. **RDFa** (`vocab` / `typeof` / `property` attributes) — same idea, rarer.
+4. **OpenGraph / Twitter Cards** (`<meta property="og:*">`) — title, image, description, sometimes price/availability.
+5. **Plain `<meta>` / `<link rel>`** — canonical URL, pagination (`rel="next"`), author, published date.
 
-Todos eles vêm no response HTTP de Nível 1–2. Nenhum navegador é necessário a menos que o markup seja injetado no client-side (verifique: aparece no `view-source:`? Se sim, `requests` puro resolve).
+All of these ride the Level 1–2 HTTP response. No browser needed unless the markup is injected client-side (check: does it appear in `view-source:`? if yes, plain `requests` gets it).
 
 ---
 
-## Passo 1 — Existe algum?
+## Step 1 — Is there any?
 
-Um único grep diz se vale a pena fazer o parse:
+One grep tells you if it is worth parsing:
 
 ```python
 import requests, re
@@ -34,13 +34,13 @@ print("rdfa:",           "typeof=" in html or "vocab=" in html)
 print("opengraph:",      len(re.findall(r'property=["\']og:', html)))
 ```
 
-Se `json-ld blocks > 0`, vá direto para o Passo 2 e você provavelmente já resolveu.
+If `json-ld blocks > 0`, go straight to Step 2 and you are probably done.
 
 ---
 
-## Passo 2 — JSON-LD (o caso bom)
+## Step 2 — JSON-LD (the good case)
 
-`extruct` lida com todos os formatos de uma vez e é o padrão certo:
+`extruct` handles every flavor at once and is the right default:
 
 ```python
 # pip install extruct w3lib
@@ -56,7 +56,7 @@ data = extruct.extract(
 # data["json-ld"] -> list of dicts, each with "@type"
 ```
 
-Ou faça o parse de JSON-LD na mão quando quiser zero dependências:
+Or parse JSON-LD by hand when you want zero dependencies:
 
 ```python
 import json
@@ -80,31 +80,31 @@ for tag in soup.find_all("script", type="application/ld+json"):
 products = [b for b in blocks if b.get("@type") == "Product"]
 ```
 
-### Tipos Schema.org que você vai encontrar na prática
+### Schema.org types you will actually hit
 
-| `@type` | Traz | Site típico |
+| `@type` | Carries | Typical site |
 |---|---|---|
-| `Product` + `Offer` | nome, SKU, preço, moeda, disponibilidade, marca, avaliação | e-commerce |
-| `ItemList` / `BreadcrumbList` | lista ordenada de URLs → **paginação / sitemap gratuito de uma categoria** | listagens, catálogos |
-| `Article` / `NewsArticle` / `BlogPosting` | título, autor, datePublished, corpo, seção | notícias, blogs |
-| `JobPosting` | cargo, salário, localização, employmentType, datePosted, validThrough | portais de vagas |
-| `Event` | nome, startDate, localização, offers | ingressos, casas de show |
-| `LocalBusiness` / `Organization` | endereço, geo, telefone, openingHours | diretórios, mapas |
-| `Recipe`, `Review`, `AggregateRating`, `Person`, `RealEstateListing` | conforme o nome | verticais de nicho |
+| `Product` + `Offer` | name, SKU, price, currency, availability, brand, rating | e-commerce |
+| `ItemList` / `BreadcrumbList` | ordered list of URLs → **free pagination / sitemap of a category** | listings, catalogs |
+| `Article` / `NewsArticle` / `BlogPosting` | headline, author, datePublished, body, section | news, blogs |
+| `JobPosting` | title, salary, location, employmentType, datePosted, validThrough | job boards |
+| `Event` | name, startDate, location, offers | tickets, venues |
+| `LocalBusiness` / `Organization` | address, geo, phone, openingHours | directories, maps |
+| `Recipe`, `Review`, `AggregateRating`, `Person`, `RealEstateListing` | as named | niche verticals |
 
-`ItemList` é o herói discreto: o JSON-LD de uma página de categoria frequentemente lista todas as URLs de itens da página, entregando uma crawl frontier sem precisar parsear nenhum card.
-
----
-
-## Passo 3 — Microdata / RDFa (percorrer o DOM)
-
-Apenas se não houver JSON-LD. Deixe o `extruct` com `uniform=True` achatar tudo no formato de JSON-LD (acima) para que o código downstream não se importe com qual sintaxe o site usou. Parsear microdata na mão significa percorrer subárvores `itemscope` e ler `itemprop` — trabalhoso; prefira `extruct`.
+`ItemList` is the quiet hero: a category page's JSON-LD often lists every item URL on the page, giving you a crawl frontier without parsing any cards.
 
 ---
 
-## Passo 4 — Fallback de OpenGraph / meta
+## Step 3 — Microdata / RDFa (walk the DOM)
 
-Quando não houver markup schema.org, as tags OG ainda entregam os campos principais de forma barata:
+Only if there is no JSON-LD. Let `extruct` with `uniform=True` flatten it into JSON-LD shape (above) so your downstream code does not care which syntax the site used. Hand-parsing microdata means walking `itemscope` subtrees and reading `itemprop` — tedious; prefer `extruct`.
+
+---
+
+## Step 4 — OpenGraph / meta fallback
+
+When there is no schema.org markup, OG tags still give you the headline fields cheaply:
 
 ```python
 def meta_map(soup):
@@ -122,22 +122,22 @@ canon = (soup.find("link", rel="canonical") or {}).get("href")
 nxt   = (soup.find("link", rel="next") or {}).get("href")   # pagination for free
 ```
 
-`<link rel="next">` / `rel="prev"` e `<link rel="canonical">` são os sinais mais baratos de paginação e dedup na página — use-os antes de inventar loops de número de página.
+`<link rel="next">` / `rel="prev"` and `<link rel="canonical">` are the cheapest pagination and dedup signals on the page — use them before inventing page-number loops.
 
 ---
 
-## Armadilhas
+## Gotchas
 
-- **Mentiras e defasagem.** O markup de SEO pode estar errado, arredondado ou desatualizado (preço no JSON-LD atrasado em relação ao preço no carrinho). Quando o número importar, confira um registro contra o DOM renderizado ou a API antes de confiar no campo inteiro. Registre isso na autocrítica.
-- **JSON-LD injetado no client-side.** Algumas SPAs adicionam JSON-LD depois da hydration. Se o `view-source:` não tem nenhum mas o DOM renderizado tem, você precisa de um navegador (Nível 5) — ou, melhor ainda, encontre a API que o alimentou.
-- **Múltiplos blocos, dados parciais.** Sites dividem os dados em vários blocos `ld+json` (um `Product`, um `BreadcrumbList`, um `Organization`). Colete todos os blocos e depois filtre por `@type`; nunca assuma que o primeiro bloco é o que você quer.
-- **Wrapper `@graph` e referências `@id`.** Nós referenciam uns aos outros por `@id` (por exemplo, um `Offer` apontando para um `Product`). Resolva `@id` dentro do grafo quando um campo de que você precisa estiver em um nó referenciado.
-- **Entidades HTML / vírgulas finais.** JSON-LD montado na mão às vezes é JSON inválido. O `extruct` é mais tolerante do que `json.loads`; envolva o parse manual em try/except e siga adiante em vez de derrubar a execução.
+- **Lies and staleness.** SEO markup can be wrong, rounded, or stale (price in JSON-LD lagging the cart price). When the number matters, cross-check one record against the rendered DOM or the API before trusting the whole field. Note it in self-critique.
+- **Client-injected JSON-LD.** Some SPAs add JSON-LD after hydration. If `view-source:` has none but the rendered DOM does, you need a browser (Level 5) — or, better, find the API that fed it.
+- **Multiple blocks, partial data.** Sites split data across several `ld+json` blocks (one `Product`, one `BreadcrumbList`, one `Organization`). Collect all blocks, then filter by `@type`; never assume the first block is the one you want.
+- **`@graph` wrapper and `@id` references.** Nodes reference each other by `@id` (e.g. an `Offer` pointing to a `Product`). Resolve `@id` within the graph when a field you need lives on a referenced node.
+- **HTML entities / trailing commas.** Hand-rolled JSON-LD is sometimes invalid JSON. `extruct` is more forgiving than `json.loads`; wrap manual parsing in try/except and move on rather than crashing the run.
 
 ---
 
-## Relacionados
+## Related
 
-- `../discovery/autonomous-discovery.md` — a checagem de dados estruturados pertence à mesma primeira passagem que `robots.txt` / `sitemap.xml`.
-- `document-extraction.md` — depois que você tiver as URLs de registro a partir de um `ItemList`, os documentos por trás delas são extraídos aqui.
-- `../reference/medallion-architecture.md` — armazene o objeto JSON-LD bruto na bronze; promova os campos parseados para a silver.
+- `../discovery/autonomous-discovery.md` — structured-data check belongs in the same first pass as `robots.txt` / `sitemap.xml`.
+- `document-extraction.md` — once you have the record URLs from an `ItemList`, documents behind them are extracted here.
+- `../reference/medallion-architecture.md` — store the raw JSON-LD object in bronze; promote parsed fields to silver.

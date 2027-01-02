@@ -1,41 +1,31 @@
-# Mobile Web e PWA
+# Mobile Web & PWA
 
-Base comum para sites mobile e PWAs (iOS e Android). Carregue junto `reference/mobile-web-ios.md` (iPhone/Safari/PWA) e/ou `reference/mobile-web-android.md` (Android/Chrome/One UI) conforme o alvo.
+Shared baseline for mobile web and PWAs (iOS & Android). Pair with [mobile-web-ios.md](mobile-web-ios.md) and/or [mobile-web-android.md](mobile-web-android.md) as needed.
 
-## Espaçamento compacto (base 4/8px)
+## Compact Spacing (4/8px Base)
 
-No mobile, **paddings e margens são sempre menores que no desktop** para aproveitar a largura estreita sem sufocar o conteúdo:
+Mobile padding and margins are always tighter than desktop so narrow screens stay breathable:
 
-| Papel | Valor típico | Uso |
+| Role | Typical value | Use |
 |---|---|---|
-| **Micro** | `4–8px` | Ícone + rótulo, título + subtítulo |
-| **Entre cards / itens** | `10–12px` | Gap vertical entre cards ou blocos irmãos (ex.: `11–12px`) |
-| **Interno de card** | `12–16px` | Padding interno sem aninhar containers extras |
-| **Margem lateral da tela** | `16px` | Padrão iPhone (HIG) e Android Compact (Material 3); `20px` só em telas maiores |
-| **Entre seções** | `24–32px` | Quebra clara entre grupos distintos |
+| Micro | `4–8px` | Icon + label, title + subtitle |
+| Between cards / sibling items | `10–12px` | Vertical gap between cards or list items |
+| Inside card | `12–16px` | Inner padding without nested wrappers |
+| Screen side margin | `16px` | Standard phone margin (`20px` on larger screens/tablets) |
+| Between sections | `24–32px` | Clear separation between distinct groups |
 
-- **Evite padding empilhado:** não some padding de página + wrapper + card no mesmo eixo horizontal.
-- **Full-bleed quando fizer sentido:** listas, divisores e mídia podem ir de borda a borda mantendo o texto interno em `16px`.
+- Avoid stacked horizontal padding (page + wrapper + card). Go full-bleed for dividers/lists/media while keeping inner copy inset `16px`.
 
-## Toque e ergonomia
+## Touch & Ergonomics
 
-- **Alvos mínimos:** `44×44px` (iOS) / `48×48px` (Android) com `≥8px` entre alvos adjacentes; use `48px` como piso universal quando o espaço permitir.
-- **Zona do polegar:** ações frequentes e navegação principal ficam na metade inferior (bottom bar, bottom sheet, CTAs acessíveis com uma mão).
-- **Resposta imediata:** aplique `touch-action: manipulation` em botões/links/controles para eliminar o atraso de double-tap sem desativar zoom.
-- **Sem dependência de hover:** trate `:hover` apenas como melhoria dentro de `@media (hover: hover)`.
+- **Minimum targets:** `44×44px` (iOS) / `48×48px` (Android) with `≥8px` gap between adjacent targets.
+- **Thumb zone:** place frequent actions and primary navigation in the lower half (bottom bar, bottom sheet, reachable CTAs).
+- **Instant tap response:** `touch-action: manipulation` on buttons/links eliminates double-tap delay without disabling zoom.
+- **Hover is enhancement only:** gate behind `@media (hover: hover) and (pointer: fine)`.
 
-## Tipografia e formulários
+## Typography, Forms & Viewport
 
-- **Inputs sempre `≥16px`:** impede auto-zoom indesejado do Safari no foco (nunca use `maximum-scale=1` ou `user-scalable=no`).
-- **Leitura:** corpo em `16px` (`14px` para metadados; evite texto funcional abaixo de `12px`).
-
-## Viewport, rolagem e barra do sistema
-
-- **Viewport meta padrão:**
-  ```html
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  ```
-- **Altura dinâmica:** prefira `100dvh` ou `100svh` a `100vh` para não cortar conteúdo sob a barra de endereço retrátil (ver ressalva de PWA iOS em `reference/mobile-web-ios.md`).
-- **Overscroll:** use `overscroll-behavior: contain` em modais, drawers e sheets para não acionar pull-to-refresh nem bounce na página atrás.
-- **Cor da barra do sistema:** declare `<meta name="theme-color" content="..." media="(prefers-color-scheme: light|dark)">` alinhado ao topo da tela.
-- **Fluidez no hardware mobile:** celulares têm CPU/GPU e rede mais limitados — evite `backdrop-filter: blur()`, filtros e sombras pesadas em listas roláveis, use imagens responsivas com `loading="lazy"` abaixo da dobra e dê feedback visual imediato (≤100ms) a cada toque.
+- **Inputs `≥16px`:** prevents Safari auto-zoom on focus (never disable zoom via `user-scalable=no`). Body `16px`, metadata `14px` (avoid functional text `<12px`).
+- **Viewport meta:** `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">` plus `<meta name="theme-color" ... media="(prefers-color-scheme: light|dark)">`.
+- **Dynamic height:** prefer `100dvh` / `100svh` over `100vh`; set `overscroll-behavior: contain` on drawers/modals/sheets so scrolling doesn't pull-to-refresh or bounce the page behind.
+- **Mobile hardware fluidity:** avoid heavy `backdrop-filter: blur()` and large shadows inside scrolling lists; lazy-load below-the-fold images; give visual tap feedback `≤100ms`.

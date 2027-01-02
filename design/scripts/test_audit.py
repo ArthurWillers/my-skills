@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Testes das checagens estruturais (E15, E16, E17, E19) do audit.py."""
+"""Unit tests for structural, motion, and accessibility checks in audit.py."""
 import subprocess
 import sys
 import tempfile
@@ -366,7 +366,7 @@ class TestA11yChecks(unittest.TestCase):
             '<button class="focus:outline-none focus:ring-2">Salvar</button>', ".html"))
 
     def test_contrast_declared_together_e57(self):
-        # #777777 sobre branco = 4.48:1, falha; #767676 = 4.54:1, passa
+        # #777777 on white = 4.48:1 (fails); #767676 = 4.54:1 (passes)
         self.assertIn("E57", ids_for('.meta { color: #777777; background: #ffffff; }', ".css"))
         self.assertNotIn("E57", ids_for('.meta { color: #767676; background: #ffffff; }', ".css"))
         self.assertIn("E57", ids_for(
@@ -374,7 +374,7 @@ class TestA11yChecks(unittest.TestCase):
         # texto grande: minimo 3:1
         self.assertNotIn("E57", ids_for(
             '.h { color: #777777; background: #fff; font-size: 28px; }', ".css"))
-        # so cor, sem fundo declarado: nao chuta
+        # foreground only, no declared background: do not guess
         self.assertNotIn("E57", ids_for('.meta { color: #777777; }', ".css"))
 
     def test_blade_suffix_is_markup(self):
@@ -399,9 +399,31 @@ class TestAuditCLI(unittest.TestCase):
             self.assertEqual(res.returncode, 0)
             self.assertIn("[E15]", res.stdout)
             self.assertIn("[E16]", res.stdout)
-            self.assertIn("Resumo:", res.stdout)
-            self.assertIn("E15", res.stdout.split("Resumo:")[1])
-            self.assertIn("E16", res.stdout.split("Resumo:")[1])
+            self.assertIn("Summary:", res.stdout)
+            self.assertIn("E15", res.stdout.split("Summary:")[1])
+            self.assertIn("E16", res.stdout.split("Summary:")[1])
+
+
+class TestNeverShipMotionE58toE61(unittest.TestCase):
+    def test_transition_all_e58(self):
+        self.assertIn("E58", ids_for(".btn { transition: all 200ms ease-out; }", ".css"))
+        self.assertIn("E58", ids_for('<button class="transition-all duration-200">Save</button>', ".html"))
+        self.assertNotIn("E58", ids_for(".btn { transition: transform 200ms ease-out; }", ".css"))
+
+    def test_scale_zero_e59(self):
+        self.assertIn("E59", ids_for(".pop { transform: scale(0); }", ".css"))
+        self.assertIn("E59", ids_for('<div class="scale-0 opacity-0"></div>', ".html"))
+        self.assertNotIn("E59", ids_for(".pop { transform: scale(0.95); opacity: 0; }", ".css"))
+
+    def test_ease_in_e60(self):
+        self.assertIn("E60", ids_for(".pop { transition: transform 200ms ease-in; }", ".css"))
+        self.assertNotIn("E60", ids_for(".pop { transition: transform 200ms ease-in-out; }", ".css"))
+        self.assertNotIn("E60", ids_for(".pop { transition: transform 200ms ease-out; }", ".css"))
+
+    def test_ungated_hover_transform_e61(self):
+        self.assertIn("E61", ids_for(".card:hover { transform: translateY(-2px); }", ".css"))
+        gated = "@media (hover: hover) and (pointer: fine) { .card:hover { transform: translateY(-2px); } }"
+        self.assertNotIn("E61", ids_for(gated, ".css"))
 
 
 if __name__ == "__main__":

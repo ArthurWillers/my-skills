@@ -1,37 +1,37 @@
 # GraphQL
 
-Um único protocolo de transporte usado por apps de todos os tamanhos — de pequenos dashboards SaaS a redes sociais em escala planetária. Depois que você o reconhece, fazer scraping de um backend GraphQL costuma ser *mais fácil* do que de um REST: o formato da query é explícito, a pagination é padronizada e um único endpoint cobre tudo. O detalhe é que "GraphQL" no mundo real abrange três modelos de segurança bem diferentes, e o formato de transporte não é tão uniforme quanto a especificação sugere.
+A single transport protocol used by apps of every size — from small SaaS dashboards to social networks at planetary scale. Once you recognize it, scraping a GraphQL backend is usually *easier* than a REST one: the query shape is explicit, pagination is standardized, and one endpoint covers everything. The catch is that "GraphQL" in the wild spans three very different security models, and the wire format isn't as uniform as the spec implies.
 
-## Quando você vir isso
+## When you see this
 
-Reconheça GraphQL por qualquer um destes sinais:
+Recognize GraphQL by any of these signals:
 
-- Um POST para um caminho como `/graphql`, `/api/graphql`, `/query`, `/v1/graphql` ou `/gql`
-- O body da requisição contém as chaves `query`, `variables`, `operationName` ou `extensions.persistedQuery`
-- A resposta é sempre HTTP **200** no formato `{"data": ..., "errors": [...]}` — erros NÃO voltam como 4xx/5xx
-- O bundle do frontend referencia `apollo-client`, `relay-runtime`, `urql`, `graphql-request` ou `@apollo/client`
-- Header de requisição `apollo-require-preflight: true` (prevenção de CSRF do Apollo) ou `x-apollo-operation-name`
-- Conexões com edges nas respostas trazendo `pageInfo.{hasNextPage, endCursor}` (especificação Relay)
+- A POST to a path like `/graphql`, `/api/graphql`, `/query`, `/v1/graphql`, or `/gql`
+- Request body contains the keys `query`, `variables`, `operationName`, or `extensions.persistedQuery`
+- Response is always HTTP **200** with shape `{"data": ..., "errors": [...]}` — errors do NOT come back as 4xx/5xx
+- Frontend bundle references `apollo-client`, `relay-runtime`, `urql`, `graphql-request`, or `@apollo/client`
+- Request header `apollo-require-preflight: true` (Apollo CSRF prevention) or `x-apollo-operation-name`
+- Connection edges in responses with `pageInfo.{hasNextPage, endCursor}` (Relay spec)
 
-## Como funciona (o protocolo)
+## How it works (the protocol)
 
-Uma requisição GraphQL é apenas **um POST carregando uma string em sintaxe GraphQL mais um dict de variables**. O servidor faz o parse, valida contra o schema, executa os resolvers e retorna JSON.
+A GraphQL request is just **a POST carrying a string of GraphQL syntax plus a variables dict**. The server parses, validates against its schema, executes resolvers, and returns JSON.
 
-As três coisas de que você precisa para enviar uma query válida:
+The three things you need to send a valid query:
 
-1. **`query`** — o documento GraphQL como string. Enviado literalmente ou substituído por um identificador (veja "Três modos de operação" abaixo).
-2. **`variables`** — um objeto JSON com os valores tipados referenciados na query (`$id`, `$first`, `$after`, etc.).
-3. **`operationName`** *(opcional)* — a operação nomeada a executar quando o documento define múltiplas.
+1. **`query`** — the GraphQL document as a string. Either sent literally, or replaced by an identifier (see "Three modes" below).
+2. **`variables`** — a JSON object with the typed values referenced in the query (`$id`, `$first`, `$after`, etc.).
+3. **`operationName`** *(optional)* — the named operation to execute when the document defines multiple.
 
-O formato de transporte padrão é **`Content-Type: application/json`**. Alguns servidores também aceitam GET (`?query=...&variables=...`) para queries somente leitura passíveis de cache — útil porque respostas GET podem bater em uma CDN. Alguns grandes players enviam o body como `application/x-www-form-urlencoded`; veja "Variantes de formato de transporte (wire format)" abaixo.
+Standard wire format is **`Content-Type: application/json`**. Some servers also accept GET (`?query=...&variables=...`) for cacheable read-only queries — useful because GET responses can hit a CDN. A few large players send the body as `application/x-www-form-urlencoded` instead; see "Wire format variants" below.
 
-## Três modos de operação
+## Three modes of operation
 
-O modo em que o servidor opera determina o que você pode enviar.
+Which mode the server runs determines what you can send.
 
-### 1. Queries ad-hoc (API aberta)
+### 1. Ad-hoc queries (open API)
 
-O servidor aceita documentos GraphQL arbitrários. Você escreve a própria query e faz POST. Esse é o modo mais fácil e é comum em APIs SaaS B2B, endpoints GraphQL voltados a desenvolvedores e apps menores.
+The server accepts arbitrary GraphQL documents. You write the query yourself and POST it. This is the easiest mode and is common in B2B SaaS APIs, developer-facing GraphQL endpoints, and smaller apps.
 
 ```python
 import httpx
@@ -54,9 +54,9 @@ data = resp.json()["data"]
 
 ### 2. Automatic Persisted Queries (APQ)
 
-Otimização do Apollo: o cliente primeiro envia apenas um **hash SHA-256** da query. Se o servidor a tiver em cache, executa e retorna os dados. Se não tiver, retorna `{"errors":[{"extensions":{"code":"PERSISTED_QUERY_NOT_FOUND"}}]}`. O cliente tenta mais uma vez com o hash E a query completa; o servidor guarda o mapeamento em cache para chamadas futuras.
+Apollo's optimization: the client first sends only a **SHA-256 hash** of the query. If the server has it cached, it executes and returns the data. If not, it returns `{"errors":[{"extensions":{"code":"PERSISTED_QUERY_NOT_FOUND"}}]}`. The client retries once with both the hash AND the full query; the server caches the mapping for future calls.
 
-Reconheça APQ pelo envelope `extensions.persistedQuery`:
+Recognize APQ by the `extensions.persistedQuery` envelope:
 
 ```python
 import hashlib, json, httpx
@@ -80,24 +80,24 @@ if r.json().get("errors", [{}])[0].get("extensions", {}).get("code") == "PERSIST
 print(r.json()["data"])
 ```
 
-Para scraping, normalmente você pula a primeira etapa e já envia a query completa — APQ é uma otimização de cache, não um mecanismo de segurança.
+For scraping you usually skip the first hop and just send the full query — APQ is a cache optimization, not a security mechanism.
 
-### 3. Persisted queries estritas (somente registradas)
+### 3. Strict persisted queries (registered-only)
 
-O servidor só executa queries **pré-registradas em tempo de build**. Queries ad-hoc são rejeitadas. O cliente envia apenas um identificador — às vezes um hash SHA-256, às vezes um inteiro ou string opaca (`doc_id`, `query_id`, `id`).
+Server only executes queries that were **pre-registered at build time**. Ad-hoc queries are rejected. The client sends just an identifier — sometimes a SHA-256 hash, sometimes an opaque integer or string (`doc_id`, `query_id`, `id`).
 
-Esse é o modo mais difícil: você precisa **extrair o ID da query registrada** do frontend.
+This is the hardest mode: you must **extract the registered query ID** from the frontend.
 
-Onde encontrar:
-- Busque o nome da operação no bundle JS (`grep -ro "GetUserProfile" dist/`) — geralmente fica ao lado do ID
-- Olhe o body real da requisição no HAR/devtools — o cliente envia o ID diretamente
-- Alguns frameworks embutem o manifesto completo de queries registradas em uma global como `__APOLLO_QUERY_MANIFEST__` ou similar
+Where to find it:
+- Search the JS bundle for the operation name (`grep -ro "GetUserProfile" dist/`) — usually adjacent to the ID
+- Look in the HAR/devtools at the actual request body — the client sends the ID directly
+- Some frameworks embed the full registered-query manifest in a `__APOLLO_QUERY_MANIFEST__` or similar global
 
-**Pegadinha operacional:** esses IDs estão atrelados a um build específico do frontend. Quando o site faz deploy, os IDs mudam. Scrapers em produção precisam **re-extrair os IDs no início de cada execução** (ou fixar um manifesto capturado e aceitar quebra no deploy).
+**Operational gotcha:** these IDs are tied to a specific frontend build. When the site deploys, the IDs change. Production scrapers need to **re-extract IDs at the start of each run** (or pin to a captured manifest and accept breakage on deploy).
 
-## Padrão — scraper mínimo com pagination por cursor
+## Pattern — minimal scraper with cursor pagination
 
-A pagination em GraphQL é dominada pela especificação **Relay Cursor Connections**. Um campo de conexão expõe `edges[].node` mais um `pageInfo { hasNextPage endCursor }`. A pagination usa `first: N, after: <cursor>` (para frente) ou `last: N, before: <cursor>` (para trás).
+GraphQL pagination is dominated by the **Relay Cursor Connections spec**. A connection field exposes `edges[].node` plus a `pageInfo { hasNextPage endCursor }`. Pagination is `first: N, after: <cursor>` (forward) or `last: N, before: <cursor>` (backward).
 
 ```python
 import httpx
@@ -136,49 +136,49 @@ def iter_posts(username: str, page_size: int = 50):
             after = conn["pageInfo"]["endCursor"]
 ```
 
-Menos comuns, mas você também encontrará:
-- **Pagination por offset**: `query Posts($limit: Int, $offset: Int)` — APIs mais antigas ou fora do padrão Relay
-- **`pageInfo.hasMore` / `nextToken`** — fora da especificação, mas funcionalmente equivalente
-- **Sem wrapper de conexão**: a query retorna uma lista simples e um campo separado de "token da próxima página"
+Less common but you'll also see:
+- **Offset pagination**: `query Posts($limit: Int, $offset: Int)` — older or non-Relay APIs
+- **`pageInfo.hasMore` / `nextToken`** — non-spec but functionally equivalent
+- **No connection wrapper**: query returns a plain list and a separate "next page token" field
 
-## Descoberta de schema via introspection
+## Schema discovery via introspection
 
-Servidores GraphQL podem descrever seu próprio schema por meio da query especial `__schema`:
+GraphQL servers can describe their own schema via the special `__schema` query:
 
 ```graphql
 query { __schema { types { name fields { name type { name kind } } } } }
 ```
 
-Em APIs de dev / B2B, isso normalmente fica habilitado e entrega o grafo de tipos completo — valiosíssimo para montar queries sem ler código de frontend. Em apps de consumo em produção, quase sempre fica **desabilitado** (retorna "GraphQL introspection is not allowed"), mas vale fazer esse teste gratuito de 30 segundos primeiro. Se estiver desabilitado, recorra à leitura do bundle JS ou do HAR.
+In dev / B2B APIs this is usually enabled and gives you the full type graph — invaluable for crafting queries without reading frontend code. In production consumer apps it's almost always **disabled** (returns "GraphQL introspection is not allowed"), but it's a free 30-second check worth doing first. If disabled, fall back to reading the JS bundle or the HAR.
 
-## Variantes de formato de transporte (wire format)
+## Wire format variants
 
-A maioria dos servidores espera `Content-Type: application/json` com o body `{"query": "...", "variables": {...}}`. Duas variantes que vale conhecer:
+Most servers want `Content-Type: application/json` with the body `{"query": "...", "variables": {...}}`. Two variants worth knowing:
 
-**GET com query string.** Alguns servidores (especialmente os servidos por CDN com Apollo) aceitam requisições GET com `?query=...&variables=<urlencoded-json>&operationName=...`. Útil porque a resposta pode ser cacheada na CDN. Frequentemente usado junto com APQ para manter URLs curtas — apenas o hash e as variables trafegam na URL.
+**GET with query string.** Some servers (especially Apollo CDN-fronted ones) accept GET requests with `?query=...&variables=<urlencoded-json>&operationName=...`. Useful because the response can be CDN-cached. Often used in combination with APQ to keep URLs short — only the hash and variables travel in the URL.
 
-**Body form-urlencoded.** Algumas grandes plataformas sociais enviam GraphQL como **`application/x-www-form-urlencoded`** com o identificador da query (ex.: `doc_id` ou `query_hash`), `variables` serializado em JSON string e um campo de nome de operação — tudo embutido como campos de formulário. Continua sendo GraphQL, apenas com um formato de transporte incomum combinado a persisted queries estritas identificadas por um inteiro ou ID opaco. Reconheça por `doc_id=<integer>` (ou equivalente) e `variables=<urlencoded-JSON>` em um body de formulário onde você esperaria JSON. Quaisquer headers de auth/anti-bot enviados junto (tokens CSRF, IDs anti-spam, tokens de claim assinados) são **questões específicas do site**, não parte do contrato GraphQL — trate-os como qualquer outro desafio anti-bot daquele site, não como requisitos do GraphQL.
+**Form-urlencoded body.** Some large social platforms send GraphQL as **`application/x-www-form-urlencoded`** with the query identifier (e.g. `doc_id` or `query_hash`), a JSON-stringified `variables`, and an operation-name field — all embedded as form fields. It's still GraphQL, just an unusual wire format paired with strict persisted queries identified by an integer or opaque ID. Recognize by `doc_id=<integer>` (or equivalent) and `variables=<urlencoded-JSON>` in a form body where you'd expect JSON. Any auth/anti-bot headers riding alongside (CSRF tokens, anti-spam IDs, signed claim tokens) are **site-specific concerns**, not part of the GraphQL contract — treat them like any other anti-bot challenge for that site, not as GraphQL requirements.
 
-**`variables` encapsulado em base64.** Algumas implementações (comumente lojas de e-commerce que distribuem um SDK de frontend compartilhado) codificam `variables` como um **blob base64 de JSON** em vez de um objeto JSON literal. O body fica parecido com `variables=eyJjb3VudCI6MTAsImFmdGVyIjpudWxsfQ%3D%3D` — uma única string opaca onde você esperaria um objeto estruturado. Decodifique com `json.loads(base64.b64decode(unquote(blob)))`. A parte da query/hash persistido não muda; apenas `variables` carrega esse wrapper. Ao parametrizar para pagination, re-codifique o dict modificado de volta para base64 antes de enviar.
+**`variables` wrapped in base64.** Some implementations (commonly e-commerce storefronts that ship a shared frontend SDK) encode `variables` as a **base64-of-JSON blob** instead of a JSON object literal. The body looks like `variables=eyJjb3VudCI6MTAsImFmdGVyIjpudWxsfQ%3D%3D` — opaque single string where you'd expect a structured object. Decode by `json.loads(base64.b64decode(unquote(blob)))`. The query/persisted-hash side is unchanged; only `variables` carries the wrapper. When parametrizing for pagination, re-encode the modified dict back to base64 before sending.
 
-## GraphQL + REST híbrido
+## Hybrid GraphQL + REST
 
-**Não presuma que um site que usa GraphQL usa apenas GraphQL.** Produtos grandes rotineiramente rodam um backend híbrido onde GraphQL atende queries de listas/grids/feeds e endpoints REST (geralmente `/api/v1/...`) cuidam de páginas de detalhe, ações de escrita e pagination por recurso. Ao inventariar um alvo, procure no HAR **tanto** `/graphql` quanto caminhos `/api/`, `/v1/`, `/rest/` — os dados que você quer podem estar em qualquer um dos dois lados, e os cursors / IDs / headers de auth usados pelo REST podem ser totalmente diferentes do fluxo GraphQL, mesmo no mesmo host.
+**Do not assume that a site using GraphQL uses only GraphQL.** Large products routinely run a hybrid backend where GraphQL serves list/grid/feed queries and REST endpoints (often `/api/v1/...`) handle detail views, write actions, and per-resource pagination. When inventorying a target, search the HAR for **both** `/graphql` and `/api/`, `/v1/`, `/rest/` paths — the data you want may live on either side, and the cursors / IDs / auth headers used by REST may be entirely different from the GraphQL flow even on the same host.
 
-## Pegadinhas
+## Gotchas
 
-- **HTTP 200 + erros.** O código de status reflete apenas a saúde do transporte. `data` pode vir `null` enquanto `errors` está preenchido, ou `data` parcial pode coexistir com `errors` parciais. Sempre verifique ambos: `payload.get("errors")` primeiro, depois `payload["data"]`.
-- **Limites de complexidade / custo, não limites de requisições.** Muitos servidores GraphQL aplicam rate limit pelo **custo da query** (profundidade, largura, número de nós resolvidos) em vez da contagem de requisições. Você pode ser bloqueado após uma única requisição gigante ou rodar consultas baratas sem limite. Se bater em `MAX_QUERY_COMPLEXITY` / `COST_EXCEEDED`, reduza o conjunto de campos selecionados ou divida em múltiplas queries menores — proxies e retries não vão ajudar.
-- **Batching.** Alguns servidores aceitam um **array de operações** em uma única requisição: `[{query, variables}, {query, variables}]` e retornam `[{data, errors}, ...]` em ordem. Quando suportado, é um multiplicador gratuito de 5–10x no throughput sem custo extra de rate limit. Teste enviando um lote de 2 operações e veja se recebe de volta um array de 2 elementos.
-- **Manifestos de persisted queries mudam a cada deploy.** Se você faz scraping de um servidor com persisted queries estritas, os IDs extraídos hoje podem ficar inválidos amanhã. Re-extraia a cada execução ou detecte `PersistedQueryNotFound` / equivalente e atualize.
-- **Auth fica fora da query.** O GraphQL em si não define esquema de autenticação — tokens trafegam em headers HTTP (`Authorization: Bearer ...`) ou cookies, exatamente como em REST. SPAs costumam guardar o token no `localStorage` e anexá-lo em um interceptor; replique copiando o header de um HAR em vez de tentar fazer engenharia reversa do fluxo de login.
-- **Diretivas `@defer` / `@stream`** retornam **respostas multipart** (`multipart/mixed`), não um único objeto JSON. O cliente recebe o payload inicial imediatamente e chunks adicionais via streaming. Raro em alvos de scraping, mas aparece em servidores Apollo/Relay modernos. Se `r.json()` falhar com erro de parse e a resposta for `multipart/mixed`, o motivo é esse — você precisa de um parser de streaming.
-- **Subscriptions sobre WebSocket (`graphql-ws`, `graphql-transport-ws`).** Quase nunca são o alvo do scraping — são canais push em tempo real. Se vir upgrades de WebSocket para `/graphql`, são subscriptions; os dados também ficam acessíveis pelo endpoint normal de query em quase todos os casos.
-- **Não confie em `operationName` para identificar a query.** É um rótulo para logging/roteamento. Duas requisições com o mesmo operationName podem carregar queries diferentes. Identifique pela própria string `query` (ou pelo hash / `doc_id` quando persistida).
+- **HTTP 200 + errors.** The status code only reflects transport health. `data` can be `null` while `errors` is populated, or partial `data` can coexist with partial `errors`. Always check both: `payload.get("errors")` first, then `payload["data"]`.
+- **Complexity / cost limits, not request limits.** Many GraphQL servers rate-limit by **query cost** (depth, breadth, number of resolved nodes) rather than request count. You can be blocked after a single oversized request, or run unlimited cheap ones. If you hit `MAX_QUERY_COMPLEXITY` / `COST_EXCEEDED`, narrow the selection set or split into multiple smaller queries — proxies and retries won't help.
+- **Batching.** Some servers accept an **array of operations** in a single request: `[{query, variables}, {query, variables}]` and return `[{data, errors}, ...]` in order. When supported, this is a free 5–10x throughput multiplier with no extra rate-limit cost. Test by sending a 2-op batch and seeing if you get a 2-element array back.
+- **Persisted query manifests change on deploy.** If you're scraping a strict-persisted-queries server, the IDs you extracted today may be invalid tomorrow. Either re-extract on every run or detect `PersistedQueryNotFound` / equivalent and refresh.
+- **Auth lives outside the query.** GraphQL itself defines no auth scheme — tokens travel in HTTP headers (`Authorization: Bearer ...`) or cookies, exactly like REST. SPAs commonly stash the token in `localStorage` and attach it in an interceptor; replicate by grabbing the header out of a HAR rather than trying to reverse the login flow.
+- **`@defer` / `@stream` directives** return **multipart responses** (`multipart/mixed`), not a single JSON object. The client receives the initial payload immediately and additional chunks streamed in. Rare in scraping targets but you'll see it on modern Apollo/Relay servers. If `r.json()` fails with a parse error and the response is `multipart/mixed`, that's why — you need a streaming parser.
+- **Subscriptions over WebSocket (`graphql-ws`, `graphql-transport-ws`).** Almost never the scraping target — these are real-time push channels. If you see WebSocket upgrades to `/graphql`, it's subscriptions; the data is also reachable via the regular query endpoint in nearly every case.
+- **Don't trust `operationName` to identify the query.** It's a label for logging/routing. Two requests with the same operation name can carry different queries. Identify by the `query` string itself (or by hash / doc_id when persisted).
 
-## Relacionados
+## Related
 
-- `discovery/har-driven-workflow.md` — capturar operações GraphQL de uma sessão real
-- `discovery/devtools-workflow.md` — localizar o endpoint `/graphql` e extrair bodies de queries
-- `spa-frameworks.md` — hosts SPA são os clientes GraphQL mais comuns; tokens de auth geralmente vêm do `localStorage` da SPA
-- `templated-cms-schema-drift.md` — variação de schema entre implantações também se aplica a GraphQL: o mesmo nome de operação pode retornar formatos ligeiramente diferentes entre tenants ou ambientes
+- `discovery/har-driven-workflow.md` — capturing GraphQL operations from a real session
+- `discovery/devtools-workflow.md` — locating the `/graphql` endpoint and extracting query bodies
+- `spa-frameworks.md` — SPA hosts are the most common GraphQL clients; auth tokens usually come from the SPA's localStorage
+- `templated-cms-schema-drift.md` — schema drift across deployments applies to GraphQL too: the same operation name can return slightly different shapes across tenants or environments

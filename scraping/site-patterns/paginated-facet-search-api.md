@@ -1,28 +1,28 @@
-# API de busca paginada com facets
+# Paginated facet-search API
 
-Um padrão que reaparece sempre que o frontend tem uma UI de "página de resultados de busca com filtros na barra lateral" — portais de dados abertos, catálogos de e-commerce, bibliotecas de documentos, classificados. O servidor expõe um único endpoint que recebe uma query string + um conjunto de filtros `refine.<field>=<value>` e retorna uma lista paginada de registros mais as **contagens de facets** que alimentam a barra lateral de filtros.
+A pattern that recurs whenever the frontend has a "search results page with sidebar filters" UI — open-data portals, e-commerce catalogs, document libraries, classifieds. The server exposes a single endpoint that takes a query string + a set of `refine.<field>=<value>` filters and returns a paginated list of records plus the **facet counts** that power the filter sidebar.
 
-A peculiaridade definidora: esses endpoints quase sempre têm um **limite rígido de offset** (geralmente 10 000) abaixo do tamanho real do dataset. Iterar ingenuamente `start=0, 100, 200, ...` para silenciosamente de retornar linhas depois que o limite é atingido, *mesmo que `nhits` informe milhões*. A solução alternativa é fatiar a consulta por valor de facet em subconsultas menores que o limite.
+The defining quirk: these endpoints almost always have a **hard offset cap** (usually 10 000) below the actual dataset size. Naively iterating `start=0, 100, 200, ...` will silently stop returning rows after the cap is hit, *even if `nhits` reports millions*. The workaround is to slice the query by facet value into sub-queries each smaller than the cap.
 
-## Quando você vê isso
+## When you see this
 
-- Endpoint GET com formato como `/api/records/1.0/search/`, `/api/explore/v2.1/catalog/datasets/<slug>/records`, `/search?q=`, `/catalog/v1/items`
-- Query params incluem `rows=` / `limit=`, `start=` / `offset=`, `facet=<field>` (declara facets a calcular), `refine.<field>=<value>` (filtra por valor de facet), `q=<full-text>`, `sort=`
-- Envelope de resposta: `{"records": [...], "nhits": <total_int>, "facet_groups": [{"name": "<field>", "facets": [{"name": "<value>", "count": N}, ...]}]}` ou `{"results": [...], "total_count": N, "facets": {...}}`
-- O frontend tem uma barra lateral com filtros de checkbox e uma contagem de "X resultados" que atualiza conforme os filtros são aplicados
+- GET endpoint shaped like `/api/records/1.0/search/`, `/api/explore/v2.1/catalog/datasets/<slug>/records`, `/search?q=`, `/catalog/v1/items`
+- Query params include `rows=` / `limit=`, `start=` / `offset=`, `facet=<field>` (declare facets to compute), `refine.<field>=<value>` (filter by facet value), `q=<full-text>`, `sort=`
+- Response envelope: `{"records": [...], "nhits": <total_int>, "facet_groups": [{"name": "<field>", "facets": [{"name": "<value>", "count": N}, ...]}]}` or `{"results": [...], "total_count": N, "facets": {...}}`
+- Frontend has a sidebar with checkbox filters and a "X results" count that updates as filters apply
 
-## Como funciona
+## How it works
 
-O endpoint é um wrapper fino sobre um motor de busca (Elasticsearch, Solr, Algolia ou um índice invertido próprio). Para cada requisição, o servidor executa:
+The endpoint is a thin wrapper over a search engine (Elasticsearch, Solr, Algolia, or a custom inverted index). For each request the server runs:
 
-1. A consulta full-text (`q=`)
-2. Filtros especificados por parâmetros repetidos `refine.<field>=<value>` (múltiplos valores = OR dentro do campo, AND entre campos)
-3. Faz a pagination via `start` + `rows`
-4. Calcula contagens de facet para os campos `facet=` declarados na requisição — são elas que preenchem a barra lateral
+1. The full-text query (`q=`)
+2. Filters specified by `refine.<field>=<value>` repeated params (multiple values = OR within field, AND between fields)
+3. Paginates via `start` + `rows`
+4. Computes facet counts for the `facet=` fields declared in the request — those are what populate the sidebar
 
-O resultado é `nhits` (total de documentos correspondentes) + a página atual de registros + grupos de facet com contagem por valor. Você percorre as páginas até `start + len(records) >= nhits`.
+The result is `nhits` (total matching documents) + the current page of records + facet groups with count-per-value. You walk pages until `start + len(records) >= nhits`.
 
-## Padrão — pagination simples
+## Pattern — simple pagination
 
 ```python
 import httpx
@@ -47,11 +47,11 @@ def iter_records(client: httpx.Client, dataset: str, refines: dict | None = None
             return
 ```
 
-Isso funciona **apenas quando o tamanho total do dataset está abaixo do limite de offset**. Acima disso, você precisa da abordagem de fatiamento por facet.
+This works **only when the total dataset size is below the offset cap**. Above it, you need the facet-slice approach.
 
-## Contornando o limite de offset com fatiamento por facet
+## Bypassing the offset cap by facet-slicing
 
-Quando `nhits` é, digamos, 87 000, mas o servidor retorna páginas vazias após `start=10000`, você atingiu o limite. O truque: escolha um facet de baixa cardinalidade (ano da data, categoria, região, status) e execute a mesma consulta *uma vez por valor de facet*, aplicando `refine.<field>=<value>`. Cada subconsulta tem seu próprio `nhits` menor que o limite, e você percorre cada uma separadamente:
+When `nhits` is, say, 87 000 but the server returns empty pages after `start=10000`, you've hit the cap. The trick: pick a low-cardinality facet (date year, category, region, status) and run the same query *once per facet value*, with `refine.<field>=<value>` applied. Each sub-query has its own `nhits` smaller than the cap, and you walk each separately:
 
 ```python
 def list_facet_values(client, dataset: str, facet_field: str) -> list[tuple[str, int]]:
@@ -77,36 +77,36 @@ def iter_all_with_facet_slice(client, dataset: str, slice_field: str, cap: int =
                 yield from iter_records(client, dataset, refines={slice_field: value, "<second_facet>": sub_value})
 ```
 
-Escolha o campo de facet estrategicamente: baixa cardinalidade (para não fazer milhares de sub-requisições), mas alta o suficiente para que cada fatia caiba abaixo do limite. O ano de uma data costuma funcionar; um enum de status também.
+Pick the facet field strategically: low cardinality (so you don't make thousands of sub-requests) but high enough that each slice fits under the cap. A date year often works; a status-enum often does too.
 
-Quando nem mesmo um fatiamento em dois facets reduz o suficiente, as únicas opções restantes são:
-- Usar o endpoint de exportação em lote se a plataforma oferecer um (`/exports/json`, `/exports/csv`, `/download`)
-- Passar para o predicado full-text `q=` da API como fatia artificial (`q=a*`, `q=b*`, ...)
-- Aceitar que você só consegue obter uma amostra e documentar o limite
+When even a two-facet slice doesn't shrink enough, the only remaining options are:
+- Use the bulk export endpoint if the platform offers one (`/exports/json`, `/exports/csv`, `/download`)
+- Switch to the API's `q=` full-text predicate as an artificial slice (`q=a*`, `q=b*`, ...)
+- Accept that you can only get a sample and document the limit
 
-## Exportação em lote — tente isso primeiro
+## Bulk export — try this first
 
-Muitas plataformas expõem uma URL separada `/exports/json` ou `/exports/csv` no mesmo dataset que **contorna completamente o limite de offset** — ela faz streaming do conjunto completo de resultados de uma só vez (geralmente com gzip). Sempre verifique isso antes de construir um scraper com fatiamento por facet:
+Many platforms expose a separate `/exports/json` or `/exports/csv` URL on the same dataset that **bypasses the offset cap entirely** — it streams the full result set in one shot (often gzipped). Always check for it before building a facet-slice scraper:
 
 ```bash
 curl -s 'https://host/api/explore/v2.1/catalog/datasets/<slug>/exports/json?limit=-1' \
   | jq 'length'
 ```
 
-Se funcionar, pronto — é uma única requisição para o dataset inteiro, sem precisar de pagination.
+If it works, you're done — that's a single request for the whole dataset, no pagination needed.
 
-## Pegadinhas
+## Gotchas
 
-- **O limite rígido de offset é invisível.** Sem erro, sem aviso — as páginas simplesmente ficam vazias. `nhits` continua informando o total real. Sempre teste: se `start=cap` retornar zero linhas mas `nhits > cap`, esse é o limite.
-- **Contagem de facet != contagem de registros em uma fatia.** Uma contagem de facet é o número de *documentos únicos* que correspondem àquele valor dentro do filtro mais amplo. Ao aplicar `refine.<field>=<value>` e percorrer os registros, você pode obter menos linhas do que a contagem do facet se alguns registros não tiverem o campo. Use o `nhits` da própria fatia como verdade, não a contagem do facet da consulta sem fatiamento.
-- **A sintaxe do parâmetro `refine.` varia.** OpenDataSoft usa `refine.field=value`, Algolia usa `facetFilters[]=field:value`, Solr usa `fq=field:value`, frontends Elasticsearch costumam usar `filter[field]=value`. Inspecione um HAR real.
-- **Semântica de múltiplos valores.** `refine.field=A&refine.field=B` é **OR** no OpenDataSoft (casa A ou B). Filtrar em campos diferentes é **AND**. Confirme enviando dois refines e comparando `nhits` com a união esperada.
-- **O parâmetro de ordenação não é portável.** `sort=-date` (decrescente) em uma plataforma é `sort=date desc` em outra. Se precisar de pagination estável entre requisições, ordene por um ID único, não por data.
-- **Geo facets são diferentes.** Algumas plataformas expõem `geofilter.distance=lat,lon,radius_m` ou `geofilter.polygon=`. Eles não são facets no sentido de contagem por valor — são predicados espaciais. API diferente.
-- **Contagens podem ser aproximadas** em alta cardinalidade. Backends Elasticsearch frequentemente retornam `nhits` como aproximação quando o valor é grande (a flag `track_total_hits` controla isso). O número é preciso dentro de alguns pontos percentuais, não exato.
+- **Hard offset cap is invisible.** No error, no warning — pages just become empty. `nhits` keeps reporting the true total. Always test: if `start=cap` returns zero rows but `nhits > cap`, that's the cap.
+- **Facet count != record count in a slice.** A facet count is the number of *unique documents* matching that value within the broader filter. When you apply `refine.<field>=<value>` and walk the records, you may get fewer rows than the facet count if some records lack the field. Use the slice's own `nhits` as the truth, not the facet count from the unsliced query.
+- **`refine.` parameter syntax varies.** OpenDataSoft uses `refine.field=value`, Algolia uses `facetFilters[]=field:value`, Solr uses `fq=field:value`, Elasticsearch fronts often use `filter[field]=value`. Inspect a real HAR.
+- **Multi-value semantics.** `refine.field=A&refine.field=B` is **OR** in OpenDataSoft (matches A or B). Filtering across different fields is **AND**. Confirm by sending two refines and comparing `nhits` to the union you expect.
+- **Sort parameter is non-portable.** `sort=-date` (descending) on one platform is `sort=date desc` on another. If you need stable pagination across requests, use a unique-id sort, not a date sort.
+- **Geo facets are different.** Some platforms expose `geofilter.distance=lat,lon,radius_m` or `geofilter.polygon=`. These are not facets in the count-by-value sense — they're spatial predicates. Different API.
+- **Counts may be approximated** at high cardinality. Elasticsearch backends often return `nhits` as an approximation when the value is large (the `track_total_hits` flag controls this). The number is correct to within a few percent, not exact.
 
-## Relacionados
+## Related
 
-- `arcgis-feature-server.md` — quando o dataset é espacial, o caminho ArcGIS pode estar disponível junto ou no lugar deste
-- `../discovery/har-driven-workflow.md` — recuperar o formato do endpoint e a convenção do parâmetro refine a partir de uma sessão real
-- `templated-cms-schema-drift.md` — o mesmo fornecedor de plataforma SaaS implantado em muitos tenants usa o mesmo protocolo, mas os nomes dos campos de facet vão variar por dataset
+- `arcgis-feature-server.md` — when the dataset is spatial, the ArcGIS path may be available alongside or instead of this one
+- `../discovery/har-driven-workflow.md` — recovering the endpoint shape and refine-param convention from a real session
+- `templated-cms-schema-drift.md` — the same SaaS-platform-vendor deployed on many tenants uses the same protocol but the facet field names will differ per dataset

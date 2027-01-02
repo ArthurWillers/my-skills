@@ -1,35 +1,35 @@
-# Identificação e Resolução de CAPTCHA
+# CAPTCHA Identification & Solving
 
-## Passo 1 — Identifique sempre o tipo de CAPTCHA primeiro
+## Step 1 — Always identify the CAPTCHA type first
 
-**Nunca recomende ou use um solver sem saber o tipo exato de CAPTCHA.** CAPTCHAs diferentes exigem solvers diferentes, e nem todos os serviços suportam todos os tipos.
+**Never recommend or use a solver without knowing the exact CAPTCHA type.** Different CAPTCHAs require different solvers, and not all services support all types.
 
-Ao encontrar um CAPTCHA:
+When a CAPTCHA is encountered:
 
-1. Peça ao usuário uma captura de tela (screenshot) dele
-2. Identifique o tipo pela aparência visual + código-fonte da página
-3. Verifique se o solver suporta esse tipo (consulte a tabela de compatibilidade abaixo)
-4. Só então recomende e implemente
+1. Ask the user for a screenshot of it
+2. Identify the type from the visual + page source
+3. Verify the solver supports it (check the compatibility table below)
+4. Only then recommend and implement
 
 ---
 
-## Guia de identificação de CAPTCHA
+## CAPTCHA identification guide
 
-### Pela aparência visual
+### By visual appearance
 
-| O que você vê | Tipo de CAPTCHA | Notas |
+| What you see | CAPTCHA type | Notes |
 |---|---|---|
-| Caixa de seleção "I'm not a robot" + grade de imagens | **reCAPTCHA v2** | Mais comum. A caixa aciona o challenge de imagens |
-| Nenhum elemento visível, challenge invisível | **reCAPTCHA v3** | Baseado em pontuação (score), sem interação do usuário |
-| Challenge de imagem + áudio, logo do hCaptcha | **hCaptcha** | Usado por Cloudflare, Discord e muitos sites da UE |
-| Challenge giratório/flutuante com marca da Cloudflare | **Cloudflare Turnstile** | Mais recente, verificação comportamental baseada em JS |
-| Clique nas imagens que correspondem à descrição | **Arkose Labs (FunCaptcha)** | Usado por Facebook, Xbox, Roblox |
-| Arraste o controle deslizante para completar o quebra-cabeça | **GeeTest v3/v4** | Comum em sites chineses e alguns portais da UE |
-| Digite o texto de uma imagem distorcida | **Text CAPTCHA (clássico)** | Legado, facilmente resolvível com OCR |
-| "Prove you're human" com análise comportamental | **AWS WAF CAPTCHA** | Usa challenge de áudio/visual |
-| Logo "K" da Kasada no canto | **Kasada** | Comportamental, sem solver padrão |
+| "I'm not a robot" checkbox + image grid | **reCAPTCHA v2** | Most common. Checkbox triggers image challenge |
+| No visible element, invisible challenge | **reCAPTCHA v3** | Score-based, no user interaction |
+| Image + audio challenge, hCaptcha logo | **hCaptcha** | Used by Cloudflare, Discord, many EU sites |
+| Spinning/floating challenge with Cloudflare branding | **Cloudflare Turnstile** | Newer, JS-based behavioral check |
+| Click the images matching the description | **Arkose Labs (FunCaptcha)** | Used by Facebook, Xbox, Roblox |
+| Drag the slider to complete the puzzle | **GeeTest v3/v4** | Common on Chinese sites, some EU portals |
+| Enter text from distorted image | **Text CAPTCHA (classic)** | Legacy, easily solvable with OCR |
+| "Prove you're human" with behavior analysis | **AWS WAF CAPTCHA** | Uses audio/visual challenge |
+| Kasada "K" logo in corner | **Kasada** | Behavioral, no standard solver |
 
-### Pelo código-fonte da página
+### From page source
 
 ```python
 import re, requests
@@ -57,33 +57,33 @@ print(identify_captcha_from_html(html))
 
 ---
 
-## Compatibilidade das plataformas de solver
+## Solver platform compatibility
 
-Sempre verifique o suporte antes de recomendar. Esta tabela reflete o suporte conhecido em 2026:
+Always verify support before recommending. This table reflects known support as of 2026:
 
-| Tipo de CAPTCHA | 2captcha | CapSolver | Anti-Captcha | DeathByCaptcha | Notas |
+| CAPTCHA Type | 2captcha | CapSolver | Anti-Captcha | DeathByCaptcha | Notes |
 |---|:---:|:---:|:---:|:---:|---|
-| reCAPTCHA v2 | ✅ | ✅ | ✅ | ✅ | Suporte universal |
-| reCAPTCHA v3 | ✅ | ✅ | ✅ | ✅ | Precisa dos parâmetros `action` + `min_score` |
-| hCaptcha | ✅ | ✅ | ✅ | ✅ | Precisa de `sitekey` + URL da página |
-| Cloudflare Turnstile | ✅ | ✅ | ✅ | ❌ | Mais recente, nem todos os serviços suportam |
-| Arkose Labs | ✅ | ✅ | ✅ | ❌ | Caro, baixa taxa de sucesso |
-| GeeTest v3 | ✅ | ✅ | ✅ | ✅ | Precisa dos parâmetros `gt` + `challenge` |
-| GeeTest v4 | ✅ | ✅ | ❌ | ❌ | Muito mais difícil, maior taxa de falha |
+| reCAPTCHA v2 | ✅ | ✅ | ✅ | ✅ | Universal support |
+| reCAPTCHA v3 | ✅ | ✅ | ✅ | ✅ | Needs `action` + `min_score` param |
+| hCaptcha | ✅ | ✅ | ✅ | ✅ | Needs `sitekey` + page URL |
+| Cloudflare Turnstile | ✅ | ✅ | ✅ | ❌ | Newer, not all services support |
+| Arkose Labs | ✅ | ✅ | ✅ | ❌ | Expensive, low success rate |
+| GeeTest v3 | ✅ | ✅ | ✅ | ✅ | Needs `gt` + `challenge` params |
+| GeeTest v4 | ✅ | ✅ | ❌ | ❌ | Much harder, higher failure rate |
 | AWS WAF CAPTCHA | ❌ | ✅ | ❌ | ❌ | CapSolver `AntiAwsWafTask` |
-| DataDome | ❌ | ✅ | ❌ | ❌ | CapSolver tem uma task para DataDome; ainda exige proxy + UA correspondentes |
-| Kasada | ❌ | ⚠️ | ❌ | ❌ | Proof-of-work; apenas especialista/gerenciado, instável via solvers genéricos |
-| Text/Image CAPTCHA | ✅ | ✅ | ✅ | ✅ | Operadores humanos ou OCR |
+| DataDome | ❌ | ✅ | ❌ | ❌ | CapSolver has a DataDome task; still needs matching proxy + UA |
+| Kasada | ❌ | ⚠️ | ❌ | ❌ | Proof-of-work; specialist/managed only, unreliable via generic solvers |
+| Text/Image CAPTCHA | ✅ | ✅ | ✅ | ✅ | Human workers or OCR |
 
-**O CapSolver é baseado em IA/ML** (não em operadores humanos como 2Captcha/Anti-Captcha clássicos), por isso é rápido em challenges do tipo token — Turnstile e reCAPTCHA v3 normalmente resolvem em **menos de 3s**. Sua API é **compatível com 2Captcha**, então migrar entre os dois costuma ser só trocar a URL base.
+**CapSolver is AI/ML-based** (not human-worker like classic 2Captcha/Anti-Captcha), so it's fast on token-type challenges — Turnstile and reCAPTCHA v3 typically resolve in **under 3s**. Its API is **2Captcha-compatible**, so migration between the two is mostly a base-URL swap.
 
-**Quando nenhum suportar (Kasada, F5/Shape, DataDome difícil):** use um managed unblocker que resolva o challenge internamente — Zyte API, Bright Data Web Unlocker, ZenRows. Veja `networking/proxy-providers.md`.
+**When none support it (Kasada, F5/Shape, hard DataDome):** use a managed unblocker that handles the challenge internally — Zyte API, Bright Data Web Unlocker, ZenRows. See `networking/proxy-providers.md`.
 
 ---
 
-## Extraindo parâmetros de CAPTCHA da página
+## Extracting CAPTCHA parameters from the page
 
-Antes de chamar um solver, você precisa do `sitekey` e da URL da página:
+Before calling a solver, you need `sitekey` and page URL:
 
 ```python
 import re
@@ -128,9 +128,9 @@ def extract_captcha_params(html: str, page_url: str) -> dict:
 
 ---
 
-## Integração com 2captcha
+## 2captcha integration
 
-Documentação: https://2captcha.com/api-docs
+Docs: https://2captcha.com/api-docs
 
 ```python
 import requests, time
@@ -190,9 +190,9 @@ class TwoCaptchaSolver:
 
 ---
 
-## Integração com CapSolver
+## CapSolver integration
 
-Documentação: https://docs.capsolver.com
+Docs: https://docs.capsolver.com
 
 ```python
 import requests, time
@@ -238,9 +238,9 @@ class CapSolver:
 
 ---
 
-## Enviando o token de CAPTCHA para o site
+## Submitting CAPTCHA token to the site
 
-Depois de resolver, injete o token no formulário ou na chamada de API:
+After solving, inject the token into the form or API call:
 
 ```python
 # reCAPTCHA / hCaptcha — inject into form POST
@@ -259,16 +259,16 @@ page.click("button[type='submit']")
 
 ---
 
-## Referência de custo (aproximada, 2026)
+## Cost reference (approximate, 2026)
 
-| Tipo de CAPTCHA | 2captcha | CapSolver | Notas |
+| CAPTCHA Type | 2captcha | CapSolver | Notes |
 |---|---|---|---|
-| reCAPTCHA v2 | ~$1.00/1000 | ~$0.80/1000 (→$0.65 em volume) | Mais comum |
-| reCAPTCHA v3 | ~$2.00/1000 | ~$1.50/1000 | Custo mais alto |
+| reCAPTCHA v2 | ~$1.00/1000 | ~$0.80/1000 (→$0.65 at volume) | Most common |
+| reCAPTCHA v3 | ~$2.00/1000 | ~$1.50/1000 | Higher cost |
 | hCaptcha | ~$2.00/1000 | ~$1.50/1000 | |
-| Turnstile | ~$1.00/1000 | ~$1.20/1000 | Resolve em <3s (CapSolver) |
+| Turnstile | ~$1.00/1000 | ~$1.20/1000 | Solves in <3s (CapSolver) |
 | GeeTest v4 | ~$4.00/1000 | ~$1.20/1000 | |
-| Arkose Labs | ~$4.00/1000 | ~$3.00/1000 | Baixa taxa de sucesso |
-| DataDome | — | cotação por volume | Task de token; combine com proxy/UA correspondentes |
+| Arkose Labs | ~$4.00/1000 | ~$3.00/1000 | Low success rate |
+| DataDome | — | quote per volume | Token task; pair with matching proxy/UA |
 
-**Sempre informe o custo ao usuário antes de implementar.** Exemplo: "Este site usa hCaptcha. Resolver 10.000 CAPTCHAs = ~$15–20 com 2captcha."
+**Always tell the user the cost before implementing.** Example: "This site uses hCaptcha. Solving 10,000 CAPTCHAs = ~$15–20 with 2captcha."

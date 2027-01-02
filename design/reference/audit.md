@@ -1,161 +1,159 @@
-Execute verificações **técnicas** sistemáticas de qualidade e gere um relatório abrangente. Não corrija problemas; documente-os para outros comandos resolverem.
+Run systematic **technical** quality checks and generate a comprehensive report. Don't fix issues; document them for other commands to address.
 
-Isto é uma auditoria em nível de código, não uma crítica de design. Verifique o que é mensurável e verificável na implementação.
+This is a code-level audit, not a design critique. Check what's measurable and verifiable in the implementation.
 
-**Apenas web.** Plataformas nativas (`ios` / `android` / `adaptive`) seguem [audit.native.md](audit.native.md); se o projeto for nativo, mude para ele agora.
+**Web only.** Native platforms (`ios` / `android` / `adaptive`) route to [audit.native.md](audit.native.md) instead; if the project is native, switch to it now.
 
-## Varredura diagnóstica
+## Diagnostic Scan
 
-Execute verificações abrangentes em 5 dimensões e pontue cada uma de 0 a 4 usando os critérios abaixo. Quando o app não puder rodar e existirem goldens de regressão visual ou fixtures de capturas commitados, inspecione-os e verifique se estão atualizados em relação aos tokens, CSS, componentes ou assets atuais.
+Run comprehensive checks across 5 dimensions and score each from 0 to 4 using the criteria below. When the app cannot run and committed visual-regression goldens or screenshot fixtures exist, inspect them and verify their freshness against current tokens, CSS, components, or assets.
 
-### 1. Acessibilidade (A11y)
+### 1. Accessibility (A11y)
 
-Regras e método em [acessibilidade.md](acessibilidade.md); aqui só a pontuação. Separe no relatório o que foi checado por ferramenta, por pessoa (teclado/leitor) e o que ficou sem checar.
+**Check for**:
+- **Contrast issues**: Text contrast < 4.5:1 (< 3:1 large text), including small metadata (11–13 px) and section headings — never light gray on textured/dotted backgrounds
+- **Motion & reduced motion**: Verify on desktop and mobile by watching at normal speed (static screenshots never approve motion): tracked transitions morph perceptibly (250–450 ms, per [morph.md](morph.md)); `prefers-reduced-motion` preserves state/feedback via short fade or direct swap (flag global `0.01ms` kills, flashing, or blocking motion)
+- **ARIA & control states**: Proper roles, accessible names, and states; off vs. disabled switches visually distinct; icon-only controls have accessible name (+ label/tooltip in dense lists)
+- **Keyboard navigation**: Missing focus indicators, illogical tab order, keyboard traps
+- **Semantic HTML**: Improper heading hierarchy, missing landmarks, divs instead of buttons
+- **Alt text**: Missing or poor image descriptions
+- **Form issues**: Inputs without labels, poor error messaging, missing required indicators
 
-**Verifique**:
-- **Problemas de contraste**: Contraste de texto < 4.5:1 (< 3:1 em texto grande), incluindo metadados pequenos (11–13 px) e títulos de seção — nunca cinza claro sobre fundos texturizados/pontilhados
-- **Motion e movimento reduzido**: Verifique em desktop e mobile assistindo em velocidade normal (capturas estáticas nunca aprovam motion): transições rastreadas fazem morph perceptível (250–450 ms, conforme [morph.md](morph.md)); `prefers-reduced-motion` preserva estado/feedback via fade curto ou troca direta (sinalize cortes globais de `0.01ms`, piscadas ou motion bloqueante)
-- **ARIA e estados de controle**: Roles, nomes acessíveis e estados corretos; switches desligados vs. desabilitados visualmente distintos; controles só com ícone têm nome acessível (+ rótulo/tooltip em listas densas)
-- **Navegação por teclado**: Indicadores de foco ausentes, ordem de tab ilógica, armadilhas de teclado
-- **HTML semântico**: Hierarquia de headings incorreta, landmarks ausentes, divs no lugar de buttons
-- **Texto alternativo**: Descrições de imagem ausentes ou ruins
-- **Problemas em formulários**: Inputs sem rótulo, mensagens de erro ruins, indicadores de obrigatoriedade ausentes
-
-**Pontuação 0-4**: 0=Inacessível (falha WCAG A), 1=Lacunas graves (poucos rótulos ARIA, sem nav por teclado), 2=Parcial (algum esforço de a11y, lacunas significativas), 3=Bom (WCAG AA quase todo atendido, lacunas menores), 4=Excelente (WCAG AA totalmente atendido, próximo de AAA)
+**Score 0-4**: 0=Inaccessible (fails WCAG A), 1=Major gaps (few ARIA labels, no keyboard nav), 2=Partial (some a11y effort, significant gaps), 3=Good (WCAG AA mostly met, minor gaps), 4=Excellent (WCAG AA fully met, approaches AAA)
 
 ### 2. Performance
 
-**Verifique**:
-- **Layout thrashing**: Leitura/escrita de propriedades de layout dentro de loops
-- **Animações caras**: Animação casual de propriedades de layout, efeitos de blur/filter/sombra sem limite ou efeitos que visivelmente perdem frames
-- **Otimização ausente**: Imagens sem lazy loading, assets sem otimização
-- **Uso excessivo de will-change**: `will-change` aplicado de forma ampla ou mantido em repouso (é uma dica direcionada para animações caras conhecidas, não requisito padrão)
-- **Tamanho de bundle**: Imports desnecessários, dependências não usadas
-- **Performance de renderização**: Re-renders desnecessários, falta de memoization
+**Check for**:
+- **Layout thrashing**: Reading/writing layout properties in loops
+- **Expensive animations**: Casual layout-property animation, unbounded blur/filter/shadow effects, or effects that visibly drop frames
+- **Missing optimization**: Images without lazy loading, unoptimized assets
+- **will-change overuse**: `will-change` applied broadly or left on at rest (it is a targeted hint for known expensive animations, not a baseline requirement)
+- **Bundle size**: Unnecessary imports, unused dependencies
+- **Render performance**: Unnecessary re-renders, missing memoization
 
-**Pontuação 0-4**: 0=Problemas severos (layout thrash, nada otimizado), 1=Problemas graves (sem lazy loading, animações caras), 2=Parcial (alguma otimização, ainda com lacunas), 3=Bom (majoritariamente otimizado, melhorias menores possíveis), 4=Excelente (rápido, enxuto, bem otimizado)
+**Score 0-4**: 0=Severe issues (layout thrash, unoptimized everything), 1=Major problems (no lazy loading, expensive animations), 2=Partial (some optimization, gaps remain), 3=Good (mostly optimized, minor improvements possible), 4=Excellent (fast, lean, well-optimized)
 
 ### 3. Theming
 
-**Verifique**:
-- **Cores hard-coded**: Cores fora dos design tokens
-- **Modo escuro quebrado**: Variantes escuras ausentes, contraste ruim no tema escuro
-- **Tokens inconsistentes**: Uso de tokens errados, mistura de tipos de token
-- **Problemas na troca de tema**: Valores que não atualizam quando o tema muda
+**Check for**:
+- **Hard-coded colors**: Colors not using design tokens
+- **Broken dark mode**: Missing dark mode variants, poor contrast in dark theme
+- **Inconsistent tokens**: Using wrong tokens, mixing token types
+- **Theme switching issues**: Values that don't update on theme change
 
-**Pontuação 0-4**: 0=Sem theming (tudo hard-coded), 1=Tokens mínimos (maioria hard-coded), 2=Parcial (tokens existem mas uso inconsistente), 3=Bom (tokens usados, poucos valores hard-coded), 4=Excelente (sistema completo de tokens, modo escuro funciona perfeitamente)
+**Score 0-4**: 0=No theming (hard-coded everything), 1=Minimal tokens (mostly hard-coded), 2=Partial (tokens exist but inconsistently used), 3=Good (tokens used, minor hard-coded values), 4=Excellent (full token system, dark mode works perfectly)
 
-### 4. Design responsivo
+### 4. Responsive Design
 
-**Verifique**:
-- **Larguras fixas**: Larguras hard-coded que quebram no mobile
-- **Alvos de toque**: Elementos interativos < 44x44px (especialmente ícones de ação pequenos de 12–16 px em tabelas/cards). O WCAG AA (SC 2.5.8) exige pelo menos 24x24 CSS px salvo exceção: espaçamento, controle equivalente, texto inline, estilização do user-agent ou tamanho essencial. O espaçamento passa quando um círculo de 24 CSS px centrado na caixa delimitadora do alvo não sobrepõe nenhum outro alvo nem o círculo de nenhum outro alvo abaixo do tamanho
-- **Interação de toque quebrada**: Sliders customizados, superfícies de drag e faixas de controle roláveis cujo gesto principal falha no toque, que engolem a rolagem da página ou perdem o drag para ela, ou que ficam travados após um gesto interrompido. Tells no código: handlers apenas de mouse, ausência de `touch-action` numa superfície de drag com pointer events, estado de drag que nada limpa em cancel, lost capture ou blur. Exercite o gesto quando uma ferramenta de navegador puder sintetizar toque (um viewport renderizado prova layout, não o gesto), depois diga o que produziu a evidência (viewport emulado, toque sintetizado, qual engine, dispositivo físico) e o que ficou sem testar
-- **Rolagem horizontal e abas cortadas**: Overflow de conteúdo em viewports estreitos, ou barras horizontais de abas/menus cortadas na borda sem affordance de rolagem (fade na borda, seta ou próximo item espiando)
-- **Escala de texto**: Layouts que quebram quando o tamanho do texto aumenta
-- **Breakpoints ausentes**: Sem variantes para mobile/tablet
+**Check for**:
+- **Fixed widths**: Hard-coded widths that break on mobile
+- **Touch targets**: Interactive elements < 44x44px (especially small 12–16 px action icons in tables/cards). WCAG AA (SC 2.5.8) requires at least 24x24 CSS px unless an exception applies: spacing, an equivalent control, inline text, user-agent styling, or an essential size. Spacing passes when a 24 CSS px circle centered on the target's bounding box overlaps no other target and no other undersized target's circle
+- **Broken touch interaction**: Custom sliders, drag surfaces, and scrollable control strips whose primary gesture fails under touch, that swallow page scroll or lose the drag to it, or that stay stuck after an interrupted gesture. Code tells: mouse-only handlers, no `touch-action` on a pointer-event drag surface, drag state that nothing clears on cancel, lost capture, or blur. Exercise the gesture when a browser tool can synthesize touch (a rendered viewport proves layout, not the gesture), then say what produced the evidence (emulated viewport, synthesized touch, which engine, physical device) and what stayed untested
+- **Horizontal scroll & clipped tabs**: Content overflow on narrow viewports, or horizontal tab/menu bars clipped at the edge without a scroll affordance (edge fade, arrow, or peeking next item)
+- **Text scaling**: Layouts that break when text size increases
+- **Missing breakpoints**: No mobile/tablet variants
 
-Em páginas declaradas como RTL, cada item abaixo é um sinal para verificar o resultado renderizado, não um defeito por si só; sinalize apenas onde a renderização estiver realmente errada:
-- **Propriedades direcionais físicas**: `margin-left/right`, `padding-left/right`, `text-align: left/right`, `float: left/right`, `border-left/right` onde equivalentes lógicos (`margin-inline-start/end`, `padding-inline-start/end`, `text-align: start/end`, `float: inline-start/end`, `border-inline-start/end`) seriam esperados. Uma sobrescrita com escopo de direção como `[dir="rtl"] .x { margin-right:1rem }` só está correta quando também limpa a propriedade base conflitante (ex.: `margin-left: 0`); sem isso, ambas as margens se aplicam
-- **Posicionamento físico em elementos posicionados**: `left:` ou `right:` em vez de `inset-inline-start` / `inset-inline-end`. Nota: `left:50%; transform:translateX(-50%)` é um padrão de centralização agnóstico à direção que funciona corretamente tanto em LTR quanto em RTL; trocar `left` por `inset-inline-start` ali quebra a centralização porque `translateX` é físico e não espelha
-- **Ícones e assets direcionais**: setas, chevrons e ícones de navegação apontando para o lado errado na ordem de leitura. Uma página só RTL pode entregar assets já desenhados corretamente sem um flip `[dir="rtl"]`; verifique o ícone renderizado em vez de presumir que a falta de `transform: scaleX(-1)` é um defeito
+On RTL-declared pages, each of the following is a signal to verify the rendered result, not a defect in itself; flag only where the rendering is actually wrong:
+- **Physical directional properties**: `margin-left/right`, `padding-left/right`, `text-align: left/right`, `float: left/right`, `border-left/right` where logical equivalents (`margin-inline-start/end`, `padding-inline-start/end`, `text-align: start/end`, `float: inline-start/end`, `border-inline-start/end`) would be expected. A direction-scoped override like `[dir="rtl"] .x { margin-right:1rem }` is correct only when it also clears the conflicting base property (e.g. `margin-left: 0`); without that, both margins apply
+- **Physical positioning on positioned elements**: `left:` or `right:` instead of `inset-inline-start` / `inset-inline-end`. Note: `left:50%; transform:translateX(-50%)` is a direction-agnostic centering pattern that works correctly in both LTR and RTL; replacing `left` with `inset-inline-start` there breaks the centering because `translateX` is physical and does not mirror
+- **Directional icons and assets**: arrows, chevrons, and navigation icons that point the wrong direction for the reading order. An RTL-only page may ship assets already drawn correctly without a `[dir="rtl"]` flip; verify the rendered icon rather than assuming a missing `transform: scaleX(-1)` is a defect
 
-**Escopo RTL**: sinalize propriedades direcionais físicas apenas em páginas que declaram `dir="rtl"` no elemento `<html>` ou `<body>`. Um atributo `lang` sozinho não define direção (navegadores tiram direção de `dir`, nunca de `lang`), mas trate um `lang` de escrita RTL (`ar`, `fa`, `ur`, `ps`, `ckb`, `he`, `yi`, `ug`, `sd`, `dv`) sem `dir` explícito como um sinal que vale anotar.
+**RTL scope**: flag physical directional properties only on pages that declare `dir="rtl"` on the `<html>` or `<body>` element. A `lang` attribute alone does not set direction (browsers take direction from `dir`, never from `lang`), but treat an RTL-script `lang` (`ar`, `fa`, `ur`, `ps`, `ckb`, `he`, `yi`, `ug`, `sd`, `dv`) without an explicit `dir` as a signal worth noting.
 
-**Pontuação 0-4**: 0=Apenas desktop (quebra no mobile), 1=Problemas graves (alguns breakpoints, muitas falhas), 2=Parcial (funciona no mobile, arestas), 3=Bom (responsivo, pequenos problemas de alvo de toque ou overflow), 4=Excelente (fluido, todos os viewports, alvos de toque adequados, gestos funcionam no toque). Em páginas declaradas RTL, reduza em 1 se houver falhas RTL renderizadas generalizadas
+**Score 0-4**: 0=Desktop-only (breaks on mobile), 1=Major issues (some breakpoints, many failures), 2=Partial (works on mobile, rough edges), 3=Good (responsive, minor touch target or overflow issues), 4=Excellent (fluid, all viewports, proper touch targets, gestures work under touch). On RTL-declared pages, reduce by 1 for pervasive rendered RTL failures
 
-### 5. Integridade de implementação (CRÍTICO)
+### 5. Implementation Integrity (CRITICAL)
 
-Rode o detector incluído (`scripts/audit.py` + `scripts/design detect`) e verifique cada achado em contexto tanto no **desktop quanto no mobile**. Procure atalhos repetidos de implementação, deriva do sistema de design, conteúdo enganoso ou decorativo e estrutura intercambiável com um produto sem relação. Mantenha achados determinísticos separados de julgamento visual e aponte falsos positivos.
+Run the bundled detector (`scripts/audit.py` + `scripts/design detect`) and verify each finding in context on **both desktop and mobile**. Look for repeated implementation shortcuts, design-system drift, misleading or decorative content, and structure that is interchangeable with an unrelated product. Keep deterministic findings separate from visual judgment and call out false positives.
 
-Verifique explicitamente no **desktop e mobile** contra [tells.md](tells.md), [morph.md](morph.md) e [craft-floor.md](craft-floor.md):
-- **Tells de slop (`A1`–`E46`):** card-por-número, zeros vazios, KPIs sem contexto, gradientes/glow, pontos falsos de "ao vivo", ícones de emoji, eyebrows, botões vagos, badges empilhados, defeitos de card de produto.
-- **Ícones preenchidos:** conforme `craft-floor.md` (preenchido por padrão, conjunto único, ≥18 px em listas / ≥22 px em nav, alvo ≥44 px, cor para ativo/inativo).
-- **Estado ativo único na navegação:** um único item ativo óbvio entre os sistemas de navegação; sem ativos simultâneos competindo.
-- **Formatação de locale:** formato de locale consistente para números, moeda, sinais (`-R$` vs `- R$`) e datas em toda a UI.
+Explicitly check on **desktop and mobile** against [tells.md](tells.md), [morph.md](morph.md), and [craft-floor.md](craft-floor.md):
+- **Unslop tells (`A1`–`E46`):** card-per-number, empty zeros, contextless KPIs, gradients/glow, fake live dots, emoji icons, eyebrows, vague buttons, stacked badges, product-card defects.
+- **Filled icons:** per `craft-floor.md` (filled default, single set, ≥18 px list / ≥22 px nav, ≥44 px target, color for active/inactive).
+- **Single active nav state:** one obvious active item across navigation systems; no competing simultaneous actives.
+- **Locale formatting:** consistent locale format for numbers, currency, signs (`-R$` vs `- R$`), and dates across the UI.
 
-**Apps desktop** (Electron, NW.js, CEF, WebView2): abra o app com uma porta local de DevTools (`--remote-debugging-port=9222`, ou `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222` para WebView2; mantenha em 127.0.0.1, nunca exposto), prepare o estado a auditar, mantenha a janela na tela (janela oculta pula leituras de contraste de pixel), depois rode `scripts/design detect --cdp 9222 --target '<part of the page URL or title>' --json`. Ele retorna o mesmo JSON de uma varredura por URL e deixa a janela como encontrou. Tire capturas de tela pelas ferramentas CDP do harness e deixe a janela como encontrou também. Tauri no macOS (WKWebView) e no Linux (WebKitGTK) não expõem CDP: faça a varredura no código-fonte e informe que a checagem renderizada não rodou.
+**Desktop apps** (Electron, NW.js, CEF, WebView2): launch the app with a local DevTools port (`--remote-debugging-port=9222`, or `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222` for WebView2; keep it on 127.0.0.1, never exposed), seed the state to audit, keep the window on screen (a hidden one skips the pixel contrast reads), then run `scripts/design detect --cdp 9222 --target '<part of the page URL or title>' --json`. It returns the same JSON as a URL scan and leaves the window as found. Take screenshots through the harness's CDP tooling, and leave the window as you found it too. Tauri on macOS (WKWebView) and on Linux (WebKitGTK) expose no CDP: scan the source and say the rendered check did not run.
 
-**Pontuação 0-4**: 0=deriva sistêmica, 1=falhas graves repetidas, 2=vários problemas verificados, 3=problemas menores isolados, 4=coerente e intencional
+**Score 0-4**: 0=systemic drift, 1=major repeated failures, 2=several verified issues, 3=minor isolated issues, 4=coherent and intentional
 
-## Gere o relatório
+## Generate Report
 
-### Pontuação de saúde da auditoria
+### Audit Health Score
 
-| # | Dimensão | Pontuação | Achado principal |
+| # | Dimension | Score | Key Finding |
 |---|-----------|-------|-------------|
-| 1 | Acessibilidade | ? | [problema mais crítico de a11y ou "--"] |
+| 1 | Accessibility | ? | [most critical a11y issue or "--"] |
 | 2 | Performance | ? | |
 | 3 | Theming | ? | |
-| 4 | Design responsivo | ? | |
-| 5 | Integridade de implementação | ? | |
-| **Total** | | **??/20** | **[Faixa de avaliação]** |
+| 4 | Responsive Design | ? | |
+| 5 | Implementation Integrity | ? | |
+| **Total** | | **??/20** | **[Rating band]** |
 
-**Faixas de avaliação**: 18-20 Excelente (polimento menor), 14-17 Bom (endereçar dimensões fracas), 10-13 Aceitável (trabalho significativo necessário), 6-9 Fraco (revisão grande), 0-5 Crítico (problemas fundamentais)
+**Rating bands**: 18-20 Excellent (minor polish), 14-17 Good (address weak dimensions), 10-13 Acceptable (significant work needed), 6-9 Poor (major overhaul), 0-5 Critical (fundamental issues)
 
-### Veredito de integridade de implementação
-**Comece aqui.** Aprovado/reprovado: a implementação expressa um sistema coerente e específico ao produto? Cite evidências verificadas e achados do detector.
+### Implementation Integrity Verdict
+**Start here.** Pass/fail: does the implementation express a coherent product-specific system? Cite verified evidence and detector findings.
 
-### Resumo executivo
-- Pontuação de saúde da auditoria: **??/20** ([faixa de avaliação])
-- Total de problemas encontrados (contagem por severidade: P0/P1/P2/P3)
-- Top 3-5 problemas críticos
-- Próximos passos recomendados
+### Executive Summary
+- Audit Health Score: **??/20** ([rating band])
+- Total issues found (count by severity: P0/P1/P2/P3)
+- Top 3-5 critical issues
+- Recommended next steps
 
-### Achados detalhados por severidade
+### Detailed Findings by Severity
 
-Classifique cada problema com **severidade P0-P3**:
-- **P0 Bloqueante**: Impede a conclusão da tarefa. Corrigir imediatamente
-- **P1 Grave**: Dificuldade significativa ou violação de WCAG AA. Corrigir antes do lançamento
-- **P2 Menor**: Incômodo, existe contorno. Corrigir na próxima passada
-- **P3 Polimento**: Bom corrigir, sem impacto real no usuário. Corrigir se houver tempo
+Tag every issue with **P0-P3 severity**:
+- **P0 Blocking**: Prevents task completion. Fix immediately
+- **P1 Major**: Significant difficulty or WCAG AA violation. Fix before release
+- **P2 Minor**: Annoyance, workaround exists. Fix in next pass
+- **P3 Polish**: Nice-to-fix, no real user impact. Fix if time permits
 
-Para cada problema, documente:
-- **[P?] Nome do problema**
-- **Localização**: Componente, arquivo, linha
-- **Categoria**: Acessibilidade / Performance / Theming / Responsivo / Integridade de implementação
-- **Impacto**: Como afeta os usuários
-- **WCAG/Padrão**: Qual padrão viola (se aplicável)
-- **Recomendação**: Como corrigir
-- **Comando sugerido**: Qual comando usar (prefira: shape, init, document, extract, critique, audit, polish, bolder, quieter, distill, harden, onboard, animate, colorize, typeset, layout, delight, overdrive, clarify, adapt, optimize, live, generate)
+For each issue, document:
+- **[P?] Issue name**
+- **Location**: Component, file, line
+- **Category**: Accessibility / Performance / Theming / Responsive / Implementation Integrity
+- **Impact**: How it affects users
+- **WCAG/Standard**: Which standard it violates (if applicable)
+- **Recommendation**: How to fix it
+- **Suggested command**: Which command to use (prefer: shape, init, document, extract, critique, audit, polish, bolder, quieter, distill, harden, onboard, animate, colorize, typeset, layout, delight, overdrive, clarify, adapt, optimize, live, generate)
 
-### Padrões e problemas sistêmicos
+### Patterns & Systemic Issues
 
-Identifique problemas recorrentes que indicam lacunas sistêmicas em vez de erros isolados:
-- "Cores hard-coded aparecem em 15+ componentes, deveriam usar design tokens"
-- "Alvos de toque consistentemente pequenos demais (<44px) em toda a experiência mobile"
+Identify recurring problems that indicate systemic gaps rather than one-off mistakes:
+- "Hard-coded colors appear in 15+ components, should use design tokens"
+- "Touch targets consistently too small (<44px) throughout mobile experience"
 
-### Achados positivos
+### Positive Findings
 
-Anote o que está funcionando bem: boas práticas para manter e replicar.
+Note what's working well: good practices to maintain and replicate.
 
-## Ações recomendadas
+## Recommended Actions
 
-Liste os comandos recomendados em ordem de prioridade (P0 primeiro, depois P1, depois P2):
+List recommended commands in priority order (P0 first, then P1, then P2):
 
-1. **[P?] `/design command-name`**: Breve descrição (contexto específico dos achados da auditoria)
-2. **[P?] `/design command-name`**: Breve descrição (contexto específico)
+1. **[P?] `/design command-name`**: Brief description (specific context from audit findings)
+2. **[P?] `/design command-name`**: Brief description (specific context)
 
-**Regras**: Recomende apenas comandos dentre: shape, init, document, extract, critique, audit, polish, bolder, quieter, distill, harden, onboard, animate, colorize, typeset, layout, delight, overdrive, clarify, adapt, optimize, live, generate. Mapeie achados para o comando mais adequado. Termine com `/design polish` como passo final se alguma correção tiver sido recomendada.
+**Rules**: Only recommend commands from: shape, init, document, extract, critique, audit, polish, bolder, quieter, distill, harden, onboard, animate, colorize, typeset, layout, delight, overdrive, clarify, adapt, optimize, live, generate. Map findings to the most appropriate command. End with `/design polish` as the final step if any fixes were recommended.
 
-Depois de apresentar o resumo, diga ao usuário:
+After presenting the summary, tell the user:
 
-> Você pode pedir para eu rodar um de cada vez, todos de uma vez, ou na ordem que preferir.
+> You can ask me to run these one at a time, all at once, or in any order you prefer.
 >
-> Rode `/design audit` novamente depois das correções para ver sua pontuação melhorar.
+> Re-run `/design audit` after fixes to see your score improve.
 
-Mantenha poucos P3s: uma cauda longa de problemas menores enterra os que importam.
+Keep P3s few: a long tail of minor issues buries the ones that matter.
 
-**Evite**:
-- Reportar problemas sem explicar o impacto (por que isso importa?)
-- Dar recomendações genéricas (seja específico e acionável)
-- Pular achados positivos (reconheça o que funciona)
-- Esquecer de priorizar (nem tudo pode ser P0)
-- Reportar falsos positivos sem verificação
+**Avoid**:
+- Report issues without explaining impact (why does this matter?)
+- Provide generic recommendations (be specific and actionable)
+- Skip positive findings (celebrate what works)
+- Forget to prioritize (everything can't be P0)
+- Report false positives without verification
 
-## Salve o relatório
+## Save the Report
 
-Depois de entregar o relatório no chat, salve uma cópia (da tabela de pontuação até Ações recomendadas) num arquivo temporário e escreva o JSON de pontuações num segundo arquivo temporário usando sua ferramenta de escrita de arquivos. Nunca coloque texto da página como o título dentro de um comando shell; se tiver apenas shell, use um heredoc com delimitador entre aspas (`<<'AUDIT_META'`). Rode o comando de gravação e apague os dois arquivos temporários:
+After delivering the report in chat, save a copy (from the score table through Recommended Actions) to a temp file and write the scores JSON to a second temp file with your file-writing tool. Never put page text such as the title inside a shell command; with only a shell, use a quoted heredoc (`<<'AUDIT_META'`). Run the write command and delete both temp files:
 
 ```json
 {"target":"<user phrasing, or .>","title":"<page title, or empty>","total_score":<n>,"max_score":20,"p0_count":<n>,"p1_count":<n>,"p2_count":<n>,"p3_count":<n>}
@@ -165,4 +163,4 @@ Depois de entregar o relatório no chat, salve uma cópia (da tabela de pontuaç
 scripts/design audit-storage write '<resolved target, or . for the whole project>' <temp-file> --meta <meta-file>
 ```
 
-Use o `<title>` observado ou o primeiro h1 em `title`, ou deixe vazio se for desconhecido. Mencione o caminho gravado em uma linha e repasse qualquer linha `Saved to Impeccable: <url>` ou `Not saved to Impeccable: <reason>` literalmente (`REPORTS OFF:` significa que o projeto optou por não salvar, então não diga nada). Salvar nunca substitui entregar o relatório no chat primeiro.
+Use the observed `<title>` or first h1 for `title`, or leave it empty when unknown. Mention the written path in one line, and pass any `Saved to Impeccable: <url>` or `Not saved to Impeccable: <reason>` line on word for word (`REPORTS OFF:` means the project opted out, so say nothing). Saving never replaces delivering the report in chat first.

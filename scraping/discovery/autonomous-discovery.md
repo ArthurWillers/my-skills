@@ -1,6 +1,6 @@
-# Checklist de Descoberta Autônoma
+# Autonomous Discovery Checklist
 
-Antes de pedir ajuda ao usuário, tente estes passos em ordem. Cada um deve levar <30 segundos.
+Before asking the user for help, try these in order. Each should take <30 seconds.
 
 ## 1. Robots & sitemap (30s)
 
@@ -9,14 +9,14 @@ curl https://site.com/robots.txt
 curl https://site.com/sitemap.xml
 ```
 
-Procure por:
-- Linhas `Sitemap:` → encontre as URLs de dados
-- Linhas `Disallow:` → frequentemente vazam caminhos de API que o site não quer indexados, mas ainda usa
-- Caminhos de API como `/api/v1/`, `/graphql`, `/data/`
+Look for:
+- `Sitemap:` lines → find the data URLs
+- `Disallow:` lines → often leak API paths the site doesn't want indexed but still uses
+- API paths like `/api/v1/`, `/graphql`, `/data/`
 
-## 2. Convenções comuns de API
+## 2. Common API conventions
 
-Tente estas URLs (via GET com `Accept: application/json`):
+Try these URLs (via GET with `Accept: application/json`):
 
 ```
 /api
@@ -34,52 +34,52 @@ Tente estas URLs (via GET com `Accept: application/json`):
 /.well-known/     # OIDC, etc.
 ```
 
-Se alguma retornar JSON, inspecione o formato.
+If any return JSON, inspect the shape.
 
-## 3. Fingerprint de plataforma
+## 3. Platform fingerprint
 
-Detecte o backend via response headers, meta tags ou nomes de cookie:
+Detect the backend via response headers, meta tags, or cookie names:
 
-| Sinal | Plataforma provável | Padrão de API |
+| Signal | Likely platform | API pattern |
 |--------|-----------------|-------------|
 | `X-Powered-By: Next.js` | Next.js | `/_next/data/{buildId}/...json` |
-| tag script `__NEXT_DATA__` | Next.js | o mesmo |
-| `wp-content/` no HTML | WordPress | `/wp-json/wp/v2/` |
+| `__NEXT_DATA__` script tag | Next.js | same |
+| `wp-content/` in HTML | WordPress | `/wp-json/wp/v2/` |
 | `Shopify.theme` | Shopify | `/products.json`, `/collections.json` |
-| `window.__NUXT__` | Nuxt.js | API na Network tab |
+| `window.__NUXT__` | Nuxt.js | API in network tab |
 | Drupal.settings | Drupal | `/jsonapi/` |
-| `ckan` em meta | Portal de dados CKAN | `/api/3/action/package_search` |
-| Socrata | Dados abertos | `/resource/{id}.json` |
+| `ckan` in meta | CKAN data portal | `/api/3/action/package_search` |
+| Socrata | Open data | `/resource/{id}.json` |
 
-## 4. Ver código-fonte + buscar por JSON
+## 4. View source + search for JSON
 
 ```
 view-source:https://site.com/page
 ```
 
-Ctrl+F por:
-- `__NEXT_DATA__` — payload inicial do Next.js
-- `__INITIAL_STATE__` — estado do Redux
+Ctrl+F for:
+- `__NEXT_DATA__` — initial Next.js payload
+- `__INITIAL_STATE__` — Redux state
 - `window.__preloadedData` — Ember/Angular
-- `<script type="application/ld+json">` — dados estruturados
-- `<script type="application/json">` — JSON embutido genérico
+- `<script type="application/ld+json">` — structured data
+- `<script type="application/json">` — generic embedded JSON
 
-Esses geralmente já contêm todos os dados iniciais da página — nenhuma chamada de API necessária.
+These usually contain the whole initial page data already — no API call needed.
 
-## 5. Verificar se os dados estão em um arquivo estático
+## 5. Check if data is in a static file
 
-Inspecione `<a href="">` e `<link>` em busca de:
+Inspect `<a href="">` and `<link>` for:
 - `.csv`, `.xlsx`, `.json`, `.zip`, `.xml`, `.pdf`
-- URLs de CDN (`cdn.site.com`, `s3.amazonaws.com`)
+- CDN URLs (`cdn.site.com`, `s3.amazonaws.com`)
 
-Muitos sites "interativos" baixam um conjunto de dados completo uma única vez e o renderizam no client-side.
+Many "interactive" sites download a full dataset once and render it client-side.
 
-## 6. GitHub / repositórios públicos
+## 6. GitHub / public repos
 
-Se o site for de dados abertos ou governamental:
-- Busque no GitHub pelo nome da organização
-- Os dados frequentemente estão no GitHub ou GitLab, não no site
-- Data.world e Kaggle também espelham conjuntos de dados públicos
+If the site is open data or government:
+- Search GitHub for the org name
+- Data is often on GitHub or GitLab, not the website
+- Data.world, Kaggle also mirror public datasets
 
 ## 7. Google dorks
 
@@ -92,18 +92,18 @@ site:site.com filetype:json
 
 ## 8. Wayback Machine
 
-Se o site atual bloqueia scraping ou removeu os dados:
+If current site blocks scraping or has removed data:
 - `https://web.archive.org/web/*/site.com/*`
-- Às vezes o HTML antigo é mais fácil de fazer parse do que a SPA renderizada atual
+- Sometimes old HTML is easier to parse than current rendered SPA
 
-## Orçamento de tempo
+## Time budget
 
-Gaste no máximo 5 minutos na descoberta autônoma. Se nada funcionar, mude para o fluxo de DevTools guiado pelo usuário — não perca tempo chutando.
+Spend at most 5 minutes on autonomous discovery. If nothing works, switch to the user-guided DevTools workflow — don't waste time guessing.
 
-## Quando parar e perguntar
+## When to stop and ask
 
-Peça ajuda ao usuário quando:
-- Você tentou 3+ padrões comuns de API sem sucesso
-- A resposta é uma barreira de login
-- Os dados são claramente dinâmicos (filtros interativos, tooltips ao passar o mouse) e a API não é óbvia pelos padrões de URL
-- Você precisa de cookies específicos de sessão que não consegue gerar
+Ask the user for help when:
+- You've tried 3+ common API patterns with no success
+- The response is a login wall
+- The data is clearly dynamic (interactive filters, hover tooltips) and the API isn't obvious from URL patterns
+- You need session-specific cookies you can't generate

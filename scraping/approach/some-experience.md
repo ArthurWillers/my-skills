@@ -1,149 +1,149 @@
-# Fluxo de intake — Alguma experiência
+# Intake flow — Some experience
 
-Execute este fluxo quando o usuário escolher **"Alguma experiência"** na Q1.
+Run this flow when the user picked **"Some experience"** at Q1.
 
-## Como conduzir este fluxo
+## How to run this flow
 
-Este nível tem dois modos aceitáveis, em ordem de preferência:
+This level has two acceptable modes, in order of preference:
 
-**Modo A — Misto `AskUserQuestion` + texto** *(preferido quando o cliente oferece suporte)*: envie as perguntas de escolha discreta (Q1 ponto de partida, Q4 tipo de entrada, Q5 auth, Q6 formato de saída) como caixas `AskUserQuestion`; envie as de texto livre (Q2 dados necessários, Q3 volume) em uma única mensagem curta de texto. Ordem: pergunte Q1 sozinha (a resposta define se roda descoberta primeiro), depois envie Q2+Q3 em uma única mensagem de texto, depois Q4, Q5 e Q6 como caixas `AskUserQuestion` separadas (ou agrupe 2–3 delas via formato multi-pergunta de `AskUserQuestion`).
+**Mode A — Mixed `AskUserQuestion` + text** *(preferred when the client supports it)*: send the discrete-choice questions (Q1 starting point, Q4 input type, Q5 auth, Q6 output format) as `AskUserQuestion` boxes; send the free-text ones (Q2 data needed, Q3 volume) as one short text message. Order: ask Q1 alone (the answer changes whether to run discovery first), then send Q2+Q3 as a single text message, then Q4, Q5, Q6 as separate `AskUserQuestion` boxes (or batch 2–3 of them via the multi-question form of `AskUserQuestion`).
 
-**Modo B — Mensagem única agrupada em texto** *(fallback quando `AskUserQuestion` não está disponível)*: envie todas as seis perguntas em uma lista numerada com linhas curtas de contexto.
+**Mode B — Single bundled text message** *(fallback when `AskUserQuestion` is unavailable)*: send all six questions as one numbered list with short context lines.
 
-Em ambos os modos:
-- **Defina termos de nicho inline, em uma frase cada**, na primeira vez em que aparecerem: `curl`, `HAR`, qualquer coisa relacionada a proxy/TLS, qualquer coisa relacionada a cookie/auth, "persisted query", "viewstate". Não assuma que o usuário os conhece.
-- Tom: colega técnico. Explicações curtas para termos de nicho, sem explicações para vocabulário básico de HTTP.
-- Se o usuário responder apenas parcialmente, peça com leveza o que faltou — não reinicie o intake.
+In both modes:
+- **Define niche terms inline, in one sentence each**, the first time they appear: `curl`, `HAR`, anything proxy/TLS-related, anything cookie/auth-related, "persisted query", "viewstate". Don't assume the user knows them.
+- Tone: collegial peer. Short explanations for niche terms, no explanations for day-1 HTTP vocabulary.
+- If the user responds with only partial answers, gently ask for what's missing — don't restart the intake.
 
 ---
 
-## Modo A — caixas `AskUserQuestion`
+## Mode A — `AskUserQuestion` boxes
 
-### Q1 — Ponto de partida
+### Q1 — Starting point
 
 ```
-question: "Que tipo de ponto de partida você tem?"
-header:   "Ponto de partida"
+question: "What kind of starting point do you have?"
+header:   "Starting point"
 options:
-  - label: "URL exata da página de dados"
-    description: "Você abre o link e os dados já estão lá."
-  - label: "Raiz do site / URL de entrada, dados em algum lugar lá dentro"
-    description: "Eu percorro o site (sitemap → busca → BFS no link-graph) para achar a página de dados."
-  - label: "Sem URL — apenas um tema"
-    description: "Eu rodo uma varredura com operadores do Google (≥300 queries) para achar candidatos primeiro."
+  - label: "Exact URL of the data page"
+    description: "You can open it and the data is right there."
+  - label: "Site root / entry URL, data is inside somewhere"
+    description: "I'll traverse the site (sitemap → search → link-graph BFS) to find the data page."
+  - label: "No URL — just a topic"
+    description: "I'll run a Google-operator sweep (≥300 queries) to find candidates first."
 ```
 
-Dê sequência com uma mensagem de texto pedindo o valor real da URL / do tema.
+Follow up with one text message asking for the actual URL / topic value.
 
-### Q2 + Q3 — Dados + volume (uma mensagem de texto)
-
-```
-Enquanto penso na Q1, duas perguntas rápidas abertas:
-
-- **O que extrair** — concretamente (ex.: "tabela X com colunas A, B, C", "todos os cards de produto na página de listagem").
-- **Volume aproximado** — estimativa de registros. Me ajuda a planejar a estratégia de paginação.
-```
-
-### Q4 — Tipo de entrada
+### Q2 + Q3 — Data + volume (one text message)
 
 ```
-question: "Preciso ver como seu navegador conversa com o site. O que você pode me enviar?"
-header:   "Entrada"
+While I think about Q1, two quick freeform questions:
+
+- **What to extract** — concretely (e.g. "table X with columns A, B, C", "all product cards on the listing page").
+- **Rough volume** — record count estimate. Helps me plan pagination strategy.
+```
+
+### Q4 — Input type
+
+```
+question: "I need to see how your browser talks to the site. What can you give me?"
+header:   "Input"
 options:
-  - label: "Vou colar um comando curl"
-    description: "curl = um request específico copiado do DevTools → botão direito → Copy as cURL. Bom para scrapes de endpoint único."
-  - label: "Vou enviar um arquivo HAR"
-    description: "HAR = gravação de todos os requests da página (cookies, headers, tudo). Melhor para fluxos em várias etapas. DevTools F12 → Network → ☑ Preserve log → recarregar + interagir → ↓ Export HAR (sanitized)."
-  - label: "Tente descoberta primeiro — sem entrada minha"
-    description: "Tento achar a API por conta própria. ~60% de sucesso; se travar, volto pedindo o HAR."
+  - label: "I'll paste a curl command"
+    description: "curl = one specific request copied from DevTools → right-click → Copy as cURL. Good for single-endpoint scrapes."
+  - label: "I'll drop a HAR file"
+    description: "HAR = recording of every request on a page (cookies, headers, the lot). Best for multi-step flows. DevTools F12 → Network → ☑ Preserve log → reload + interact → ↓ Export HAR (sanitized)."
+  - label: "Try discovery first — no input from me"
+    description: "I attempt to find the API on my own. ~60% success; if I get stuck I'll come back asking for the HAR."
 ```
 
-Dê sequência conforme a escolha:
-- "Colar curl" → "Cole aqui quando estiver pronto."
-- "Enviar HAR" → "Arraste o arquivo .har para o chat quando estiver pronto. Dica: se `Export HAR (sanitized)` remover headers de Cookie/Authorization de que eu precisar, clique com o botão direito na lista de requests → 'Save all as HAR with content' para a versão completa."
-- "Descoberta primeiro" → prossiga sem aguardar.
+Follow up based on choice:
+- "Paste curl" → "Paste it here when you're ready."
+- "Drop HAR" → "Drag the .har file into the chat when you're ready. Tip: if `Export HAR (sanitized)` strips Cookie/Authorization headers I'll need, right-click in the request list → 'Save all as HAR with content' for the raw version."
+- "Discovery first" → proceed without waiting.
 
 ### Q5 — Auth
 
 ```
-question: "A página fica atrás de um login?"
+question: "Is the page behind a login?"
 header:   "Auth"
 options:
-  - label: "Não — pública"
-    description: "Qualquer pessoa pode ver os dados sem fazer login."
-  - label: "Sim — login obrigatório"
-    description: "Capture o HAR *depois* de logar (o token de sessão vai dentro) ou compartilhe as credenciais."
-  - label: "Não tenho certeza"
-    description: "Abra a URL em janela privada/anônima; se os dados aparecerem, é pública."
+  - label: "No — public"
+    description: "Anyone can view the data without logging in."
+  - label: "Yes — login required"
+    description: "Capture the HAR *after* logging in (session token travels inside) or share credentials."
+  - label: "Not sure"
+    description: "Open the URL in private/incognito; if the data is visible, it's public."
 ```
 
-### Q6 — Formato de saída
+### Q6 — Output format
 
 ```
-question: "Para onde os dados extraídos devem ir?"
-header:   "Saída"
+question: "Where should the extracted data go?"
+header:   "Output"
 options:
-  - label: "CSV (Recomendado)"
-    description: "Arquivo de planilha, abre no Excel / Google Sheets. Padrão mais seguro."
+  - label: "CSV (Recommended)"
+    description: "Spreadsheet file, opens in Excel / Google Sheets. Safest default."
   - label: "JSON"
-    description: "Texto estruturado. Útil se outro programa for ler."
+    description: "Structured text. Useful if another program reads it."
   - label: "Excel (.xlsx)"
-    description: "Formato nativo do Excel."
-  - label: "Banco de dados"
-    description: "Apenas se você já tiver um configurado — Postgres, SQLite etc."
+    description: "Native Excel format."
+  - label: "Database"
+    description: "Only if you have one set up — Postgres, SQLite, etc."
 ```
 
 ---
 
-## Modo B — Mensagem única agrupada em texto (fallback)
+## Mode B — Single bundled text message (fallback)
 
 ```
-Intake rápido — responda o que se aplicar:
+Quick intake — answer what applies:
 
-1. **Ponto de partida** — escolha um e compartilhe:
-   - **(a) URL exata** da página de dados → cole aqui.
-   - **(b) Raiz do site / URL de entrada, dados em algum lugar lá dentro** → cole a URL de entrada e diga por alto o que procurar. Eu percorro o site (sitemap → busca do site → BFS pontuada no link-graph) para achar a página de dados.
-   - **(c) Sem URL — apenas um tema** → descreva os dados e o domínio alvo. Eu rodo uma varredura com operadores do Google (≥300 queries) para achar candidatos primeiro.
+1. **Starting point** — pick one and share it:
+   - **(a) Exact URL** of the data page → paste it.
+   - **(b) Site root / entry URL, data is inside somewhere** → paste the entry URL and tell me roughly what to look for. I'll traverse the site (sitemap → site search → scored link-graph BFS) to find the data page.
+   - **(c) No URL — just a topic** → describe the data and target domain. I'll run a Google-operator sweep (≥300 queries) to find candidates first.
 
-2. **Dados necessários** — o que extrair, concretamente (ex.: "tabela X com colunas A, B, C", "todos os cards de produto na página de listagem").
+2. **Data needed** — what to extract, concretely (e.g. "table X with columns A, B, C", "all product cards on the listing page").
 
-3. **Volume** — contagem aproximada de registros. Me ajuda a planejar a estratégia de paginação.
+3. **Volume** — rough record count. Helps me plan pagination strategy.
 
-4. **curl ou HAR** — a entrada de ouro. Com qualquer um dos dois, consigo replicar o request exato que seu navegador fez em vez de chutar seletores ou fazer engenharia reversa do JS.
+4. **curl or HAR** — the gold input. With either, I can replicate the exact request your browser made instead of guessing selectors or reverse-engineering the JS.
 
-   Definições rápidas caso sejam novidade:
-   - **curl** = um único request copiado como comando de linha do DevTools (botão direito em qualquer request no painel Network → Copy → "Copy as cURL"). Bom para scrapes de endpoint único.
-   - **arquivo HAR** = uma gravação de *todos* os requests, responses, cookies e headers de uma sessão (um arquivo `.har` exportado do DevTools). Melhor para fluxos em várias etapas (login → busca → detalhe) ou quando você não sabe qual request traz os dados.
+   Quick definitions if these are new:
+   - **curl** = a single request copied as a command-line string from DevTools (right-click any request in the Network panel → Copy → "Copy as cURL"). Good for one-endpoint scrapes.
+   - **HAR file** = a recording of *all* requests, responses, cookies and headers from a session (a `.har` file you export from DevTools). Better for multi-step flows (login → search → detail) or when you're not sure which request has the data.
 
-   Se você tiver qualquer um dos dois, cole/arraste aqui. Se não, capture um HAR:
-   DevTools (F12) → aba **Network** → ☑ Preserve log → recarregue a página + faça as ações que carregam seus dados → **ícone de download (↓)** na barra de ferramentas → **"Export HAR (sanitized)..."** → arraste o arquivo `.har` para este chat.
+   If you have either, paste/drag it. If not, capture a HAR:
+   DevTools (F12) → **Network** tab → ☑ Preserve log → reload page + do the actions that load your data → toolbar **download icon (↓)** → **"Export HAR (sanitized)..."** → drag the `.har` file into this chat.
 
-   Se a sanitização remover headers `Cookie` / `Authorization` de que eu precisar, clique com o botão direito na lista de requests → **"Save all as HAR with content"** para a versão sem sanitização.
+   If sanitization strips `Cookie` / `Authorization` headers I'll need, right-click in the request list → **"Save all as HAR with content"** for the unsanitized version.
 
-   Ou diga **"discover"** e eu tento achar a API por conta própria primeiro (funciona ~60% das vezes; se não der, volto pedindo o HAR).
+   Or say **"discover"** and I'll try to find the API on my own first (works ~60% of the time; if not I'll come back asking for the HAR).
 
-5. **Autenticação** — a página fica atrás de um login? Se sim, compartilhe credenciais ou (preferível) um HAR capturado *depois* de fazer login — o token de sessão viaja dentro dele.
+5. **Authentication** — is the page behind a login? If yes, share credentials or (preferred) a HAR captured *after* logging in — the session token travels inside.
 
-6. **Formato de saída** — CSV / JSON / Excel / banco de dados?
+6. **Output format** — CSV / JSON / Excel / database?
 ```
 
-Quando o usuário responder, resuma de volta o que você entendeu em 2–3 linhas antes de começar o código — confirmação curta, não uma recapitulação de cada resposta.
+When the user replies, summarize back what you understood in 2–3 lines before starting code — short confirmation, not a recap of every answer.
 
-Se ele escolheu **(b)** na Q1, trabalhe a partir de `../discovery/link-graph-traversal.md` para achar a página de dados dentro do site.
-Se ele escolheu **(c)**, trabalhe a partir de `../discovery/google-deep-research.md` para levantar sites candidatos antes de continuar o restante do intake.
+If they picked **(b)** at Q1, work from `../discovery/link-graph-traversal.md` to find the data page within the site.
+If they picked **(c)**, work from `../discovery/google-deep-research.md` to surface candidate sites before continuing the rest of the intake.
 
 ---
 
-## Entrega final — bronze primeiro, ofereça silver uma vez
+## Final delivery — bronze first, offer silver once
 
-Entregue os dados brutos extraídos (bronze) no formato escolhido na Q6 e confirme que funciona de ponta a ponta. **Depois, em uma mensagem curta**, ofereça a camada silver como opção:
+Deliver the raw extracted data (bronze) in the format they picked at Q6 and confirm it works end-to-end. **Then, in one short message**, offer silver as an option:
 
 ```
-Bronze pronta — [N] registros extraídos em [formato escolhido]. Quer que eu faça limpeza e tipagem? Posso parsear datas, deduplicar registros, descartar linhas vazias e normalizar os nomes das colunas.
+Bronze is in — [N] records extracted to [their format]. Want me to clean & type it? I can parse dates, dedupe records, drop empty rows, normalize the column names.
 ```
 
-Se ele disser não ou não engajar, pare — não insista. Se disser sim, proponha um schema silver antes de construí-lo e confirme antes de escrever código.
+If they say no or don't engage with it, stop — don't push. If they say yes, propose a silver schema before building it and confirm before writing code.
 
-Não proponha gold (agregações / analytics) a menos que ele peça. O usuário neste nível tem vocabulário suficiente para você usar o termo "bronze" naturalmente se quiser — mas não dê aula; uma menção basta.
+Do not propose gold (aggregations / analytics) unless they ask. The user at this level has enough vocabulary that you can use the term "bronze" naturally if you want — but don't lecture; one mention is enough.
 
-Veja `../reference/medallion-architecture.md` para os detalhes do contrato.
+See `../reference/medallion-architecture.md` for the contract details.

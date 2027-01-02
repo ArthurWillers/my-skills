@@ -1,30 +1,30 @@
-# Navegadores stealth modernos (nodriver / patchright / camoufox)
+# Modern Stealth Browsers (nodriver / patchright / camoufox)
 
-`playwright-stealth` e `undetected-chromedriver` são a velha guarda. Ambos ainda funcionam contra defesas fracas, mas contra anti-bots da era 2026 (Cloudflare managed challenge, DataDome, Kasada) eles são detectados cada vez mais. A stack atual consiste em três ferramentas com abordagens fundamentalmente diferentes. Escolha com base *no que o alvo verifica*, não por hábito.
+`playwright-stealth` and `undetected-chromedriver` are the old guard. Both still work against weak defenses, but against 2026-era anti-bot (Cloudflare managed challenge, DataDome, Kasada) they're increasingly detected. The current stack is three tools with fundamentally different approaches. Pick by *what the target checks*, not by habit.
 
-> Nota: a antiga API `stealth_sync(page)` / `stealth_async(page)` do `playwright-stealth` foi substituída por uma classe `Stealth` (`Stealth().apply_stealth_sync(page)`) nas versões recentes. Se você vir `stealth_sync` em código antigo, está obsoleto. Prefira as ferramentas abaixo para alvos difíceis.
+> Note: `playwright-stealth`'s old `stealth_sync(page)` / `stealth_async(page)` API was replaced by a `Stealth` class (`Stealth().apply_stealth_sync(page)`) in recent versions. If you see `stealth_sync` in old code, it's deprecated. Prefer the tools below for hard targets.
 
 ---
 
-## Por que headless é pego: o vazamento de `Runtime.enable` no CDP
+## Why headless gets caught: the CDP `Runtime.enable` leak
 
-O sinal de detecção moderno mais importante não é `navigator.webdriver` (todo mundo corrige isso). É o **próprio protocolo de automação**.
+The single most important modern detection signal isn't `navigator.webdriver` (everyone patches that). It's the **automation protocol itself**.
 
-Playwright/Puppeteer/Selenium controlam o Chrome pelo **Chrome DevTools Protocol (CDP)**. Para receber eventos de contexto de execução, eles chamam `Runtime.enable`, o que é observável pelo JavaScript da página (perturba stack traces de erro e o comportamento do console de forma detectável). Scripts anti-bot sondam exatamente isso. Portanto, um Playwright "com stealth" ainda pode ser marcado **porque é Playwright**, não importa quantas propriedades de `navigator` você falsifique.
+Playwright/Puppeteer/Selenium drive Chrome over the **Chrome DevTools Protocol (CDP)**. To receive execution-context events they call `Runtime.enable`, which is observable from page JavaScript (it perturbs error stack traces / console behavior in a detectable way). Anti-bot scripts probe for exactly this. So a "stealthed" Playwright can still be flagged **because it's Playwright**, regardless of how many navigator properties you spoof.
 
-As três ferramentas modernas respondem a isso de formas diferentes:
+The three modern tools each answer this differently:
 
-| Ferramenta | Abordagem para o problema do CDP | Navegador base |
+| Tool | Approach to the CDP problem | Base browser |
 |---|---|---|
-| **nodriver** | Sem camada do Playwright/Selenium — controla o Chrome real diretamente via CDP, evita as chamadas que vazam | Chromium |
-| **patchright** | Fork do Playwright que *corrige* os vazamentos (suprime o `Runtime.enable` observável, fecha outros indícios de CDP), `channel=chrome` para TLS real do Chrome | Chromium |
-| **camoufox** | Motor totalmente diferente — um fork do Firefox com spoofing compilado no nível de C | Firefox |
+| **nodriver** | No Playwright/Selenium shim at all — drives real Chrome directly over CDP, avoids the leaky calls | Chromium |
+| **patchright** | Playwright fork that *patches* the leaks (suppresses the observable `Runtime.enable`, closes other CDP tells), `channel=chrome` for real Chrome TLS | Chromium |
+| **camoufox** | Different engine entirely — a Firefox fork with spoofing compiled in at the C level | Firefox |
 
 ---
 
-## nodriver — CDP direto, menor pegada de memória
+## nodriver — CDP-direct, lightest footprint
 
-Sucessor oficial do `undetected-chromedriver` (mesmo autor, `ultrafunkamsterdam`). Abre um Chrome real e fala CDP diretamente — **sem WebDriver, logo sem `navigator.webdriver` e sem nenhum dos indícios de CDP do Playwright.**
+The official successor to `undetected-chromedriver` (same author, `ultrafunkamsterdam`). Launches a real Chrome and talks CDP directly — **no WebDriver, so no `navigator.webdriver`, and none of the Playwright CDP tells.**
 
 ```python
 import nodriver as uc
@@ -39,13 +39,13 @@ async def main():
 uc.loop().run_until_complete(main())
 ```
 
-- **Melhor para:** alvos com WAF básico ou sem WAF ativo, onde você só precisa de execução real de JS sem o fingerprint do Playwright. Menor consumo de memória entre os três.
-- **Ponto fraco:** **não** simula movimento de mouse, rolagem nem cadência de digitação. Contra DataDome, Akamai Bot Manager ou PerimeterX — que pontuam comportamento — ele é bloqueado rápido. Adicione interação parecida com humana por conta própria ou use camoufox.
-- `zendriver` é um fork mantido pela comunidade caso o nodriver estagne.
+- **Best for:** targets with basic or no active WAF where you just need real JS execution without the Playwright fingerprint. Lightest memory footprint of the three.
+- **Weakness:** it does **not** simulate mouse movement, scroll, or keystroke timing. Against DataDome, Akamai Bot Manager, or PerimeterX — which score behavior — it gets blocked fast. Add human-like interaction yourself or use camoufox.
+- `zendriver` is a maintained community fork if nodriver stalls.
 
-## patchright — o upgrade prático do Playwright
+## patchright — the practical Playwright upgrade
 
-Um fork drop-in do Playwright (Python **e** Node) que corrige os sinais conhecidos de vazamento de CDP na inicialização. Se você já tem código Playwright, este é o menor diff para obter um ganho real de stealth.
+A drop-in Playwright fork (Python **and** Node) that patches the known CDP-leak signals at startup. If you already have Playwright code, this is the smallest diff to a real stealth gain.
 
 ```python
 # pip install patchright && patchright install chromium
@@ -60,13 +60,13 @@ with sync_playwright() as p:
     browser.close()
 ```
 
-- **Melhor para:** sites protegidos pela Cloudflare e qualquer equipe que já usa Playwright. Use `channel="chrome"` (Chrome real instalado), não o Chromium embutido, para que o fingerprint TLS seja genuíno.
-- Mantém a API idêntica à do Playwright — tudo em `browser-automation/browser-techniques.md` (listener de rede, injeção de requisições, interceptação de rotas) funciona sem alterações.
-- **Boa escolha quando você precisa baixar um arquivo protegido pela Cloudflare** (ex.: um XLSX atrás de um challenge JS) via `expect_download()`.
+- **Best for:** Cloudflare-protected sites, and any team already on Playwright. Use `channel="chrome"` (real installed Chrome), not bundled Chromium, so the TLS fingerprint is genuine.
+- Keep the API identical to Playwright — everything in `browser-automation/browser-techniques.md` (network listener, request injection, route interception) works unchanged.
+- **Good fit when you must pull a Cloudflare-gated file download** (e.g. an XLSX behind a JS challenge) via `expect_download()`.
 
-## camoufox — fork do Firefox para os alvos mais difíceis
+## camoufox — Firefox fork for the hardest targets
 
-Um build anti-detecção do Firefox com spoofing de canvas/WebGL/navigator/screen feito no **nível de C++** (não JS injetado, logo não há shim JS para detectar). Ele apresenta um fingerprint genuinamente legítimo do Firefox porque *é* o Firefox com componentes internos modificados. Driver compatível com Playwright.
+An anti-detect Firefox build with canvas/WebGL/navigator/screen spoofing done at the **C++ level** (not injected JS, so there's no JS shim to detect). It presents a genuinely legitimate Firefox fingerprint because it *is* Firefox with modified internals. Playwright-compatible driver.
 
 ```python
 # pip install camoufox[geoip]
@@ -79,52 +79,52 @@ with Camoufox(headless=False, humanize=True, geoip=True) as browser:
     html = page.content()
 ```
 
-- **Melhor para:** o fingerprinting mais rigoroso (especialmente DataDome — o camoufox teve sucesso onde o patchright falhou). `humanize=True` adiciona movimento de cursor parecido com humano; `geoip=True` alinha o locale/timezone falsificado com o IP de saída do seu proxy.
-- **Ponto fraco:** o Firefox tem fatia menor no mundo real do que o Chrome, então um UA de Firefox é um pouco mais "notável" em sites dominados por Chrome — mas um fingerprint *real* de Firefox sempre vence um *falso* de Chrome.
-- **Wrapper de nível mais alto:** o `StealthyFetcher` do Scrapling usa Camoufox por baixo dos panos com `solve_cloudflare=True` e o parser adaptativo acoplado — recorra a ele se quiser o stealth do Camoufox sem gerenciar o navegador diretamente (`reference/scrapling.md`).
+- **Best for:** the toughest fingerprinting (DataDome especially — camoufox has succeeded where patchright failed). `humanize=True` adds human-like cursor movement; `geoip=True` aligns the spoofed locale/timezone with your proxy's exit IP.
+- **Weakness:** Firefox has smaller real-world share than Chrome, so a Firefox UA is slightly more "notable" on Chrome-heavy sites — but a *real* Firefox fingerprint beats a *fake* Chrome one every time.
+- **Higher-level wrapper:** Scrapling's `StealthyFetcher` is Camoufox under the hood with `solve_cloudflare=True` and the adaptive parser bolted on — reach for it if you want the Camoufox stealth without managing the browser directly (`reference/scrapling.md`).
 
 ---
 
-## Como escolher — e validar
+## Choosing — and validating
 
-**Ordem de escalonamento para um alvo que exige navegador:**
-1. `patchright` com `channel=chrome` — upgrade mais barato, passa pela maior parte da Cloudflare.
-2. `camoufox` com `humanize=True` + proxy residencial alinhado geograficamente — para DataDome / avaliadores comportamentais.
-3. Navegador gerenciado (Bright Data Scraping Browser, Browserbase) — quando você não quer rodar/escalar navegadores por conta própria. Veja `networking/`.
+**Escalation order for a browser-required target:**
+1. `patchright` with `channel=chrome` — cheapest upgrade, clears most Cloudflare.
+2. `camoufox` with `humanize=True` + geo-aligned residential proxy — for DataDome / behavioral scorers.
+3. Managed browser (Bright Data Scraping Browser, Browserbase) — when you don't want to run/scale browsers yourself. See `networking/`.
 
-O `nodriver` fica *abaixo* dessa escada: recorra a ele quando o alvo for leve e você quiser sobrecarga mínima, não quando estiver enfrentando um WAF de verdade.
+`nodriver` sits *below* this ladder: reach for it when the target is light and you want minimal overhead, not when you're fighting a real WAF.
 
-**Valide seu fingerprint antes de uma execução grande** contra sondas públicas:
-- **CreepJS** (`abrahamjuliot.github.io/creepjs`) — o teste de referência para fingerprint/entropia.
-- `bot.sannysoft.com`, `browserleaks.com/tls` (verifique seu JA3/JA4), `arh.antoinevastel.com/bots`.
+**Validate your fingerprint before a big run** against public probes:
+- **CreepJS** (`abrahamjuliot.github.io/creepjs`) — the reference fingerprint/entropy test.
+- `bot.sannysoft.com`, `browserleaks.com/tls` (check your JA3/JA4), `arh.antoinevastel.com/bots`.
 
-Carregue uma delas pelo seu navegador stealth + proxy e leia o relatório — ele mostra exatamente qual sinal está vazando antes que um alvo real o faça.
-
----
-
-## Sinais comportamentais ainda importam
-
-Nenhuma dessas ferramentas finge *comportamento* humano a menos que você peça (nodriver/patchright não fazem nada; `humanize` do camoufox faz parte disso). Avaliadores comportamentais (DataDome, PerimeterX, Kasada) exigem:
-- Trajetórias de mouse não lineares, permanência/rolagem realistas antes dos cliques
-- Intervalos entre ações plausíveis para humanos (não pausas fixas)
-- Uma sessão aquecida (visite uma landing page, aceite cookies e *só então* acesse os dados)
-
-Adicione isso explicitamente em alvos difíceis. `slow_mo=` + movimentos de mouse via script + `page.wait_for_timeout(random.uniform(...))` é o mínimo.
+Load one through your stealth browser + proxy and read the report — it tells you exactly which signal is leaking before a real target does.
 
 ---
 
-## Armadilhas
+## Behavioral signals still matter
 
-- **Headful vence headless** nos sites mais difíceis — Chrome headless ainda tem indícios de GPU/renderização. Rode headful sob `Xvfb`/`xvfb-run` em servidores.
-- **Proxy + fingerprint precisam concordar.** Um IP residencial alemão com locale de navegador `en-US`/`America/New_York` é uma contradição. Use `geoip=True` do camoufox ou configure locale/timezone para bater com o IP de saída.
-- **`channel="chrome"` precisa do Chrome instalado** na máquina; o Chromium embutido tem um fingerprint sutilmente diferente.
-- **Estes são mais pesados e lentos do que HTTP.** Siga a escada: use um navegador apenas para *colher tokens/cookies* e depois replique as buscas em massa com `curl_cffi` (veja SKILL.md Nível 4). Não conduza um navegador por registro.
+None of these tools fake human *behavior* unless you ask (nodriver/patchright do nothing; camoufox `humanize` does some). Behavioral scorers (DataDome, PerimeterX, Kasada) want:
+- Non-linear mouse paths, realistic dwell/scroll before clicks
+- Human-plausible inter-action timing (not fixed sleeps)
+- A warmed session (visit a landing page, accept cookies, *then* hit the data)
+
+Add these explicitly on hard targets. `slow_mo=` + scripted mouse moves + `page.wait_for_timeout(random.uniform(...))` is the floor.
 
 ---
 
-## Relacionados
+## Gotchas
 
-- `anti-bot/anti-bot-vendors.md` — qual vendor pontua comportamento vs. TLS vs. JS, e bypass por vendor
-- `anti-bot/tls-http-clients.md` — a camada mais barata só com HTTP para tentar primeiro
-- `browser-automation/browser-techniques.md` — padrões de captura/injeção/rota (funcionam também sob patchright e camoufox)
-- `networking/proxy-providers.md` — proxies residenciais/móveis + navegadores gerenciados
+- **Headful beats headless** on the hardest sites — headless Chrome still has GPU/rendering tells. Run headful under `Xvfb`/`xvfb-run` on servers.
+- **Proxy + fingerprint must agree.** A German residential IP with a `en-US`/`America/New_York` browser locale is a contradiction. Use camoufox `geoip=True` or set locale/timezone to match the exit IP.
+- **`channel="chrome"` needs Chrome installed** on the machine; bundled Chromium has a subtly different fingerprint.
+- **These are heavier and slower than HTTP.** Follow the ladder: use a browser only to *harvest tokens/cookies*, then replicate bulk fetches with `curl_cffi` (see SKILL.md Level 4). Don't drive a browser per record.
+
+---
+
+## Related
+
+- `anti-bot/anti-bot-vendors.md` — which vendor scores behavior vs. TLS vs. JS, and per-vendor bypass
+- `anti-bot/tls-http-clients.md` — the cheaper HTTP-only layer to try first
+- `browser-automation/browser-techniques.md` — capture/inject/route patterns (work under patchright & camoufox too)
+- `networking/proxy-providers.md` — residential/mobile proxies + managed browsers

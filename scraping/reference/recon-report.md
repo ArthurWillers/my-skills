@@ -1,58 +1,58 @@
-# Relatório de recon — entregável final
+# Recon report — final deliverable
 
-Ao final de cada scrape, gere um **único relatório HTML autocontido** com identidade visual limpa e neutra e entregue-o ao usuário junto com o(s) arquivo(s) de dados bronze. Este é o entregável de fechamento — o que o usuário realmente mostra para colegas ou arquiva para o projeto.
+At the end of every scrape, generate a **single self-contained HTML report** styled in a clean, neutral brand and hand it to the user alongside the bronze data file(s). This is the closing deliverable — what the user actually shows to teammates or archives for the project.
 
-O relatório é gerado **do zero a cada scrape, em código, não a partir de um arquivo de template.** Use a especificação de estilo e o esqueleto boilerplate abaixo como contrato de renderização; preencha as seções com o conteúdo real da execução.
+The report is generated **fresh per scrape, in code, not from a template file.** Use the style spec and the boilerplate skeleton below as the rendering contract; fill the sections with the run's actual content.
 
-## Quando gerar
+## When to generate
 
-Depois que a autocrítica estiver concluída (veja `self-critique.md`) e bronze tiver sido validado de ponta a ponta. O relatório HTML é o último artefato que você produz em uma execução. Padrão de nome de arquivo: `recon-report-<sanitized-domain>-<YYYY-MM-DD>.html`, salvo no diretório de trabalho do usuário. Compartilhe o caminho absoluto do arquivo com o usuário junto com o(s) caminho(s) dos dados bronze.
+After self-critique is complete (see `self-critique.md`), and bronze has been validated end-to-end. The HTML report is the last artifact you produce in a run. Filename pattern: `recon-report-<sanitized-domain>-<YYYY-MM-DD>.html`, saved in the user's working directory. Share the absolute file path with the user along with the bronze data path(s).
 
-## O que o relatório deve conter
+## What the report must contain
 
-Oito seções, nesta ordem:
+Eight sections, in this order:
 
-1. **Arquitetura do Site (Site Architecture)** — qual stack, qual modelo de renderização, onde os dados vivem
-2. **Pontos de Dados Solicitados (Requested Data Points)** — tabela com cada campo pedido pelo usuário, se foi capturado, com qual método e status de validação
-3. **Endpoints Descobertos (Discovered Endpoints)** — cada URL/API que o scraper acessou, com autenticação, formato, paginação e status de validação
-4. **Avaliação de Proteções (Protection Assessment)** — quais proteções anti-bot / rate-limit / autenticação foram observadas, qual contorno funcionou, o que esperar em escala
-5. **Estratégia de Extração (Extraction Strategy)** — a abordagem escolhida ranqueada em relação às alternativas, com colunas de custo/velocidade/validação
-6. **Saída Bronze (Bronze Output)** — caminhos de arquivos, schema, contagem de linhas, hashes de conteúdo; esta seção é o que o usuário usa para verificar que os dados existem
-7. **Recomendações (Recommendations)** — lista objetiva de próximos passos específicos que fecham lacunas / validam premissas / destravam execuções maiores
-8. **Autocrítica (Self-Critique)** — as cinco categorias de `self-critique.md` (Lacunas / Não validado / Premissas / Obsolescência / Recomendações)
+1. **Site Architecture** — what stack, what rendering model, where the data lives
+2. **Requested Data Points** — table of every field the user asked for, whether it was captured, with which method, and validation status
+3. **Discovered Endpoints** — every URL/API the scraper touched, with auth, format, pagination, and validation status
+4. **Protection Assessment** — what anti-bot / rate-limit / auth protections were observed, what bypass worked, what to expect at scale
+5. **Extraction Strategy** — the chosen approach ranked against alternatives, with cost/speed/validation columns
+6. **Bronze Output** — file paths, schema, row counts, content hashes; this section is what the user uses to verify the data exists
+7. **Recommendations** — punch list of specific follow-ups that close gaps / validate assumptions / unlock larger runs
+8. **Self-Critique** — the five categories from `self-critique.md` (Gaps / Unvalidated / Assumptions / Staleness / Recommendations)
 
-Não omita seções. Se uma seção não tiver nada a reportar, escreva uma única linha declarando isso explicitamente ("Nenhuma proteção detectada" / "Todos os campos solicitados foram capturados").
+Do not omit sections. If a section has nothing in it, write a single line stating that explicitly ("No protections detected" / "All requested fields captured").
 
-## Regras de identidade visual
+## Branding rules
 
-Identidade visual limpa, neutra e monocromática — sem logotipo, sem marcas visuais, sem cor decorativa:
+Clean, neutral, monochrome visual identity — no logo, no brand marks, no decorative color:
 
-- **Fundo:** branco puro `#FFFFFF`
-- **Títulos:** sans-serif grande em negrito, quase preto `#0A0A0A`, letter-spacing ajustado
-- **Corpo:** 16px regular, cinza escuro `#2A2A2A`
-- **Detalhes:** apenas linhas finas `#EEEEEE`; sem blocos coloridos na estrutura da página
-- **Indicadores de status:** apenas texto em cor sóbria:
-  - Validado → `#1F7A1F` (verde floresta)
-  - Parcial → `#B8860B` (âmbar)
-  - Não validado / Falhou → `#B91C1C` (vermelho escuro)
-- **Espaço em branco:** generoso; largura máxima de conteúdo 880px, espaçamento de 48–64px entre seções
-- **Wordmark:** canto superior esquerdo, texto simples `Recon Report` na fonte de título — sem imagem de logotipo, sem asset externo.
-- **Pilha de fontes:** `'Inter', -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif`
-- **Sem cores vibrantes em nenhum lugar da interface.** Sem botões azuis, sem badges verdes, sem gradientes decorativos.
+- **Background:** pure white `#FFFFFF`
+- **Headlines:** large bold sans-serif, near-black `#0A0A0A`, tight letter-spacing
+- **Body:** 16px regular, dark gray `#2A2A2A`
+- **Accents:** thin `#EEEEEE` rules only; no colored block fills in chrome
+- **Status indicators:** subdued color text only:
+  - Validated → `#1F7A1F` (forest green)
+  - Partial → `#B8860B` (amber)
+  - Unvalidated / Failed → `#B91C1C` (dark red)
+- **Whitespace:** generous; content max-width 880px, 48–64px section gaps
+- **Wordmark:** top-left, plain text `Recon Report` in the headline font — no logo image, no external asset.
+- **Font stack:** `'Inter', -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif`
+- **No bright colors anywhere in chrome.** No blue buttons, no green badges, no decorative gradients.
 
-## Regras de geração
+## Generation rules
 
-- **Arquivo `.html` único e autocontido.** Todo o CSS inline em um único bloco `<style>`.
-- **Sem JavaScript.** Sem lógica no cliente, sem biblioteca de gráficos, sem analytics.
-- **Sem CSS ou fontes externas carregadas.** Apenas pilha de fontes do sistema — o relatório precisa renderizar de forma idêntica offline.
-- **Sem imagem de logotipo.** O cabeçalho é um wordmark em texto simples; o relatório deve renderizar de forma idêntica offline com zero assets externos.
-- **Responsivo via max-width + padding.** Use a media query do esqueleto.
-- **Sem dados sensíveis no relatório.** Não inclua cookies brutos, headers `Authorization`, tokens de sessão, credenciais nem conteúdo completo de HAR. Referencie-os como "capturado" / "armazenado em bronze" — nunca inline.
-- **Sem dump de dados.** Não cole o conteúdo do CSV/JSON bronze dentro do relatório; referencie o caminho do arquivo e a contagem de linhas.
+- **Single self-contained `.html` file.** All CSS inline in a single `<style>` block.
+- **No JavaScript.** No client logic, no charts library, no analytics.
+- **No external CSS or fonts loaded.** System font stack only — the report must render identically offline.
+- **No logo image.** The header is a plain text wordmark; the report must render identically offline with zero external assets.
+- **Responsive via max-width + padding.** Use the media query in the skeleton.
+- **No sensitive data in the report.** Do not include raw cookies, `Authorization` headers, session tokens, credentials, or full HAR content. Reference them as "captured" / "stored in bronze" — never inline.
+- **No data dump.** Don't paste the bronze CSV/JSON content into the report; reference its filepath and row count.
 
-## Esqueleto boilerplate
+## Boilerplate skeleton
 
-Use exatamente este CSS. Substitua o conteúdo dos placeholders (`{{ ... }}`) pelos dados reais da execução.
+Use this exact CSS. Substitute the placeholder content (`{{ ... }}`) with the run's actual data.
 
 ```html
 <!DOCTYPE html>
@@ -280,33 +280,33 @@ Use exatamente este CSS. Substitua o conteúdo dos placeholders (`{{ ... }}`) pe
 </main>
 
 <footer>
-  scraping
+  webscraping-expert
 </footer>
 
 </body>
 </html>
 ```
 
-## Uso dos indicadores de status
+## Status indicator usage
 
-Em tabelas e texto corrido:
+In tables and inline text:
 
-- `<span class="status-ok">Validated</span>` — método de extração testado de ponta a ponta e confirmado funcionando
-- `<span class="status-partial">Partial</span>` — método identificado, mas não totalmente verificado (ex.: testou apenas a página 1, não a paginação completa)
-- `<span class="status-fail">Unvalidated</span>` — teórico / presumido, nunca testado
+- `<span class="status-ok">Validated</span>` — extraction method tested end-to-end, confirmed working
+- `<span class="status-partial">Partial</span>` — method identified but not fully verified (e.g. tested page 1 only, not full pagination)
+- `<span class="status-fail">Unvalidated</span>` — theoretical / assumed, never tested
 
-Combine o status com o **Porquê** na célula ao lado quando houver espaço. Não use essas cores em nenhum outro lugar — elas sustentam a leitura sobre o nível de validação.
+Pair status with the **Why** in the cell next to it where space allows. Don't use the colors anywhere else — they're load-bearing for the validation story.
 
-## Antipadrões
+## Anti-patterns
 
-- **Colar payloads brutos no relatório** — dados bronze vão no arquivo bronze, não no HTML. O HTML referencia o caminho do arquivo; não duplica o conteúdo.
-- **Incluir cookies / tokens / credenciais** — mesmo que "necessários para reprodutibilidade", nunca embuta. Referencie como `[redacted]` ou descreva o formato da autenticação ("cookie de sessão via fluxo de login") sem imprimir valores.
-- **Adicionar gráficos / visualizações em JavaScript** — o relatório é estático e imprimível. Se um gráfico for realmente útil, gere-o como SVG inline; caso contrário, pule.
-- **Cores decorativas** — as únicas cores no relatório são preto, tons de cinza e os três indicadores de status. Sem links azuis, sem banners verdes de sucesso, sem callouts laranja. Mantenha o relatório estritamente monocromático.
-- **Encher a autocrítica com clichês** — se não houver lacunas, escreva "Nenhuma — todos os campos solicitados foram capturados." Não invente riscos só para preencher a seção.
+- **Pasting raw payloads into the report** — bronze data goes in the bronze file, not in the HTML. The HTML references the file path; it doesn't duplicate.
+- **Including cookies / tokens / credentials** — even if "needed for reproducibility", do not embed. Reference as `[redacted]` or describe the auth shape ("session cookie via login flow") without printing values.
+- **Adding charts / graphs / JavaScript visualizations** — the report is static and printable. If a chart is genuinely useful, generate it as an inline SVG, otherwise skip.
+- **Decorative colors** — the only colors in the report are black, grays, and the three status indicators. No blue links, no green success banners, no orange callouts. Keep the report strictly monochrome.
+- **Padding self-critique with platitudes** — if there are no gaps, say "None — all requested fields captured." Don't invent risks just to fill the section.
 
-## Relacionados
+## Related
 
-- `self-critique.md` — alimenta a Seção 8 do relatório; execute a autocrítica antes de gerar o HTML
-- `medallion-architecture.md` — os caminhos/schemas bronze reportados na Seção 6 seguem o contrato medallion
-- `anti-patterns.md` — as recomendações da Seção 7 frequentemente apontam para um destes itens
+- `self-critique.md` — feeds Section 8 of the report; run the critique before generating the HTML
+- `medallion-architecture.md` — bronze paths/schemas reported in Section 6 follow the medallion contract
+- `anti-patterns.md` — the recommendations in Section 7 often point at one of these

@@ -1,146 +1,146 @@
-Execute verificações **técnicas** sistemáticas de qualidade num app nativo (`ios` / `android` / `adaptive`) e gere um relatório abrangente. Não corrija problemas; documente-os para outros comandos resolverem.
+Run systematic **technical** quality checks on a native app (`ios` / `android` / `adaptive`) and generate a comprehensive report. Don't fix issues; document them for other commands to address.
 
-Isto é uma auditoria em nível de código, não uma crítica de design. Audite a partir do código-fonte (SwiftUI / UIKit / Compose / React Native / Flutter); não se aplicam ferramentas de navegador nem `scripts/design detect`. Pontue contra a(s) referência(s) de plataforma: [ios.md](ios.md) / [android.md](android.md), ambas para `adaptive`. Leia-as antes de pontuar se o Setup ainda não tiver feito isso. O esqueleto do relatório espelha [audit.md](audit.md); mantenha os dois sincronizados ao alterá-lo.
+This is a code-level audit, not a design critique. Audit from source (SwiftUI / UIKit / Compose / React Native / Flutter); no browser tooling or `scripts/design detect` applies. Score against the platform reference(s): [ios.md](ios.md) / [android.md](android.md), both for `adaptive`. Read them before scoring if Setup hasn't already. The report skeleton mirrors [audit.md](audit.md); keep the two in sync when changing it.
 
-## Varredura diagnóstica
+## Diagnostic Scan
 
-Execute verificações abrangentes em 5 dimensões. Pontue cada dimensão de 0 a 4 usando os critérios abaixo.
+Run comprehensive checks across 5 dimensions. Score each dimension 0-4 using the criteria below.
 
-### 1. Acessibilidade (VoiceOver / TalkBack)
+### 1. Accessibility (VoiceOver / TalkBack)
 
-**Verifique**:
-- **Rótulos ausentes**: elementos interativos sem rótulos de acessibilidade, traits/roles ou anúncios de estado
-- **Ordem de leitura e foco**: percurso ilógico, controles inalcançáveis, foco perdido na navegação
-- **Escala de texto**: tamanhos fixos em pontos que derrotam o Dynamic Type (iOS) ou px em vez de sp (Android); layouts que cortam ou sobrepõem em tamanhos grandes
-- **Alvos de toque**: abaixo de 44 pt (iOS) / 48 dp (Android), ou espremidos sem espaçamento
-- **Reduce Motion ignorado**: parallax e deslizamentos grandes sem alternativa em crossfade
-- **Contraste**: texto falhando em contraste em qualquer aparência, clara ou escura
+**Check for**:
+- **Missing labels**: interactive elements without accessibility labels, traits/roles, or state announcements
+- **Reading and focus order**: illogical traversal, unreachable controls, focus lost on navigation
+- **Text scaling**: fixed point sizes defeating Dynamic Type (iOS) or px instead of sp (Android); layouts that clip or overlap at large sizes
+- **Touch targets**: below 44 pt (iOS) / 48 dp (Android), or crammed without spacing
+- **Reduce Motion ignored**: parallax and large slides with no crossfade alternative
+- **Contrast**: text failing contrast in either appearance, light or dark
 
-**Pontuação 0-4**: 0=Leitor de tela inutilizável, 1=Lacunas graves (controles sem rótulo, sem escala), 2=Parcial (rótulos existem, ordem ou escala quebra), 3=Bom (lacunas menores), 4=Excelente (rotulado, ordenado, escala com limpeza, Reduce Motion honrado)
+**Score 0-4**: 0=Screen reader unusable, 1=Major gaps (unlabeled controls, no scaling), 2=Partial (labels exist, order or scaling breaks), 3=Good (minor gaps), 4=Excellent (labeled, ordered, scales cleanly, Reduce Motion honored)
 
 ### 2. Performance
 
-**Verifique**:
-- **Inicialização lenta**: trabalho pesado no launch antes do primeiro frame
-- **Listas não virtualizadas**: conteúdo longo sem reciclagem de FlatList / LazyColumn / List
-- **Engasgo na main thread**: trabalho síncrono em caminhos de rolagem ou gesto, frames perdidos em 60/120 Hz
-- **Renderização desperdiçada**: re-renders desnecessários (React Native) ou recomposições (Compose); falta de memoization/keys
-- **Tratamento de imagens**: imagens em tamanho real decodificadas para miniaturas, sem cache
-- **Peso do app**: bundle JS ou binário inchado, dependências não usadas
+**Check for**:
+- **Slow startup**: heavy work on launch before first frame
+- **Unvirtualized lists**: long content without FlatList / LazyColumn / List recycling
+- **Main-thread jank**: synchronous work in scroll or gesture paths, dropped frames on 60/120 Hz
+- **Wasted rendering**: unnecessary re-renders (React Native) or recompositions (Compose); missing memoization/keys
+- **Image handling**: full-size images decoded for thumbnails, no caching
+- **App weight**: bloated JS bundle or binary, unused dependencies
 
-**Pontuação 0-4**: 0=Engasga em todo lugar, 1=Problemas graves (listas não virtualizadas, launch lento), 2=Parcial, 3=Bom (melhorias menores possíveis), 4=Excelente (launch rápido, rolagem suave, enxuto)
+**Score 0-4**: 0=Janky everywhere, 1=Major problems (unvirtualized lists, slow launch), 2=Partial, 3=Good (minor improvements possible), 4=Excellent (fast launch, smooth scroll, lean)
 
-### 3. Aparência e theming
+### 3. Appearance & Theming
 
-**Verifique**:
-- **Cores hard-coded**: hex cru em vez de cores semânticas do sistema (iOS) / Material color roles (Android) / design tokens
-- **Aparência escura quebrada**: variantes escuras ausentes, contraste ruim no escuro, inversões rápidas
-- **Dynamic Color** (Android 12+): sem esquema de fallback estático, ou ignorado onde couber
-- **Materiais fora da plataforma**: materiais visuais feitos à mão onde materiais do sistema ou elevação tonal são esperados
+**Check for**:
+- **Hard-coded colors**: raw hex instead of semantic system colors (iOS) / Material color roles (Android) / design tokens
+- **Broken dark appearance**: missing dark variants, poor contrast in dark, quick inverts
+- **Dynamic Color** (Android 12+): no static fallback scheme, or ignored where it fits
+- **Off-platform materials**: hand-rolled visual materials where system materials or tonal elevation are expected
 
-**Pontuação 0-4**: 0=Tudo hard-coded, 1=Tokens mínimos, 2=Parcial (tokens existem, uso inconsistente), 3=Bom (poucos valores hard-coded), 4=Excelente (semântico de ponta a ponta, ambas as aparências de primeira classe)
+**Score 0-4**: 0=Hard-coded everything, 1=Minimal tokens, 2=Partial (tokens exist, inconsistently used), 3=Good (minor hard-coded values), 4=Excellent (semantic throughout, both appearances first-class)
 
-### 4. Conformidade com a plataforma (CRÍTICO)
+### 4. Platform Conformance (CRITICAL)
 
-Pontue contra a(s) referência(s) de plataforma carregada(s), incluindo seus testes de slop. **Verifique**:
-- **Gestos do sistema quebrados**: edge-swipe back desabilitado (iOS), predictive Back sequestrado (Android)
-- **Violações de inset**: conteúdo sob o notch, Dynamic Island, indicador de início, barra de status ou teclado
-- **Navegação fora da plataforma**: nav global customizada, tab bars sobrecarregadas, padrões de iOS no Android ou vice-versa
-- **Controles com cara de web**: botões estilo HTML, toggles customizados, affordances dependentes de hover
-- **Deriva de ícones**: conjuntos de ícones misturados em vez de SF Symbols / Material Symbols
-- **Deriva de sistema**: atalhos repetidos ou padrões decorativos que conflitam com o produto, a plataforma ou o sistema de design estabelecido
+Score against the loaded platform reference(s), including their slop tests. **Check for**:
+- **Broken system gestures**: edge-swipe back disabled (iOS), predictive Back hijacked (Android)
+- **Inset violations**: content under the notch, Dynamic Island, home indicator, status bar, or keyboard
+- **Off-platform navigation**: custom global nav, overloaded tab bars, iOS patterns on Android or vice versa
+- **Web-shaped controls**: HTML-style buttons, custom toggles, hover-dependent affordances
+- **Icon drift**: mixed icon sets instead of SF Symbols / Material Symbols
+- **System drift**: repeated shortcuts or decorative patterns that conflict with the product, platform, or established design system
 
-**Pontuação 0-4**: 0=Port web (nada nativo), 1=Violações pesadas (3-4 tipos), 2=Algumas (1-2 perceptíveis), 3=Majoritariamente conforme (problemas sutis), 4=Totalmente nativo (um usuário fluente confia em cada tela)
+**Score 0-4**: 0=Web port (nothing native), 1=Heavy violations (3-4 kinds), 2=Some (1-2 noticeable), 3=Mostly conformant (subtle issues), 4=Fully native (a fluent user trusts every screen)
 
-### 5. Adaptatividade
+### 5. Adaptivity
 
-**Verifique**:
-- **Layouts de celular esticados**: tablet/iPad renderizando uma UI de celular ampliada em vez de usar size classes / window size classes
-- **Quebra de orientação**: corte em paisagem, orientação ignorada ou travada sem motivo
-- **Tratamento de teclado/IME**: inputs escondidos atrás do teclado, sem ajuste de inset
-- **Multitarefa**: Split View no iPad / multi-window no Android quebrando o layout
-- **Dobráveis**: layouts que ignoram a dobradiça na mudança de postura (Android)
+**Check for**:
+- **Stretched phone layouts**: tablet/iPad rendering a scaled-up phone UI instead of using size classes / window size classes
+- **Orientation breakage**: landscape clipping, ignored, or locked without reason
+- **Keyboard/IME handling**: inputs hidden behind the keyboard, no inset adjustment
+- **Multitasking**: iPad Split View / Android multi-window breaking layout
+- **Foldables**: hinge-unaware layouts on posture change (Android)
 
-**Pontuação 0-4**: 0=Apenas um tamanho de tela, 1=Quebra grave (paisagem ou tablet quebrado), 2=Parcial, 3=Bom (casos extremos menores), 4=Excelente (adapta-se entre tamanhos, orientações e janelamento)
+**Score 0-4**: 0=One screen size only, 1=Major breakage (landscape or tablet broken), 2=Partial, 3=Good (minor edge cases), 4=Excellent (adapts across sizes, orientations, and windowing)
 
-## Gere o relatório
+## Generate Report
 
-### Pontuação de saúde da auditoria
+### Audit Health Score
 
-| # | Dimensão | Pontuação | Achado principal |
+| # | Dimension | Score | Key Finding |
 |---|-----------|-------|-------------|
-| 1 | Acessibilidade | ? | [problema mais crítico ou "--"] |
+| 1 | Accessibility | ? | [most critical issue or "--"] |
 | 2 | Performance | ? | |
-| 3 | Aparência e theming | ? | |
-| 4 | Conformidade com a plataforma | ? | |
-| 5 | Adaptatividade | ? | |
-| **Total** | | **??/20** | **[Faixa de avaliação]** |
+| 3 | Appearance & Theming | ? | |
+| 4 | Platform Conformance | ? | |
+| 5 | Adaptivity | ? | |
+| **Total** | | **??/20** | **[Rating band]** |
 
-**Faixas de avaliação**: 18-20 Excelente (polimento menor), 14-17 Bom (endereçar dimensões fracas), 10-13 Aceitável (trabalho significativo necessário), 6-9 Fraco (revisão grande), 0-5 Crítico (problemas fundamentais)
+**Rating bands**: 18-20 Excellent (minor polish), 14-17 Good (address weak dimensions), 10-13 Acceptable (significant work needed), 6-9 Poor (major overhaul), 0-5 Critical (fundamental issues)
 
-### Veredito de conformidade com a plataforma
-**Comece aqui.** Aprovado/reprovado: isto lê como um app nativo ou como um site portado? Liste violações específicas. Seja brutalmente honesto.
+### Platform Conformance Verdict
+**Start here.** Pass/fail: does this read as a native app or a ported website? List specific violations. Be brutally honest.
 
-### Resumo executivo
-- Pontuação de saúde da auditoria: **??/20** ([faixa de avaliação])
-- Total de problemas encontrados (contagem por severidade: P0/P1/P2/P3)
-- Top 3-5 problemas críticos
-- Próximos passos recomendados
+### Executive Summary
+- Audit Health Score: **??/20** ([rating band])
+- Total issues found (count by severity: P0/P1/P2/P3)
+- Top 3-5 critical issues
+- Recommended next steps
 
-### Achados detalhados por severidade
+### Detailed Findings by Severity
 
-Classifique cada problema com **severidade P0-P3**:
-- **P0 Bloqueante**: Impede a conclusão da tarefa. Corrigir imediatamente
-- **P1 Grave**: Dificuldade significativa ou violação de diretriz da plataforma. Corrigir antes do lançamento
-- **P2 Menor**: Incômodo, existe contorno. Corrigir na próxima passada
-- **P3 Polimento**: Bom corrigir, sem impacto real no usuário. Corrigir se houver tempo
+Tag every issue with **P0-P3 severity**:
+- **P0 Blocking**: Prevents task completion. Fix immediately
+- **P1 Major**: Significant difficulty or platform-guideline violation. Fix before release
+- **P2 Minor**: Annoyance, workaround exists. Fix in next pass
+- **P3 Polish**: Nice-to-fix, no real user impact. Fix if time permits
 
-Para cada problema, documente:
-- **[P?] Nome do problema**
-- **Localização**: Tela, arquivo, linha
-- **Categoria**: Acessibilidade / Performance / Theming / Conformidade / Adaptatividade
-- **Impacto**: Como afeta os usuários
-- **Diretriz**: A regra do HIG / Material que viola (se aplicável)
-- **Recomendação**: Como corrigir
-- **Comando sugerido**: Qual comando usar (prefira: shape, init, document, extract, critique, audit, polish, bolder, quieter, distill, harden, onboard, animate, colorize, typeset, layout, delight, overdrive, clarify, adapt, optimize, live, generate)
+For each issue, document:
+- **[P?] Issue name**
+- **Location**: Screen, file, line
+- **Category**: Accessibility / Performance / Theming / Conformance / Adaptivity
+- **Impact**: How it affects users
+- **Guideline**: The HIG / Material rule it violates (if applicable)
+- **Recommendation**: How to fix it
+- **Suggested command**: Which command to use (prefer: shape, init, document, extract, critique, audit, polish, bolder, quieter, distill, harden, onboard, animate, colorize, typeset, layout, delight, overdrive, clarify, adapt, optimize, live, generate)
 
-### Padrões e problemas sistêmicos
+### Patterns & Systemic Issues
 
-Identifique problemas recorrentes que indicam lacunas sistêmicas em vez de erros isolados:
-- "Cores hard-coded aparecem em 15+ telas, deveriam usar cores semânticas"
-- "Alvos de toque consistentemente abaixo de 44 pt em toda a tab bar e nas linhas de lista"
+Identify recurring problems that indicate systemic gaps rather than one-off mistakes:
+- "Hard-coded colors appear in 15+ screens, should use semantic colors"
+- "Touch targets consistently below 44 pt throughout the tab bar and list rows"
 
-### Achados positivos
+### Positive Findings
 
-Anote o que está funcionando bem: boas práticas para manter e replicar.
+Note what's working well: good practices to maintain and replicate.
 
-## Ações recomendadas
+## Recommended Actions
 
-Liste os comandos recomendados em ordem de prioridade (P0 primeiro, depois P1, depois P2):
+List recommended commands in priority order (P0 first, then P1, then P2):
 
-1. **[P?] `/design command-name`**: Breve descrição (contexto específico dos achados da auditoria)
-2. **[P?] `/design command-name`**: Breve descrição (contexto específico)
+1. **[P?] `/design command-name`**: Brief description (specific context from audit findings)
+2. **[P?] `/design command-name`**: Brief description (specific context)
 
-**Regras**: Recomende apenas comandos dentre: shape, init, document, extract, critique, audit, polish, bolder, quieter, distill, harden, onboard, animate, colorize, typeset, layout, delight, overdrive, clarify, adapt, optimize, live, generate. Mapeie achados para o comando mais adequado. Termine com `/design polish` como passo final se alguma correção tiver sido recomendada.
+**Rules**: Only recommend commands from: shape, init, document, extract, critique, audit, polish, bolder, quieter, distill, harden, onboard, animate, colorize, typeset, layout, delight, overdrive, clarify, adapt, optimize, live, generate. Map findings to the most appropriate command. End with `/design polish` as the final step if any fixes were recommended.
 
-Depois de apresentar o resumo, diga ao usuário:
+After presenting the summary, tell the user:
 
-> Você pode pedir para eu rodar um de cada vez, todos de uma vez, ou na ordem que preferir.
+> You can ask me to run these one at a time, all at once, or in any order you prefer.
 >
-> Rode `/design audit` novamente depois das correções para ver sua pontuação melhorar.
+> Re-run `/design audit` after fixes to see your score improve.
 
-Mantenha poucos P3s: uma cauda longa de problemas menores enterra os que importam.
+Keep P3s few: a long tail of minor issues buries the ones that matter.
 
-**Evite**:
-- Reportar problemas sem explicar o impacto (por que isso importa?)
-- Dar recomendações genéricas (seja específico e acionável)
-- Pular achados positivos (reconheça o que funciona)
-- Esquecer de priorizar (nem tudo pode ser P0)
-- Reportar falsos positivos sem verificação
+**Avoid**:
+- Report issues without explaining impact (why does this matter?)
+- Provide generic recommendations (be specific and actionable)
+- Skip positive findings (celebrate what works)
+- Forget to prioritize (everything can't be P0)
+- Report false positives without verification
 
-## Salve o relatório
+## Save the Report
 
-Depois de entregar o relatório, salve uma cópia para que os achados sobrevivam a esta conversa: escreva-o, da tabela de pontuação até Ações recomendadas, num arquivo temporário. Escreva as pontuações como JSON num segundo arquivo temporário usando sua ferramenta de escrita de arquivos; se tiver apenas shell, use um heredoc cujo delimitador esteja entre aspas (`<<'AUDIT_META'`). Depois rode o comando de gravação e apague os dois arquivos temporários:
+After the report is delivered, save a copy so the findings outlive this conversation: write it, from the score table through Recommended Actions, to a temp file. Write the scores as JSON to a second temp file with your file-writing tool; with only a shell, use a heredoc whose delimiter is quoted (`<<'AUDIT_META'`). Then run the write command and delete both temp files:
 
 ```json
 {"target":"<user phrasing, or .>","total_score":<n>,"max_score":20,"p0_count":<n>,"p1_count":<n>,"p2_count":<n>,"p3_count":<n>}
@@ -150,4 +150,4 @@ Depois de entregar o relatório, salve uma cópia para que os achados sobrevivam
 scripts/design audit-storage write '<resolved target, or . for the whole project>' <temp-file> --meta <meta-file>
 ```
 
-O helper imprime o caminho que gravou, o qual você menciona em uma linha; `REPORTS OFF:` significa que o projeto optou por não salvar, e você não menciona nada. Salvar nunca substitui entregar: o usuário lê o relatório no chat primeiro.
+The helper prints the path it wrote, which you mention in one line; `REPORTS OFF:` means the project opted out, and you mention nothing. Saving never replaces delivering: the user reads the report in chat first.

@@ -1,20 +1,20 @@
-# Cache de Sessão e Cookies
+# Session & Cookie Cache
 
-## Por que fazer cache de sessões
+## Why cache sessions
 
-- Cookies de um login em navegador expiram. Fazer login novamente a cada execução é lento e detectável.
-- Sessões salvas permitem retomar sem login no navegador por horas/dias.
-- Nunca fixe credenciais no código — armazene o artefato de sessão (cookies), não a senha.
+- Cookies from a browser login expire. Re-logging in for every run is slow and detectable.
+- Saved sessions allow resuming without a browser login for hours/days.
+- Never hardcode credentials in code — store the session artifact (cookies), not the password.
 
 ---
 
-## Cache de sessão padrão (arquivo JSON, sem SQLite)
+## Standard session cache (JSON file, no SQLite)
 
 ```
 data/{source}/
 └── raw/
     └── source/
-        └── .session_cache.json   ← arquivo oculto, não commitado no git
+        └── .session_cache.json   ← hidden file, not committed to git
 ```
 
 ```python
@@ -69,9 +69,9 @@ class SessionCache:
 
 ---
 
-## Coletor de cookies via navegador
+## Cookie harvester via browser
 
-Captura cookies de um login em navegador real e salva no cache:
+Captures cookies from a real browser login and saves to cache:
 
 ```python
 from playwright.sync_api import sync_playwright
@@ -157,9 +157,9 @@ def get_authenticated_session(
 
 ---
 
-## Detectando expiração de sessão durante a extração
+## Detecting session expiry during extraction
 
-Quando uma sessão expira no meio da extração, o site geralmente retorna um redirecionamento para `/login` ou um 401/403. Detecte e renove:
+When a session expires mid-extraction, the site usually returns a redirect to `/login` or a 401/403. Detect and refresh:
 
 ```python
 class SessionAwareExtractor:
@@ -198,9 +198,9 @@ class SessionAwareExtractor:
 
 ---
 
-## .gitignore para arquivos de sessão
+## .gitignore for session files
 
-Adicione sempre ao `.gitignore`:
+Always add to `.gitignore`:
 ```
 .session_cache.json
 **/source/.session_cache.json
@@ -209,14 +209,14 @@ Adicione sempre ao `.gitignore`:
 
 ---
 
-## Organização de arquivos
+## File organization
 
 ```
 data/{source}/
 └── raw/
     └── source/
-        ├── .session_cache.json    ← cookies + headers (no gitignore)
-        └── checkpoint.json        ← progresso da extração
+        ├── .session_cache.json    ← cookies + headers (gitignored)
+        └── checkpoint.json        ← extraction progress
 ```
 
-O cache de sessão fica junto dos dados da fonte para deixar claro qual sessão pertence a qual fonte.
+The session cache is co-located with the source data so it's clear which session belongs to which source.

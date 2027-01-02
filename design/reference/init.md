@@ -1,48 +1,48 @@
-# Fluxo do init
+# Init flow
 
-O `init` captura a verdade durável do produto em PRODUCT.md. Ele nunca inventa um mundo visual nem escreve DESIGN.md ([new-work.md](new-work.md) cria ou expande um; [document.md](document.md) registra um já existente). Projetos web executáveis também podem receber `.impeccable/live/config.json`.
+`init` captures durable product truth in PRODUCT.md. It never invents a visual world or writes DESIGN.md ([new-work.md](new-work.md) creates or expands one; [document.md](document.md) records an incumbent one). Runnable web projects may also receive `.impeccable/live/config.json`.
 
-## Passo 1: Carregar o estado atual
+## Step 1: Load current state
 
-Use o caminho de PRODUCT.md resolvido por `scripts/design context` em vez de criar um arquivo concorrente. Em um app filho de monorepo que herda contexto da raiz, confirme o escopo compartilhado versus específico do app antes de escrever.
+Use the PRODUCT.md path resolved by `scripts/design context` rather than creating a competing file. In a monorepo child app inheriting root context, confirm shared versus app-specific scope before writing.
 
-- **Sem PRODUCT.md:** explore, entreviste e escreva o arquivo.
-- **PRODUCT.md existe:** pergunte o que está desatualizado ou faltando; não reabra campos confirmados sem motivo.
-- **PRODUCT.md legado:** adicione apenas fatos duráveis faltantes; `## Platform` ausente significa `web`, a menos que haja evidência contrária.
-- **Apenas DESIGN.md existe:** deixe DESIGN.md intocado e crie PRODUCT.md.
-- **Redesign/rebrand:** preserve a verdade confirmada do produto, a menos que o usuário a altere; substituição visual pertence ao new-work.
+- **No PRODUCT.md:** explore, interview, and write it.
+- **PRODUCT.md exists:** ask what is stale or missing; do not reopen confirmed fields without reason.
+- **Legacy PRODUCT.md:** add only durable missing facts; absent `## Platform` means `web` unless evidence says otherwise.
+- **Only DESIGN.md exists:** leave DESIGN.md untouched and create PRODUCT.md.
+- **Redesign/rebrand:** preserve confirmed product truth unless the user changes it; visual replacement belongs to new-work.
 
-Nunca sobrescreva silenciosamente um arquivo existente nem ofereça DESIGN.md durante o init. Se outro comando chamou o init, conclua PRODUCT.md e retome-o (`shape` retoma primeiro sua entrevista da tarefa; builds visuais continuam em new-work).
+Never silently overwrite an existing file or offer DESIGN.md during init. If another command invoked init, finish PRODUCT.md and resume it (`shape` resumes its task interview first; visual builds continue in new-work).
 
-## Passo 2: Explorar o projeto
+## Step 2: Explore the project
 
-Varra o repositório primeiro para que o usuário nunca repita fatos já conhecidos: documentação e copy do produto, pacotes/configurações e fronteiras do app, funcionalidades/fluxos/rotas/perfis, assets e compromissos de marca existentes, sinais de plataforma/acessibilidade e comando/entrada de dev se o modo live se aplicar. Trate evidências do repositório como hipótese, não aprovação, e registre a maturidade visual sem documentar nem estender o design system.
+Scan the repo first so the user never repeats known facts: product docs and copy, package/config and app boundaries, features/workflows/routes/roles, existing brand assets and commitments, platform/accessibility signals, and dev command/entry if live mode applies. Treat repository evidence as a hypothesis, not approval, and note visual maturity without documenting or extending the design system.
 
-Formule uma hipótese de plataforma: `web`, `ios`, `android` ou `adaptive` (um produto que adapta sua linguagem de design por SO). Web mobile e shells nativos com webview continuam sendo `web`.
+Form a platform hypothesis: `web`, `ios`, `android`, or `adaptive` (one product adapting its design language per OS). Mobile web and web-wrapped native shells remain `web`.
 
-## Passo 3: Entrevistar pela verdade do produto
+## Step 3: Interview for product truth
 
-Pergunte diretamente ao usuário antes de chutar. Pergunte apenas sobre lacunas materiais que o repositório e o pedido não respondem com evidência forte.
+Ask the user directly before guessing. Ask only about material gaps that the repository and request do not answer with strong evidence.
 
-Use a ferramenta de perguntas estruturadas quando disponível; caso contrário, pergunte e aguarde. Limite as rodadas a três perguntas focadas, exija ao menos uma resposta real ou rodada de aprovação antes de escrever um novo PRODUCT.md e confirme inferências.
+Use the structured question tool when available; otherwise ask and wait. Cap rounds at three focused questions, require at least one real answer or approval round before writing a new PRODUCT.md, and confirm inferences.
 
-Se nenhum mecanismo de resposta estiver disponível em uma execução headless (ou se uma sonda der erro ou timeout), infira a partir do brief explícito, rotule todo fato inferido em PRODUCT.md e informe a substituição na sua **primeira** resposta, não na última.
+If no answer mechanism is available in a headless run (or a probe errors or times out), infer from the explicit brief, label every inferred fact in PRODUCT.md, and disclose the substitution in your **first** reply, not your last.
 
-Comece pelas incógnitas de maior impacto:
-1. Quem é o usuário primário, em que situação está e qual tarefa está realizando?
-2. O que o produto torna possível, e qual é seu mecanismo ou posicionamento significativamente diferente?
-3. Quais restrições duráveis, assets, evidências ou fatos do produto o trabalho futuro precisa preservar?
+Lead with the highest-impact unknowns:
+1. Who is the primary user, in what situation, and what job are they doing?
+2. What does the product make possible, and what is its meaningfully different mechanism or position?
+3. What durable constraints, assets, evidence, or product facts must future work preserve?
 
-Confirme plataforma ambígua separadamente. Em um build greenfield sem framework ou scaffold, trate a stack como decisão do usuário: proponha um padrão simples uma vez (web: HTML/CSS estático, "Vou construir um site simples que você pode hospedar em qualquer lugar, a menos que já use algo como Squarespace ou Shopify"; nativo: o toolkit da plataforma), perguntando stack e hospedagem diretamente apenas quando o usuário sinalizar preferências técnicas. Registre a resposta em `## Stack`, ou `"delegated: <o que você escolheu e por quê>"` quando aceitar sua escolha. Adicione outra rodada apenas para lacunas materiais de audiência, compromissos de marca, evidências ou acessibilidade, e registre fatos indecisos em vez de inventá-los.
+Confirm ambiguous platform separately. On a greenfield build with no framework or scaffold, treat stack as a user decision: propose a plain default once (web: static HTML/CSS, "I'll build a simple site you can host anywhere, unless you already use something like Squarespace or Shopify"; native: the platform's toolkit), asking stack and host outright only when the user signals technical preferences. Record their answer under `## Stack`, or `"delegated: <what you chose and why>"` when they accept your choice. Add another round only for material audience, brand commitment, evidence, or accessibility gaps, and record undecided facts rather than inventing them.
 
-Não pergunte por direção estética, sensação, referências visuais, cores, tipografia ou estilo durante o init; se fornecidos espontaneamente como restrição obrigatória, registre sem expandir.
+Do not ask for aesthetic direction, feel, visual references, colors, typography, or style during init; if volunteered as a binding constraint, record it without expanding it.
 
-**Pertence aqui:** usuários, tarefas, fluxos, propósito, sucesso, posicionamento, contexto operacional, capacidades, restrições, terminologia, evidências, plataforma, acessibilidade, voz confirmada, assets e compromissos de marca.
-**Não pertence aqui:** mundos visuais, paletas, tipografia, componentes, conceitos de página, modo do visitante, estratégia de narrativa/CTA ou depoimentos, preços, benchmarks ou alegações de deploy inventados.
+**Belongs here:** users, jobs, workflows, purpose, success, positioning, operating context, capabilities, constraints, terminology, evidence, platform, accessibility, confirmed voice, assets, and brand commitments.
+**Does not belong here:** visual worlds, palettes, typography, components, page concepts, visitor mode, narrative/CTA strategy, or invented testimonials, pricing, benchmarks, or deployment claims.
 
-## Passo 4: Escrever PRODUCT.md
+## Step 4: Write PRODUCT.md
 
-Escreva apenas fatos confirmados e decisões abertas marcadas explicitamente; omita seções irrelevantes em vez de adicionar preenchimento.
+Write only confirmed facts and explicitly marked open decisions; omit irrelevant sections instead of adding filler.
 
 ```markdown
 # Product
@@ -54,60 +54,60 @@ Escreva apenas fatos confirmados e decisões abertas marcadas explicitamente; om
 web
 
 ## Stack
-[Apenas greenfield: resposta do usuário, ex.: "static HTML/CSS", "Astro" ou "delegated: <escolha e motivo>". Omitir em codebases existentes.]
+[Greenfield only: user's answer, e.g. "static HTML/CSS", "Astro", or "delegated: <choice and why>". Omit on existing codebases.]
 
 ## Users
-[Usuários primários, situação e tarefa. Adicione audiências secundárias apenas se confirmadas.]
+[Primary users, situation, and job. Add secondary audiences only if confirmed.]
 
 ## Product Purpose
-[O que o produto faz, por que existe e o que significa sucesso.]
+[What the product does, why it exists, and what success means.]
 
 ## Positioning
-[Mecanismo ou afirmação que um produto vizinho não poderia copiar com veracidade.]
+[Mechanism or claim a neighboring product could not truthfully copy.]
 
 ## Operating Context
-[Fluxos, ambientes, ferramentas, documentos, materiais e rituais usados com ou na avaliação do produto.]
+[Workflows, environments, tools, documents, materials, and rituals used with or evaluating the product.]
 
 ## Capabilities and Constraints
-[Funcionalidades confirmadas, restrições técnicas, terminologia e fatos explicitamente indecisos.]
+[Confirmed functionality, technical constraints, terminology, and explicitly undecided facts.]
 
 ## Brand Commitments
-[Nome existente, voz, assets, personalidade, restrições de identidade e referências vinculantes. Omitir se não houver.]
+[Existing name, voice, assets, personality, identity constraints, and binding references. Omit if none.]
 
 ## Evidence on Hand
-[Conteúdo real, dados, demos, depoimentos, estudos de caso, imprensa ou assets com caminhos. Declare ausências que não devem ser fabricadas.]
+[Real content, data, demos, testimonials, case studies, press, or assets with paths. State absences not to fabricate.]
 
 ## Product Principles
-[Três a cinco princípios estratégicos duráveis vindos de respostas confirmadas; sem receitas visuais.]
+[Three to five durable strategic principles from confirmed answers; no visual recipes.]
 
 ## Accessibility & Inclusion
-[Necessidades conhecidas de usuários ou padrão exigido. Omitir se nenhum estiver estabelecido.]
+[Known user needs or required standard. Omit if none established.]
 ```
 
-`## Platform` é o valor puro `web`, `ios`, `android` ou `adaptive`. Preserve headings legados úteis. Escreva novos arquivos em `PROJECT_ROOT/PRODUCT.md` (ou atualize o caminho resolvido) antes de qualquer trabalho de mundo visual. Copie `<!-- impeccable:product-schema 1 -->` verbatim em escritas e atualizações (só incremente quando este template mudar); se o boot marcar seções aposentadas como deprecated, apague-as assim que o usuário concordar.
+`## Platform` is the bare value `web`, `ios`, `android`, or `adaptive`. Preserve useful legacy headings. Write new files at `PROJECT_ROOT/PRODUCT.md` (or update the resolved path) before any visual-world work. Copy `<!-- impeccable:product-schema 1 -->` verbatim on writes and updates (only bump it when this template changes it); if boot flags retired sections as deprecated, delete them once the user agrees.
 
-Quando a plataforma registrada for `ios`, `android` ou `adaptive`, carregue [ios.md](ios.md), [android.md](android.md) ou ambos antes de qualquer trabalho de design (`scripts/design context` não tinha como saber a plataforma antes de PRODUCT.md existir).
+When the recorded platform is `ios`, `android`, or `adaptive`, load [ios.md](ios.md), [android.md](android.md), or both before any design work (`scripts/design context` could not know the platform before PRODUCT.md existed).
 
-### Gate de conclusão
+### Completion gate
 
-Verifique se PRODUCT.md existe no caminho resolvido com o registro confirmado antes de carregar new-work ou retomar shape/build. Nunca substitua por notas de entrevista, pacotes de planejamento ou prosa de design.
+Verify PRODUCT.md exists at the resolved path with the confirmed record before loading new-work or resuming shape/build. Never substitute interview notes, planning packets, or design prose.
 
-## Passo 5: Registrar padrões de fluxo de trabalho
+## Step 5: Record workflow defaults
 
-Quando geração de imagens estiver disponível (uma ferramenta nativa de imagem do harness ou `IMAGE_GEN_AVAILABLE` vindo de `scripts/design context`; boot silencioso não descarta ferramentas nativas do harness) e nenhum `buildPath` estiver registrado ainda, pergunte uma vez como sua **própria pergunta separada** (nunca dentro da rodada de stack) como novas **landing pages e superfícies de vitrine** devem começar (telas de app e documentos são sempre code-first). Apresente o tradeoff de forma direta: **comp-first** (uma imagem define o padrão antes do código; composição mais ousada, mais lento, o build precisa corresponder à imagem) ou **code-first** (construir direto a partir do contrato de direção e auditar ao final; mais enxuto, mais rápido).
+When image generation is available (a harness-native image tool or `IMAGE_GEN_AVAILABLE` from `scripts/design context`; silent boot does not rule out harness-native tools) and no `buildPath` is recorded yet, ask once as its **own separate question** (never inside the stack round) how new **landing pages and showcase surfaces** should start (app screens and documents are always code-first). State the tradeoff plainly: **comp-first** (an image sets the bar before code; bolder composition, slower, build must match the image) or **code-first** (build directly from the direction contract and audit at finish; leaner, faster).
 
-Mescle apenas a resposta explícita do usuário (`"buildPath": "comp"` ou `"buildPath": "code"`) em `.impeccable/config.json`. Nunca escreva `buildPath` em PRODUCT.md ou `## Stack`, e nunca salve uma recomendação não respondida. Se não respondido, não registre nada e informe em uma linha qual caminho esta sessão está usando (`comp-first` em landing/vitrine quando houver geração de imagens, `code-first` em app/documento) e que isso não foi salvo; não definido é um estado válido (o toggle da página de decisão sobrescreve uma única sessão, e a oferta única do new-work salva na primeira troca). Respeite silenciosamente qualquer `buildPath` existente em `.impeccable/config.json` ou `.impeccable/config.local.json`. Sem geração de imagens, code-first é o único caminho.
+Merge only the user's explicit answer (`"buildPath": "comp"` or `"buildPath": "code"`) into `.impeccable/config.json`. Never write `buildPath` into PRODUCT.md or `## Stack`, and never store an unanswered recommendation. If unanswered, record nothing and state in one line which path this session is using (`comp-first` on landing/showcase when image gen exists, `code-first` on app/document) and that it is not saved; unset is a valid state (the decision page toggle overrides a single session, and new-work's one-time offer saves on first flip). Honor any existing `buildPath` in `.impeccable/config.json` or `.impeccable/config.local.json` silently. Without image generation, code-first is the only path.
 
-Configure o modo live quando útil: pule projetos nativos ou não executáveis, deixe configurações existentes intocadas, caso contrário siga [live.md](live.md) (edições de CSP ainda exigem consentimento).
+Configure live mode when useful: skip native or non-runnable projects, leave existing config untouched, otherwise follow [live.md](live.md) (CSP edits still require consent).
 
-## Passo 6: Encerrar ou retomar
+## Step 6: Wrap up or resume
 
-Resuma os fatos capturados e os indecisos sem oferecer DESIGN.md só porque ele está ausente. Diga ao usuário uma vez quais arquivos commitar: PRODUCT.md, DESIGN.md, `.impeccable/config.json`, `.impeccable/surfaces/`, `.impeccable/design.json`, `.impeccable/live/config.json` e `.impeccable/critique/ignore.md` (evite um gitignore amplo de `.impeccable/`; diretórios de runtime se ignoram sozinhos e `.impeccable/config.local.json` fica local).
+Summarize captured and undecided facts without offering DESIGN.md merely because it is missing. Tell the user once which files to commit: PRODUCT.md, DESIGN.md, `.impeccable/config.json`, `.impeccable/surfaces/`, `.impeccable/design.json`, `.impeccable/live/config.json`, and `.impeccable/critique/ignore.md` (avoid a blanket `.impeccable/` gitignore; runtime dirs ignore themselves and `.impeccable/config.local.json` stays local).
 
-Recomende o próximo passo a partir do estado real:
-- Projeto vazio/inicial: peça a primeira superfície a construir, ou `/design shape <surface>` para um brief sem código.
-- UI existente coerente sem DESIGN.md: `/design document` se quiser registrar o sistema atual.
-- Superfície existente precisando de trabalho: indique o melhor comando de escopo.
-- Projeto web executável pronto para iteração: `/design live`.
+Recommend the next step from actual state:
+- Empty/early project: ask for the first surface to build, or `/design shape <surface>` for a brief without code.
+- Coherent existing UI without DESIGN.md: `/design document` if they want the incumbent system recorded.
+- Existing surface needing work: name the best scoped command.
+- Runnable web project ready for iteration: `/design live`.
 
-Se outro comando chamou o init, retome sem rodar novamente `scripts/design context`.
+If another command invoked init, resume without rerunning `scripts/design context`.

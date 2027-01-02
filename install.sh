@@ -6,12 +6,12 @@ TARGET_DIR="${SKILLS_DIR:-$HOME/.agents/skills}"
 
 mkdir -p "$TARGET_DIR"
 
-# Remove symlinks de nomes antigos das skills renomeadas
-for old in design-craft webscraping-expert humanizer-pt-br; do
+# Remove symlinks for retired, merged, or renamed skill slugs
+for old in design-craft webscraping-expert humanizer-pt-br persistencia dados banco enxuto icones prototipagem seguranca; do
   [[ -L "$TARGET_DIR/$old" ]] && rm "$TARGET_DIR/$old"
 done
 
-# O launcher da design precisa ser executável
+# The design launcher must be executable
 [[ -f "$REPO_DIR/design/scripts/design" ]] && chmod +x "$REPO_DIR/design/scripts/design"
 
 for dir in "$REPO_DIR"/*/; do

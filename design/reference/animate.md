@@ -1,111 +1,111 @@
-> **Contexto adicional necessário**: restrições de performance.
+> **Additional context needed**: performance constraints.
 
-Use motion para explicar estado, relação e hierarquia, ou para criar um momento autoral que a superfície conquistou. Decoração sem propósito é dívida de animação.
+Use motion to explain state, relationship, and hierarchy, or to create one authored moment the surface has earned. Decoration without purpose is animation debt.
 
-A tese padrão é morph máximo — veja [morph.md](morph.md), que sobrescreve freios genéricos de motion no modo Operate.
+The default thesis is maximum morph — see [morph.md](morph.md), which overrides generic Operate motion brakes.
 
 ---
 
-## Modo de visita
+## Visitor mode
 
-- **Persuade + Experience:** o motion pode carregar a voz. Prefira uma sequência focal bem ensaiada a revelações repetidas de seção.
-- **Operate + Read:** siga [morph.md](morph.md) (morph perceptível de 250–450 ms em mudanças rastreadas de estado/layout; o único freio é motion sem função). Sem coreografia decorativa de carregamento de página.
-- **Nativo (`ios` / `android` / `adaptive`):** siga a seção de Motion de [ios.md](ios.md) ou [android.md](android.md), incluindo o comportamento de Reduce Motion da plataforma. Não aplique as ferramentas web abaixo.
+- **Persuade + Experience:** motion may carry the voice. Prefer one rehearsed focal sequence to repeated section reveals.
+- **Operate + Read:** follow [morph.md](morph.md) (perceptible 250–450 ms morph on tracked state/layout changes; only brake is motion without function). No decorative page-load choreography.
+- **Native (`ios` / `android` / `adaptive`):** follow the Motion section of [ios.md](ios.md) or [android.md](android.md), including the platform's Reduce Motion behavior. Do not apply the web tooling below.
 
-## Encontre o papel do motion
+## Find the job
 
-Inspecione a linguagem de motion existente, os estados de interação, os dispositivos alvo e o orçamento de performance. Encontre apenas os lugares onde o motion vai:
+Inspect the existing motion language, interaction states, target devices, and performance budget. Find only the places where motion would:
 
-- acusar recebimento de uma ação;
-- tornar legível uma mudança de estado ou relação espacial;
-- preservar continuidade durante navegação ou mudança de layout;
-- direcionar atenção num momento significativo;
-- materializar o mundo visual escolhido.
+- acknowledge an action;
+- make a state change or spatial relationship legible;
+- preserve continuity through navigation or layout change;
+- direct attention at a meaningful moment;
+- embody the selected visual world.
 
-Pergunte apenas quando uma restrição concreta não puder ser inferida. Não anime uma área estática só porque ela existe.
+Ask only when a material constraint cannot be inferred. Do not animate a static area merely because it exists.
 
-## Defina a tese de motion
+## Set the motion thesis
 
-Escreva um plano curto antes de implementar. Complete esta frase antes de escolher uma curva de easing:
+Write a short plan before implementation. Complete this sentence before choosing an easing curve:
 
-> Quando a pessoa ___, o ___ se move de ___ para ___ porque ___, deixando ___ visível.
+> When the person ___, the ___ moves from ___ to ___ because ___, leaving ___ visible.
 
-- **Momento focal:** a única sequência ou interação que merece autoria, se houver.
-- **Âncora:** o que fica parado enquanto o resto muda (título, avatar, item selecionado ou controle).
-- **Continuidade:** as mudanças de estado, layout ou navegação que precisam de explicação.
-- **Feedback:** os controles e resultados que precisam de confirmação.
-- **Saída:** como a pessoa reverte, dispensa, corrige ou repete a ação.
-- **Orçamento:** quais efeitos podem ser caros e com que frequência rodam.
+- **Focal moment:** the one sequence or interaction that deserves authorship, if any.
+- **Anchor:** what stays still while the rest changes (title, avatar, selected item, or control).
+- **Continuity:** the state, layout, or navigation changes that need explanation.
+- **Feedback:** the controls and outcomes that need acknowledgment.
+- **Exit:** how the person reverses, dismisses, corrects, or repeats the action.
+- **Budget:** which effects may be expensive and how often they run.
 
-Use um movimento principal por batida; adicione motion de apoio apenas quando ele explicar direção, contato, hierarquia ou conclusão, e deixe o resultado assentar antes de iniciar a próxima ação. Rode o **Swap test** e o **Freeze test** (`0%`, `35%`, `70%`, `100%`) de [shape.md](shape.md#phase-2-resolve-the-design-direction) antes de codar.
+Use one main movement per beat; add supporting motion only when it explains direction, contact, hierarchy, or completion, and let the result settle before starting the next action. Run the **Swap test** and **Freeze test** (`0%`, `35%`, `70%`, `100%`) from [shape.md](shape.md#phase-2-resolve-the-design-direction) before coding.
 
-O momento focal precisa nascer deste produto e conceito de superfície. Um fade-and-rise genérico, hover lift, camada de parallax ou scroll reveal não é uma tese.
+The focal moment must come from this product and surface concept. A generic fade-and-rise, hover lift, parallax layer, or scroll reveal is not a thesis.
 
-## Escolha o material pelo significado
+## Choose material by meaning
 
-Transform e opacity são bases confiáveis, não a paleta inteira. Escolha propriedades pelo que a transição comunica:
+Transform and opacity are reliable foundations, not the entire palette. Choose properties for what the transition communicates:
 
-- **Continuidade e relação:** motion de elemento compartilhado, transforms estilo FLIP, view transitions ou deslocamento espacial deliberado.
-- **Foco e profundidade:** blur limitado, filter, backdrop, mudanças de luz ou sombra.
-- **Revelação e composição:** máscaras, clip paths, recorte ou oclusão controlada.
-- **Material e energia:** cor, posição de gradiente, textura, distorção ou efeitos de shader quando o mundo visual e o runtime suportarem.
-- **Estado e feedback:** a menor mudança que torne causa e resultado inconfundíveis.
+- **Continuity and relationship:** shared-element motion, FLIP-style transforms, view transitions, or deliberate spatial movement.
+- **Focus and depth:** bounded blur, filter, backdrop, light, or shadow changes.
+- **Reveal and composition:** masks, clip paths, cropping, or controlled occlusion.
+- **Material and energy:** color, gradient position, texture, distortion, or shader effects when the world and runtime support them.
+- **State and feedback:** the smallest change that makes cause and result unmistakable.
 
-Não empilhe técnicas por espetáculo. Uma ideia material forte, levada pela sequência focal e por estados de apoio discretos, costuma bastar.
+Do not stack techniques for spectacle. One strong material idea, carried through the focal sequence and quiet supporting states, is usually enough.
 
-Stagger entre irmãos faz sentido quando uma lista aparece como lista. Limite o atraso total, e nunca reinterprete cada seção rolada como uma lista com stagger.
+Sibling stagger is appropriate when a list appears as a list. Cap the total delay, and never reinterpret every scrolled section as a staggered list.
 
-## Timing e easing
+## Timing and easing
 
-Use a tabela unificada de timing e easing em [morph.md](morph.md#timing--easing) (morph perceptível principal `250–450 ms`, press `90–150 ms`, ícone/cor `160–240 ms`, label roll `240–280 ms`, seguidor de hover `200–320 ms`, aba/painel `350–550 ms`, desdobramento de objeto `480–780 ms`, pausa de leitura `0.8–2.5 s`).
+Use the single unified timing and easing table in [morph.md](morph.md#timing--easing) (core perceptible morph `250–450 ms`, press `90–150 ms`, icon/color `160–240 ms`, label roll `240–280 ms`, hover follower `200–320 ms`, tab/panel `350–550 ms`, object unfold `480–780 ms`, reading hold `0.8–2.5 s`).
 
-Comece com `cubic-bezier(0.22, 0.8, 0.2, 1)` (ou `cubic-bezier(0.16, 1, 0.3, 1)`) para um assentamento confiante e `cubic-bezier(0.4, 0, 0.2, 1)` para trocas locais. Mantenha overshoot raro e apenas no elemento portador (nunca no glifo do texto); se parecer emborrachado, remova o overshoot primeiro. Se o motion parecer lento, corte tempo morto antes de acelerar. Saídas são mais rápidas que entradas. Stagger de `25–45 ms` por item de lista (teto `~200–250 ms`) e `45–85 ms` entre camadas estruturais relacionadas. Feedback longo parece latência.
+Start with `cubic-bezier(0.22, 0.8, 0.2, 1)` (or `cubic-bezier(0.16, 1, 0.3, 1)`) for confident settle and `cubic-bezier(0.4, 0, 0.2, 1)` for local swaps. Keep overshoot rare and only on the carrier (never the text glyph); if it feels rubbery, remove overshoot first. If motion feels slow, cut dead time before speeding it up. Exit faster than entrance. Stagger `25–45 ms` per list item (cap `~200–250 ms`) and `45–85 ms` between related structural layers. Long feedback feels like latency.
 
 ## Hover
 
-Motion de hover nunca move um vizinho nem rouba seu alvo de ponteiro. Mantenha o elemento sob hover parado e deixe um filho carregar o movimento (`.card:hover .card-surface { transform: translateY(-2px) }`). Um elemento que se move sozinho escorrega debaixo do ponteiro perto da borda e pisca. Para pré-visualizações de linha/lista, deixe um único destaque arredondado seguir a linha apontada interpolando posição e tamanho a partir dos seus limites atuais, atualizando o contraste de primeiro plano ao passar e restaurando a linha selecionada ao sair. Pré-visualizações opcionais esperam o ponteiro assentar: para uma revelação em CSS, coloque `transition-delay` apenas no estado de hover, para que a saída não atrase.
+Hover motion never moves a neighbor or takes its pointer target. Keep the hovered element still and let a child carry the motion (`.card:hover .card-surface { transform: translateY(-2px) }`). An element that moves itself slides out from under a pointer near its edge and flickers. For row/list previews, let a single rounded highlight follow the pointed row by interpolating position and size from its current bounds, updating foreground contrast as it passes and restoring the selected row on leave. Optional previews wait for the pointer to settle: for a CSS reveal, set `transition-delay` on the hover state only, so leaving is not delayed.
 
-## Implemente para o runtime
+## Implement to the runtime
 
-- Use transições CSS e keyframes para estados declarativos e sequências limitadas.
-- Use Web Animations API ou a biblioteca de motion já existente no projeto para interrupção, sequenciamento e valores dinâmicos.
-- Use View Transitions ou técnicas de elemento compartilhado quando continuidade entre estados for o ponto central.
-- Use motion guiado por rolagem apenas quando a própria relação de rolagem carregar significado, com um fallback robusto.
-- Não adicione uma dependência para um efeito que a stack existente expressa de forma limpa.
+- Use CSS transitions and keyframes for declarative state and bounded sequences.
+- Use Web Animations API or the project's existing motion library for interruption, sequencing, and dynamic values.
+- Use View Transitions or shared-element techniques when continuity across states is the point.
+- Use scroll-driven motion only when the scroll relationship itself carries meaning, with a robust fallback.
+- Do not add a dependency for an effect the existing stack can express cleanly.
 
-Mantenha o conteúdo visível no estado padrão para que scripts com falha não escondam a página. Evite animar casualmente propriedades que disparam layout como `width`, `height`, `top`, `left` e margins; use FLIP, transforms ou técnicas de grid quando apropriado. Limite trabalho de blur, filter, sombra, canvas e shader a regiões isoladas. Aplique `will-change` apenas durante animação conhecida. Meça nos viewports e dispositivos alvo em vez de assumir que transform significa rápido.
+Keep content visible in the default state so failed scripts do not hide the page. Avoid casually animating layout-driving properties such as `width`, `height`, `top`, `left`, and margins; use FLIP, transforms, or grid techniques when appropriate. Bound blur, filter, shadow, canvas, and shader work to isolated regions. Apply `will-change` only during known animation. Measure on target viewports and devices rather than assuming transform means fast.
 
-## Acessibilidade e controle
+## Accessibility and control
 
-Respeite preferências de autoplay e som. Qualquer loop não essencial deve parar quando estiver fora da tela ou oculto.
+Respect autoplay and sound preferences. Any nonessential loop must stop when offscreen or hidden.
 
-Toda animação web precisa de um caminho `prefers-reduced-motion` com visão estática, legível e navegação manual. Remova ou reduza deslocamento espacial preservando transições de opacidade, cor e estado que carregam significado. Autoplay ou loops não essenciais nunca devem brigar com a exploração manual. Movimento reduzido significa animações em menor quantidade e mais suaves, não desligar todo motion; feedback que confirma uma ação precisa continuar legível.
+Every web animation needs a `prefers-reduced-motion` path with a static, legible view and manual navigation. Remove or reduce spatial movement while preserving opacity, color, and state transitions that carry meaning. Autoplay or nonessential loops must never fight manual exploration. Reduced motion means fewer and gentler animations, not disabling all motion; feedback that confirms an action should remain legible.
 
-## Verifique
+## Verify
 
-Assista ao motion implementado **sem som, no tamanho real de entrega** — capturas de tela sozinhas nunca aprovam motion. Inspecione os frames de **repouso, contato, meio do caminho, assentado, expandido, dispensado e fronteira de loop**; sobreposição, corte acidental e resets visíveis são falhas.
+Watch implemented motion **without sound, at shipped size** — screenshots alone never approve motion. Inspect **rest, contact, midpoint, settled, expanded, dismissed, and loop-boundary** frames; overlap, accidental clipping, and visible resets are failures.
 
-Na web, capture o motion implementado antes de chamá-lo de suave. Use o verbo interno de medição da skill (não um comando separado do usuário), uma vez normal e uma vez com movimento reduzido, com a mesma URL, interação e região:
+On the web, capture implemented motion before calling it smooth. Use the skill-internal measuring verb (not a separate user command), once normally and once with reduced motion, with the same URL, interaction, and region:
 
 ```sh
 scripts/design motion-capture '<url>' --click '<selector>' --region '<region-selector>' --out-dir .impeccable/review/motion/normal
 scripts/design motion-capture '<url>' --click '<selector>' --region '<region-selector>' --reduced-motion --out-dir .impeccable/review/motion/reduced
 ```
 
-Para teclado ou interações em múltiplos passos, passe `--steps <json-file>` em vez de `--click`, como `[{"click":"#toggle"},{"press":"Enter"}]`; os passos são click, hover, press (teclas de navegação) e wait (milissegundos). Capture cada entrada e saída separadamente: para uma saída, `--setup <json-file>` executa o mesmo tipo de passos e deixa assentar antes do primeiro frame, como abrir o painel cujo fechamento está em revisão. Os pontos fixos de captura são antes, primeiro animado, intermediários igualmente espaçados, último animado e assentado. Inspecione os PNGs de frames, `filmstrip.png` e `report.json` de cada diretório antes de enviar: evidência em branco, região errada, desatualizada ou ausente exige nova captura. As limitações do relatório são verificações não medidas, não um resultado limpo. Nunca julgue motion por um único elemento ou uma única captura de tela.
+For keyboard or multi-step interactions pass `--steps <json-file>` instead of `--click`, such as `[{"click":"#toggle"},{"press":"Enter"}]`; steps are click, hover, press (navigation keys), and wait (milliseconds). Capture each entrance and exit separately: for an exit, `--setup <json-file>` runs the same kind of steps and lets them settle before the first frame, such as opening the panel whose close is under review. The fixed capture points are before, first animated, evenly spaced middle, last animated, and settled frames. Inspect each directory's frame PNGs, `filmstrip.png`, and `report.json` before sending it: blank, wrong-region, stale, or missing evidence requires recapture. The report's limitations are unmeasured checks, not a clean result. Never judge motion by a single element or a single screenshot.
 
-Dispare o `design-motion-reviewer` incluído em sessão limpa (`design_craft_motion_reviewer` no Codex; `/design-motion-reviewer` no Grok Build; no GitHub Copilot diga "Use the design-motion-reviewer agent"), sem histórico de conversa bifurcado. Passe o pedido original, a tese de motion acima, ambos os diretórios de captura (mais capturas de entrada e saída quando aplicável), regras de motion do DESIGN.md se houver, e o caminho de referência do craft-floor. O revisor não tem navegador e avalia apenas a evidência fornecida. Nunca leia a definição do agente antes de dispará-lo; o harness carrega. Aguarde com um único timeout longo; verifique um retorno começando pelo veredito com `continuity`, `craft`, `reduced_motion`, `material_fixes` e `keep`. Redispare uma vez com o mesmo pacote se o retorno vier vazio ou incompleto. Apenas quando o harness não tiver suporte a subagentes, execute uma passada limpa separada a partir de [degraded/motion-reviewer.md](degraded/motion-reviewer.md) e informe a substituição ao finalizar.
+Spawn the shipped `design-motion-reviewer` fresh (`design_craft_motion_reviewer` in Codex; `/design-motion-reviewer` in Grok Build; on GitHub Copilot say "Use the design-motion-reviewer agent"), with no forked conversation history. Pass the original request, the motion thesis above, both capture directories (plus entrance and exit captures where applicable), DESIGN.md's motion rules if any, and the craft-floor reference path. The reviewer has no browser and reviews only the provided evidence. Never read its agent definition before spawning; the harness loads it. Wait with one long timeout; verify a disposition-first return with `continuity`, `craft`, `reduced_motion`, `material_fixes`, and `keep`. Respawn an empty or incomplete return once with the same packet. Only when the harness has no subagent capability, run a separate fresh pass from [degraded/motion-reviewer.md](degraded/motion-reviewer.md), and disclose the substitution at finish.
 
-Aja conforme o veredito. **recapture:** corrija a evidência apontada e peça uma revisão completa; evidência inválida não sustenta veredito. **fix:** aplique as correções materiais ordenadas num único lote, recapture o modo normal e o reduzido nos mesmos arquivos e continue o mesmo revisor para uma passada de veredito classificando cada correção como resolvida, parcial ou não resolvida. Sem continuação, passe os achados anteriores e as novas capturas para um revisor novo. **ship:** reporte essa palavra no escopo que o revisor de fato verificou. No máximo duas rodadas (revisão inicial e veredito pós-correção); pare se uma rodada não resolver nada. Reporte correções restantes ou evidências faltantes com honestidade ao atingir o teto; nunca transforme um veredito parcial ou não resolvido numa alegação de suavidade.
+Act on the disposition. **recapture:** repair the named evidence and request a full review; invalid evidence binds no verdict. **fix:** apply the ordered material fixes in one batch, recapture normal and reduced motion over the same files, and continue the same reviewer for a verdict pass scoring each fix resolved, partial, or unresolved. Without continuation, pass the prior findings and new captures to a fresh reviewer. **ship:** report that word at the scope the reviewer actually checked. Two rounds maximum (initial review, then post-fix verdict); stop if a round resolves nothing. Report remaining fixes or missing evidence honestly at the ceiling; never turn a partial or unresolved verdict into a claim of smoothness.
 
-- O motion focal é específico ao mundo visual e à superfície escolhidos.
-- Toda animação de apoio explica feedback, estado ou relação.
-- Interrupção e cliques rápidos repetidos partem do estado visível atual e cancelam timers/callbacks antigos; cancelamento de ponteiro funciona de forma limpa.
-- Fechar painéis/pickers devolve o foco ao gatilho sem salto de layout, seleção perdida ou reabertura acidental.
-- Em dashboards, o filtro/controle anima antes de o gráfico/dados atualizar.
-- Caminhos de desktop, mobile e teclado continuam utilizáveis.
-- O caminho `prefers-reduced-motion` entrega uma visão estática e legível com navegação manual sem apagar feedback ou mudanças de estado significativas.
-- Efeitos caros mantêm fluidez no dispositivo alvo.
-- Remover uma animação perderia significado ou caráter autoral, não apenas decoração.
+- The focal motion is specific to the selected world and surface.
+- Every supporting animation explains feedback, state, or relationship.
+- Interruption and rapid repeat clicks start from the current visible state and cancel stale timers/callbacks; pointer cancellation works cleanly.
+- Closing panels/pickers returns focus to the trigger with no layout jump, stray selection, or accidental reopen.
+- In dashboards, the filter/control animates before the chart/data updates.
+- Desktop, mobile, and keyboard paths remain usable.
+- The `prefers-reduced-motion` path delivers a static, legible view with manual navigation without erasing meaningful feedback or state changes.
+- Expensive effects stay smooth on the target device.
+- Removing an animation would lose meaning or authored character, not merely decoration.
 
-Quando o motion conquistar seu lugar, passe para `/design polish` para a passada final.
+When motion earns its place, hand off to `/design polish` for the final pass.

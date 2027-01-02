@@ -1,33 +1,33 @@
 # ASP.NET WebForms
 
-Toda uma família de sites corporativos legados (portais governamentais, universidades, sistemas judiciais, apps de intranet) roda em ASP.NET WebForms. Eles compartilham um formato HTTP reconhecível que, depois que você entende, os torna muito fáceis de fazer scraping — mas não têm nada a ver com uma API JSON moderna.
+A whole family of legacy enterprise sites (government portals, universities, judicial systems, intranet apps) run on ASP.NET WebForms. They share a recognizable HTTP shape that, once you know it, makes them very scrapeable — but they're nothing like a modern JSON API.
 
-## Quando você vir isso
+## When you see this
 
-Reconheça ASP.NET WebForms por qualquer um destes sinais:
+Recognize ASP.NET WebForms by any of these signals:
 
-- URLs terminam em `.aspx`
-- Código-fonte da página contém inputs ocultos chamados `__VIEWSTATE`, `__VIEWSTATEGENERATOR`, `__EVENTVALIDATION`, `__EVENTTARGET`, `__EVENTARGUMENT`, `__PREVIOUSPAGE`
-- Função JS `__doPostBack(eventTarget, eventArgument)` definida inline
-- Nomes de controles seguem o padrão `ctlNN$Container$Control`
-- A `action` do formulário é a mesma URL de onde a página foi servida (POST para si mesmo)
-- A página tem um `<form runat="server">` (visível no código-fonte como `<form ... id="aspnetForm">`)
+- URLs end in `.aspx`
+- Page source contains hidden inputs named `__VIEWSTATE`, `__VIEWSTATEGENERATOR`, `__EVENTVALIDATION`, `__EVENTTARGET`, `__EVENTARGUMENT`, `__PREVIOUSPAGE`
+- JS function `__doPostBack(eventTarget, eventArgument)` is defined inline
+- Control names follow a `ctlNN$Container$Control` pattern
+- Form action is the same URL the page was served from (POST-to-self)
+- Page has a `<form runat="server">` (visible in source as `<form ... id="aspnetForm">`)
 
-## Como funciona
+## How it works
 
-O ASP.NET WebForms simula uma interface de app desktop sobre HTTP **serializando toda a árvore de controles do servidor dentro de um campo oculto em cada página** (`__VIEWSTATE`). Cada navegação é um POST de volta para a mesma URL, levando:
+ASP.NET WebForms simulates desktop-app UI on top of HTTP by **serializing the entire server-side control tree into a hidden field on every page** (`__VIEWSTATE`). Every navigation is a POST back to the same URL, carrying:
 
-- O blob opaco completo do VIEWSTATE (para o servidor reconstruir o estado da página)
-- Um `__EVENTTARGET` identificando qual controle foi "clicado"
-- Um `__EVENTARGUMENT` opcional (ex.: para pagination: `Page$3`)
-- `__EVENTVALIDATION` (hash anti-adulteração; obrigatório)
-- Quaisquer campos visíveis do formulário
+- The full opaque VIEWSTATE blob (so the server can reconstruct page state)
+- An `__EVENTTARGET` identifying which control was "clicked"
+- An optional `__EVENTARGUMENT` (e.g. for paging: `Page$3`)
+- `__EVENTVALIDATION` (anti-tampering hash; required)
+- Any visible form fields
 
-**Implicação para scraping:** não dá para simplesmente fazer GET em uma página interna. Você precisa reproduzir a sequência de cliques do usuário, carregando o VIEWSTATE adiante em cada etapa.
+**Implication for scraping:** you cannot just GET a deep page. You must replay the user's click sequence, carrying the VIEWSTATE forward at each step.
 
-## Padrão — navegação em múltiplas etapas
+## Pattern — multi-step navigation
 
-Um fluxo típico tem de 2 a 4 POSTs sequenciais até chegar à página de resultados. Cada etapa precisa reenviar TODOS os campos ocultos da resposta anterior. Os nomes de controle abaixo são ilustrativos; descubra os nomes reais do alvo pelo DOM.
+A typical flow has 2-4 sequential POSTs before you reach a results page. Each step must echo back ALL hidden fields from the previous response. The control names below are illustrative; discover the target's actual names from its DOM.
 
 ```python
 from bs4 import BeautifulSoup
@@ -75,17 +75,17 @@ soup3 = BeautifulSoup(r3.text, "html.parser")
 # Step 4: parse results from soup3, paginate from here
 ```
 
-## Pagination — dois formatos
+## Pagination — two flavors
 
-Apps WebForms fazem pagination de duas formas. Olhe o código-fonte da página ou capture um HAR para ver qual é:
+WebForms apps paginate one of two ways. Look at the page source / capture a HAR to see which:
 
-**Formato A — parâmetro na query da URL:**
+**Flavor A — URL query param:**
 ```
 GET https://app.example.com/Results.aspx?PageNumber=3
 ```
-Você pode reproduzir isso diretamente com GET. É o mais fácil de fazer scraping.
+You can replay this directly with GET. Easiest to scrape.
 
-**Formato B — postback de evento:**
+**Flavor B — Event postback:**
 ```python
 session.post(
     results_url,
@@ -96,19 +96,19 @@ session.post(
     },
 )
 ```
-Você precisa fazer POST e levar o VIEWSTATE adiante. O valor de `__EVENTTARGET` é o atributo `name` do botão de pagination.
+You must POST and carry forward the VIEWSTATE. The `__EVENTTARGET` value is the `name` attribute of the pagination button.
 
-**Formato C — evento de controle de grid:**
+**Flavor C — grid-control event:**
 ```python
 data["__EVENTTARGET"] = "ctl00$Main$Results"
 data["__EVENTARGUMENT"] = "Page$3"
 ```
 
-Alguns controles de grid usam `Page$N` como argumento do evento. Inspecione um HAR real para ter certeza.
+Some grid controls use `Page$N` as event argument. Inspect a real HAR to be sure.
 
-## Requisito de Referer na página de detalhe (frequentemente ignorado)
+## Detail-page Referer requirement (frequently overlooked)
 
-Muitos apps ASP.NET recusam entregar a página de detalhe se o `Referer` não bater com a página de resultados. Sintoma: o GET do detalhe retorna `HTTP 200` com `<title>Error</title>` e um formulário vazio.
+Many ASP.NET apps refuse to serve a detail page unless `Referer` matches the results page. Symptom: detail GET returns `HTTP 200` with `<title>Error</title>` and an empty form.
 
 ```python
 session.get(
@@ -118,17 +118,17 @@ session.get(
 )
 ```
 
-Sempre defina `Referer` com a URL da página de resultados ao buscar detalhes. Cookies sozinhos não bastam.
+Always set `Referer` to the results page URL when fetching detail. Cookies alone are not enough.
 
-## "HTTP 200 + Error" — falhas invisíveis
+## "HTTP 200 + Error" — invisible failures
 
-Apps ASP.NET retornam `200 OK` com uma página de erro genérica em três situações comuns:
+ASP.NET apps return `200 OK` with a generic error page in three common situations:
 
-1. Sessão expirada (VIEWSTATE incompatível)
-2. Token CSRF / `__EVENTVALIDATION` rejeitado
-3. Você tentou buscar uma página stateful (ex.: detalhe por ID interno) sem passar pelo fluxo de busca
+1. Session expired (VIEWSTATE mismatch)
+2. CSRF token / `__EVENTVALIDATION` rejected
+3. You tried to fetch a stateful page (e.g. detail by internal ID) without going through the search flow
 
-**Helper de detecção:**
+**Detection helper:**
 
 ```python
 def _is_aspnet_error_page(soup: BeautifulSoup) -> bool:
@@ -142,11 +142,11 @@ def _is_aspnet_error_page(soup: BeautifulSoup) -> bool:
     return "aspxerrorpath" in body
 ```
 
-Chame isso depois de cada etapa de navegação. Se retornar verdadeiro: reinicie toda a sequência de navegação a partir da etapa 1 — não tente "consertar" a sessão existente.
+Call this after every navigation step. If true: re-boot the whole nav sequence from step 1 — don't try to "fix" the existing session.
 
-## IDs de controle dinâmicos (`ctl04`, `ctl09`, etc.)
+## Dynamic control IDs (`ctl04`, `ctl09`, etc.)
 
-Os IDs de controle gerados automaticamente mudam entre implantações do mesmo template. Descubra os inputs a partir de seus labels ou outras relações estáveis no DOM em vez de copiar o nome de um controle de outro site. Este formulário ilustrativo associa um label ao seu input usando `for` e `id`:
+The auto-generated control IDs change between deployments of the same template. Discover inputs from their labels or other stable DOM relationships instead of copying a control name from another site. This illustrative form associates a label with its input using `for` and `id`:
 
 ```python
 soup = BeautifulSoup(r.text, "html.parser")
@@ -164,24 +164,24 @@ from_field = input_name_for_label(soup, "Created from")
 to_field = input_name_for_label(soup, "Created to")
 ```
 
-O mesmo template implantado em várias instâncias vai usar `ctl04` aqui e `ctl09` ali. Sempre descubra dinamicamente.
+The same template deployed across many instances will use `ctl04` here and `ctl09` there. Always discover.
 
-## IDs internos stateful
+## Stateful internal IDs
 
-Quando páginas de detalhe usam um parâmetro numérico `?Id=12345`, esses IDs frequentemente têm **escopo restrito à sessão que os gerou**. Capturar um ID de um arquivo HAR e tentar buscá-lo a frio em uma nova sessão vai retornar a página "Error".
+When detail pages use a numeric `?Id=12345` param, those IDs are often **scoped to the session that generated them**. Capturing an ID from a HAR file and trying to fetch it cold in a new session will return the "Error" page.
 
-Não tente persistir esses IDs entre execuções. Sempre refaça a busca e colete os IDs novamente no início de cada sessão de crawl.
+Don't try to persist these IDs across runs. Always re-search and re-collect IDs at the start of each crawl session.
 
-## ViewState como fonte de dados
+## ViewState as a data source
 
-Uma variante pouco óbvia: alguns apps WebForms embutem **todo o conjunto de resultados da busca dentro do `__VIEWSTATE`** em vez de renderizá-lo como linhas HTML. Depois de um POST de busca, a página visível fica quase vazia — os dados ficam encodados em base64 no blob oculto do VIEWSTATE, e um pequeno trecho de JS hidrata a tabela no lado do cliente.
+A non-obvious variant: some WebForms apps embed the **entire search result set inside `__VIEWSTATE`** rather than rendering it as HTML rows. After a search POST, the visible page is almost empty — the data lives base64-encoded in the hidden VIEWSTATE blob, and a small JS snippet hydrates the table client-side.
 
-Quando você vir isso:
-- O HTML da resposta não tem linhas `<tr>` para os dados esperados, apenas um pequeno loader ou placeholder de "0 results"
-- `__VIEWSTATE` inchou dos típicos ~10 KB para centenas de KB ou megabytes
-- O código-fonte contém uma string base64 gigante e quase nada além disso
+When you see this:
+- The response HTML has no `<tr>` rows for the data you expected, only a small loader or "0 results" placeholder
+- `__VIEWSTATE` ballooned from typical ~10 KB to hundreds of KB or megabytes
+- View-source contains a giant base64 string and almost nothing else
 
-Os dados ESTÃO lá — basta decodificar o VIEWSTATE:
+The data IS there — just decode the VIEWSTATE:
 
 ```python
 import base64, re
@@ -195,21 +195,21 @@ raw = base64.b64decode(vs)
 records = re.findall(rb'<div class="result">(.*?)</div>', raw, flags=re.DOTALL)
 ```
 
-Isso transforma um fluxo WebForms stateful com múltiplos POSTs em um **único GET → único decode**. Fique atento a isso sempre que uma busca "funciona no navegador", mas o HTML raspado vem misteriosamente vazio.
+This turns a stateful multi-POST WebForms flow into a **single GET → single decode**. Watch for it whenever a search "works in the browser" but your scraped HTML is mysteriously empty.
 
-## Reconhecimento de SaaS multi-tenant
+## Multi-tenant SaaS recognition
 
-Alguns produtos WebForms hospedados atendem múltiplos tenants. Mantenha a URL de entrada e a configuração do tenant separadas da lógica de extração, descubra a navegação de cada implantação pelo próprio DOM ou HAR e valide os labels dos campos antes de reutilizar um parser. Combine isso com `templated-cms-schema-drift.md` para lidar com variação de labels.
+Some hosted WebForms products serve multiple tenants. Keep the entry URL and tenant configuration separate from extraction logic, discover each deployment's navigation from its own DOM or HAR, and validate field labels before reusing a parser. Pair this with `templated-cms-schema-drift.md` for label-drift handling.
 
-## Pegadinhas
+## Gotchas
 
-- `__VIEWSTATE` é **enorme** (frequentemente >10 KB). Não faça log dele nem o armazene no payload. Reenvie adiante e descarte.
-- O valor de `__VIEWSTATE` depende da resposta que o gerou — você não consegue construir um do zero. Sempre pegue da resposta anterior.
-- Alguns sites adicionam validação de `__VIEWSTATE` contra o endereço IP — perder a sessão sticky do proxy quebra o formulário. Veja `../networking/proxy-zyte.md`.
-- A página de listagem de um catálogo pode mostrar apenas nomes e resumos dos itens; especificações ou histórico de estoque podem exigir requisições à página de detalhe. Confira os campos necessários antes de planejar buscas N+1.
-- Páginas podem ter múltiplos elementos `<table>`. Inspecione o DOM para identificar a tabela de resultados em vez de assumir um ID específico.
+- `__VIEWSTATE` is **massive** (often >10 KB). Don't log it or store it in payload. Echo it forward, then drop it.
+- The `__VIEWSTATE` value depends on the response that generated it — you can't construct one from scratch. Always grab it from the previous response.
+- Some sites add `__VIEWSTATE` validation against IP address — losing the sticky proxy session breaks the form. See `../networking/proxy-zyte.md`.
+- A catalog's list page may show only item names and summaries; specifications or stock history may require detail-page requests. Check the required fields before planning N+1 fetches.
+- Pages may have multiple `<table>` elements. Inspect the DOM to identify the results table instead of assuming a particular ID.
 
-## Esqueleto mínimo de crawler funcional
+## Minimal working crawler skeleton
 
 ```python
 def crawl(from_date: str, to_date: str, proxy_url: str | None = None) -> Iterator[dict]:
@@ -240,10 +240,10 @@ def crawl(from_date: str, to_date: str, proxy_url: str | None = None) -> Iterato
         page += 1
 ```
 
-## Relacionados
+## Related
 
-- `../networking/proxy-zyte.md` — sessão sticky é essencial para sites baseados em VIEWSTATE
-- `../anti-bot/error-decoders.md` — HTTP 421 misdirected, análise aprofundada de "200 + Error"
-- `../reliability/concurrency-curl-cffi.md` — sessões por thread ao paralelizar buscas N+1 de detalhes
-- `templated-cms-schema-drift.md` — mesmo template, nomes de campos diferentes por implantação
-- `legacy-cms.md` — peculiaridades adjacentes (ColdFusion, JSP, ASP clássico)
+- `../networking/proxy-zyte.md` — sticky session is essential for VIEWSTATE-based sites
+- `../anti-bot/error-decoders.md` — HTTP 421 misdirected, "200 + Error" deep dive
+- `../reliability/concurrency-curl-cffi.md` — per-thread sessions when parallelizing N+1 detail fetches
+- `templated-cms-schema-drift.md` — same template, different field names per deployment
+- `legacy-cms.md` — adjacent quirks (ColdFusion, JSP, classic ASP)

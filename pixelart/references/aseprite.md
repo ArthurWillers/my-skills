@@ -1,49 +1,9 @@
-# Aseprite via MCP — quando o arquivo editável importa
+# Aseprite via MCP (Editable `.aseprite` Deliverables)
 
-O Arthur tem Aseprite instalado. Este fluxo é pra quando a entrega é
-o `.aseprite` editável (camadas, tags, cels linkados) ou quando ele
-pede Aseprite explicitamente. Pra todo o resto, o caminho
-determinístico em código é mais rápido e reproduzível.
+Use only when the user explicitly requests Aseprite or needs an editable `.aseprite` file (layers, tags, linked cels). Otherwise deterministic Python (`pixelstudio.py`) is faster and fully reproducible. Requires connected `mcp__aseprite__*` tools — if unavailable, say so and fall back to Python instead of faking.
 
-Pré-requisito: servidor MCP do Aseprite conectado, expondo as
-ferramentas `mcp__aseprite__*`. Sem ele, não finge: volta pro caminho
-em código e avisa.
-
-## Criar
-
-1. Canvas no tamanho real do pixel, modo de cor pelo trabalho:
-   Indexed pra retrô com paleta travada (1–256 cores), RGB pra moderno,
-   Grayscale pra monocromático.
-2. Camadas planejadas antes de desenhar (fundo, corpo, detalhe,
-   contorno) — a camada de baixo é estrutural, não se apaga no meio.
-3. Paleta definida antes do desenho (`set_palette`), orçamento de
-   paletas.md valendo igual.
-4. Primitivas: `draw_pixels`, `draw_line`, `draw_rectangle`,
-   `draw_circle`, `draw_contour`, `fill_area`. Silhueta primeiro,
-   mesma ordem de desenho.md.
-
-## Animar
-
-- Frame novo copiando o anterior e mudando só o que se move;
-  cel linkado pra parte parada (fundo, prop fixo).
-- Duração por frame em ms seguindo a folha de timing de animacao.md —
-  timing desigual também aqui, hold é duração, não frame repetido.
-- Tag por estado (idle, walk, attack) com direção (forward, reverse,
-  ping-pong) declarada.
-- Auditoria igual: folha de frames numerada, todo frame ampliado,
-  identidade contra a ficha.
-
-## Exportar
-
-- PNG master 1x + ampliado em escala inteira; spritesheet com grade
-  declarada (célula, colunas, padding) + JSON se for pra engine;
-  GIF só como conferência.
-- `.aseprite` salvo junto quando ele é a entrega; PNG exportado nunca
-  se edita na mão — volta pro arquivo e reexporta.
-
-## Ponte com o caminho em código
-
-Arte limpa pelo pixelpipe ou desenhada no build.py pode ir pro
-Aseprite pra retoque manual do Arthur, e vice-versa: exporta PNG do
-Aseprite, limpa/trava paleta em código. A fonte da verdade de cada
-peça é uma só e se declara na entrega.
+## Workflow
+1. **Create:** true 1× canvas; color mode by job (`Indexed` for locked retro 1–256 colors, `RGB` for modern, `Grayscale` for mono); plan structural layers first (`bg`, `body`, `detail`, `outline`); lock palette (`set_palette`) respecting `palettes.md`; build silhouette-first (`drawing.md`).
+2. **Animate:** duplicate previous frame and edit only moving parts; link static background/prop cels; apply uneven ms durations from `animation.md`; tag each state (`idle`, `walk`, `attack`) with playback direction (`forward`/`reverse`/`ping-pong`).
+3. **Export:** 1× master PNG + integer upscale + declared spritesheet/JSON + `.aseprite` source. Never hand-edit exported PNGs — edit the `.aseprite` source and re-export.
+4. **Code bridge:** cleaned `pixelpipe.py` / `build.py` PNGs can open in Aseprite for manual polish, or Aseprite exports can be palette-locked in Python — declare one single source of truth on delivery.

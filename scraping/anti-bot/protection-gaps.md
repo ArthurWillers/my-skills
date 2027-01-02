@@ -1,37 +1,37 @@
-# Lacunas de proteção — superfícies que o anti-bot não cobre
+# Protection gaps — surfaces the anti-bot does not cover
 
-## Quando você vê isso
+## When you see this
 
-As páginas principais de um site estão atrás de uma barreira anti-bot (challenge JS, bloqueio DataDome/Akamai/PerimeterX, managed challenge) e o escalonamento padrão (`curl_cffi` → navegador stealth → residencial) continua falhando. Antes de pagar por um desbloqueador gerenciado (managed unblocker) ou declarar o alvo bloqueado, sonde as superfícies que normalmente **não** estão sob a mesma regra.
+The main pages of a site are behind an anti-bot wall (JS challenge, DataDome/Akamai/PerimeterX block, managed challenge) and the standard escalation (`curl_cffi` → stealth browser → residential) keeps failing. Before paying for a managed unblocker or declaring the target blocked, probe the surfaces that are usually **not** under the same rule.
 
-Cenário típico: um site grande e antigo com muitas superfícies construídas ao longo dos anos (feeds, widgets, exportações, API móvel, hosts legados). A rota HTML está protegida; uma rota irmã que serve os mesmos registros não está.
+Typical shape: a large, older site with many surfaces built over the years (feeds, widgets, exports, mobile API, legacy hosts). The HTML route is protected; a sibling route that serves the same records is not.
 
-## Como funciona
+## How it works
 
-Produtos anti-bot são configurados por **padrão de caminho (path), host e content-type**, não por conjunto de dados:
+Anti-bot products are configured per **path pattern, host, and content type**, not per dataset:
 
-- **Exclusões de ativos estáticos são padrões de integração dos vendors.** A exclusão padrão de URI do DataDome pula requisições que parecem JavaScript, CSS, imagens e fontes; a Cloudflare não pontua recursos estáticos a menos que a proteção de recursos estáticos esteja ativada. Alguns roteadores ignoram o sufixo (ou o leem como dica de formato) e ainda renderizam a página dinâmica, de modo que a borda vê um ativo enquanto a aplicação retorna dados. Isso faz de `.js` o candidato de sufixo mais forte; sufixos `.css` e de imagem raramente chegam a um handler de dados.
-- **Feeds e sitemaps ficam abertos por motivos de sindicação.** RSS/Atom, sitemaps, oEmbed e widgets incorporáveis permanecem acessíveis para que motores de busca, agregadores e parceiros continuem funcionando. `.rss`, `.xml` e `.json` funcionam quando o site já publica naquele formato, não porque um vendor isenta a extensão.
-- **Regras têm escopo por caminho e host.** DataDome, Akamai e Cloudflare protegem tráfego XHR/API quando configurados para isso. Um XHR ou host irmão difere da página HTML porque o conjunto de regras difere: a Akamai protege uma lista definida de endpoints, regras da Cloudflare casam hostnames e caminhos específicos, e um módulo do lado do servidor pode estar instalado em alguns backends e não em outros.
-- **APIs que servem apps móveis, integrações de parceiros ou frontends antigos** ficam frequentemente em outro host ou versão, fora do conjunto de regras escrito para o site principal.
-- **Endpoints de exportação e relatórios** ("baixar resultados", CSV/XLSX/PDF) costumam ser adicionados mais tarde e conectados fora da lista de caminhos protegidos.
+- **Static-asset exclusions are vendor integration defaults.** DataDome's default URI exclusion skips requests that look like JavaScript, CSS, images and fonts; Cloudflare does not score static resources unless static-resource protection is switched on. Some routers ignore the suffix (or read it as a format hint) and still render the dynamic page, so the edge sees an asset while the app returns data. That makes `.js` the strongest suffix candidate; `.css` and image suffixes rarely reach a data handler.
+- **Feeds and sitemaps are open for syndication reasons.** RSS/Atom, sitemaps, oEmbed and embeddable widgets stay reachable so search engines, aggregators and partners keep working. `.rss`, `.xml` and `.json` work when the site already publishes that format, not because a vendor exempts the extension.
+- **Rules are scoped per path and host.** DataDome, Akamai and Cloudflare all protect XHR/API traffic when configured to. A sibling XHR or host differs from the HTML page because the rule set does: Akamai protects a listed set of endpoints, Cloudflare rules match specific hostnames and paths, and a server-side module may be installed on some backends and not others.
+- **APIs serving mobile apps, partner integrations or old frontends** are frequently on another host or version, outside the rule set written for the main site.
+- **Export and report endpoints** ("download results", CSV/XLSX/PDF) are often added later and wired outside the protected path list.
 
-A barreira é uma propriedade da rota, não dos dados. Encontre uma rota que entregue os mesmos registros com uma regra mais fraca e depois decida se você pode usá-la (veja a regra de aprovação abaixo).
+The wall is a property of the route, not of the data. Find a route that carries the same records with a weaker rule, then decide whether you may use it (see the sign-off rule below).
 
-## Padrão / código
+## Pattern / code
 
-Sonde uma matriz de variantes a partir do **mesmo cliente e egress que foi bloqueado**, para que a comparação isole a rota:
+Probe a matrix of variants from the **same client and egress that was blocked**, so the comparison isolates the route:
 
-| Família | Variantes para testar contra uma URL bloqueada `P` |
+| Family | Variants to try against a blocked URL `P` |
 |---|---|
-| Sufixo / formato | `P.js`, `P.json`, `P.rss`, `P.atom`, `P.xml`, `P.csv` (sufixo no caminho, query mantida), `P?format=json`, `P/feed`, header `Accept: application/json` |
-| Endpoints irmãos | os XHRs da página (DevTools Network → Fetch/XHR, ou um HAR), `…/partial`, `…/fragment`, endpoints de "carregar mais" / rolagem infinita |
-| Versões de API e hosts | `/api/v1` vs `/api/v2`, `api.`, `m.`, `mobile.`, `legacy.`, `old.`, `beta.`, hosts regionais ou por país |
-| Sindicação | `/rss`, `/feed`, `sitemap*.xml`, oEmbed, AMP (`/amp`, `?amp=1`), visualizações de impressão (`?print=1`, `/print`) |
-| Exportações | botões de "download"/"export", `Export*.ashx`, `/export?format=csv`, endpoints de relatórios (ferramentas de BI, `/reports/`) |
-| Superfícies de app | a API do app móvel (a partir do tráfego do app, se o projeto permitir), endpoints de widgets de parceiros/incorporação |
+| Suffix / format | `P.js`, `P.json`, `P.rss`, `P.atom`, `P.xml`, `P.csv` (suffix on the path, query kept), `P?format=json`, `P/feed`, header `Accept: application/json` |
+| Sibling endpoints | the page's XHRs (DevTools Network → Fetch/XHR, or a HAR), `…/partial`, `…/fragment`, "load more" / infinite-scroll endpoints |
+| API versions and hosts | `/api/v1` vs `/api/v2`, `api.`, `m.`, `mobile.`, `legacy.`, `old.`, `beta.`, regional or country hosts |
+| Syndication | `/rss`, `/feed`, `sitemap*.xml`, oEmbed, AMP (`/amp`, `?amp=1`), print views (`?print=1`, `/print`) |
+| Exports | "download"/"export" buttons, `Export*.ashx`, `/export?format=csv`, report endpoints (BI tools, `/reports/`) |
+| App surfaces | the mobile app's API (from app traffic, if the project allows), partner/embed widget endpoints |
 
-A sonda abaixo monta a família de sufixo/formato para uma URL, registra cada requisição como uma linha JSONL (a evidência para o checklist de exaustão) e classifica cada resposta.
+The probe below builds the suffix/format family for one URL, records every request as a JSONL line (the evidence for the exhaustion checklist), and classifies each response.
 
 ```python
 import json
@@ -183,37 +183,37 @@ def run(url: str, egress: str, evidence_path: str = "probes.jsonl", user_agent: 
 # that carries records.
 ```
 
-Cada linha de sonda permanece no arquivo JSONL, acertos e falhas igualmente. Um resultado negativo é evidência para o checklist de exaustão, não desperdício. Cada linha é um objeto de tentativa no formato do checklist de exaustão: `evidence` é o id da sonda e `outcome` fica `null` até você ler o corpo e preenchê-lo.
+Every probe line stays in the JSONL file, hits and misses alike. A negative result is evidence for the exhaustion checklist, not waste. Each line is an attempt object in the exhaustion-checklist shape: `evidence` is the probe id, and `outcome` stays `null` until you have read the body and filled it in.
 
-`same_as_base` só é definido quando tanto a base quanto a variante retornaram sem challenge (caso contrário `null`), e compara texto visível (scripts e estilos removidos, espaços colapsados, sequências longas de hex/dígitos mascaradas) para que nonces e timestamps não quebrem a igualdade. `true` significa que o roteador ignorou a variante e serviu a mesma página. `false` não é evidência de que o roteador leu o sufixo: a página pode simplesmente variar entre duas renderizações.
+`same_as_base` is set only when both the base and the variant came back unchallenged (otherwise `null`), and compares visible text (scripts and styles stripped, whitespace collapsed, long hex/digit runs masked) so nonces and timestamps do not break equality. `true` means the router ignored the variant and served the same page. `false` is not evidence that the router read the suffix: the page may simply differ between two renders.
 
-Se uma variante `.js` com query receber challenge, tente novamente a página 1 sem a query antes de descartar o sufixo.
+If a `.js` variant with a query is challenged, retry page 1 without the query before ruling the suffix out.
 
-Assim que uma lacuna retornar registros, verifique: ela pagina? aceita os mesmos filtros/ordenação? qual é o limite máximo por consulta? Em seguida, planeje a cobertura fatiando (filtros × ordenações × janelas de data) em torno do limite.
+Once a gap returns records, check: does it paginate? does it accept the same filters/sort? what is the per-query cap? Then plan coverage by slicing (filters × sort orders × date windows) around the cap.
 
-### Regra de aprovação (sign-off)
+### Sign-off rule
 
-Uma rota que retorna registros não é automaticamente utilizável. Classifique-a:
+A route that returns records is not automatically usable. Classify it:
 
-| Classe | Exemplos | Regra |
+| Class | Examples | Rule |
 |---|---|---|
-| **Pública intencional** | feeds linkados a partir da página, exportações e APIs documentadas, sitemaps, cópias de dados abertos | Pode usar em ritmo cortês |
-| **Não intencional** | truque de sufixo em rota protegida, endpoint irmão sem link, caminho proibido no `robots.txt` | `needs_signoff`: registre e obtenha aprovação explícita do responsável pelo projeto antes do uso em produção |
-| **Limite rígido** | alcançar a origem contornando a CDN (IP de origem, host de origem não listado), qualquer coisa atrás de login | Pare. Não é item de aprovação: não use, mesmo com permissão para "tentar de tudo" |
+| **Intended-public** | feeds linked from the page, documented exports and APIs, sitemaps, open-data copies | Fine to use at a courteous pace |
+| **Unintended** | a suffix trick on a protected route, an unlinked sibling endpoint, a path disallowed in `robots.txt` | `needs_signoff`: record it and get the project owner's explicit approval before production use |
+| **Hard limit** | reaching the origin around the CDN (origin IP, unlisted origin host), anything behind a login | Stop. Not a sign-off item: do not use it, even with approval to "try anything" |
 
-## Armadilhas
+## Gotchas
 
-- Lacunas fecham sem aviso. Mantenha uma rota de fallback e gere alerta em caso de queda súbita nos registros ou marcador de challenge na resposta.
-- Um `200` ainda pode ser uma página de challenge. Sempre verifique headers e corpo em busca de marcadores, nunca apenas o status.
-- Um `200 text/html` em `.json` ou `.rss` normalmente é a rota catch-all do site ou um soft 404, não dados. A flag `suspect` pega isso; abra o corpo antes de contabilizar como acerto.
-- Nunca sonde um site protegido a partir de um IP pessoal/residencial próprio; um banimento ali custa mais do que uma requisição via proxy.
-- Rotas desprotegidas frequentemente não são dimensionadas para escala: nunca foram preparadas para tráfego de crawler. Mantenha o ritmo bem abaixo do que o site principal tolera e nunca dispare rajadas contra uma lacuna.
-- Um `robots.txt` que não pôde ser obtido é desconhecido, não permissão. Registre `robots_allowed: null` e trate a rota como não intencional até verificar.
-- Antes do Python 3.14, `urllib.robotparser` não expande `*` nem `$` (ele casa apenas prefixos de caminho). Quando as regras usarem esses caracteres, leia-as manualmente antes de confiar em `robots_allowed: true`.
+- Gaps close without notice. Keep a fallback route, and alert on a sudden drop in records or a challenge marker in the response.
+- A `200` can still be a challenge page. Always check headers and body for markers, never the status alone.
+- A `200 text/html` on `.json` or `.rss` is usually the site's catch-all route or a soft 404, not data. The `suspect` flag catches it; open the body before counting it as a hit.
+- Never probe a protected site from a personal/home IP; a ban there costs more than a proxy request.
+- Unprotected routes are often unscaled: they were never sized for crawler traffic. Keep the pace well below what the main site tolerates, and never run a burst against a gap.
+- `robots.txt` that could not be fetched is unknown, not permission. Record `robots_allowed: null` and treat the route as unintended until checked.
+- Before Python 3.14, `urllib.robotparser` does not expand `*` or `$` (it matches path prefixes only). When the rules use them, read them by eye before trusting `robots_allowed: true`.
 
-## Relacionados
+## Related
 
-- `anti-bot-vendors.md` — identifique o vendor primeiro; as regras dele têm escopo por caminho e host, e é por isso que algumas rotas irmãs e sufixos ficam fora delas
-- `ban-detection.md` — diferencie um bloqueio de WAF/IP de um challenge JS antes de sondar lacunas
-- `../discovery/autonomous-discovery.md` — sitemaps, JSON embutido e caminhos comuns de API
-- `../discovery/exhaustion-checklist.md` — este arquivo é a família D do checklist
+- `anti-bot-vendors.md` — identify the vendor first; its rules are scoped per path and host, which is why some sibling routes and suffixes sit outside them
+- `ban-detection.md` — distinguish a WAF/IP block from a JS challenge before probing gaps
+- `../discovery/autonomous-discovery.md` — sitemaps, embedded JSON and common API paths
+- `../discovery/exhaustion-checklist.md` — this file is family D of the checklist

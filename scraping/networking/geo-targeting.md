@@ -1,37 +1,37 @@
 # Geo-targeting
 
-Alguns alvos só entregam conteúdo para países específicos. Seu IP doméstico recebe timeouts, 403s ou uma página de erro de CDN. A correção é usar um proxy com um IP de saída no país certo.
+Some targets only serve content to specific countries. Your home IP gets timeouts, 403s, or a CDN error page. The fix is a proxy with an exit IP in the right country.
 
-## Como reconhecer um geo-block
+## How to recognize a geo-block
 
-| Sintoma | Provavelmente geo-block |
+| Symptom | Probably geo-block |
 |---|---|
-| Navegador funciona a partir do país X, todos os clientes dão timeout a partir do país Y | ✅ Muito provável |
-| `curl --max-time 10 https://target.com` trava indefinidamente (sem conexão TCP) | ✅ Provável (também pode ser banimento rígido de IP) |
-| HTTP 451 Unavailable For Legal Reasons | ✅ Confirmado |
-| HTTP 421 Misdirected Request passando por um proxy fora do país-alvo | ✅ Provável — o roteamento TLS rejeita tráfego não doméstico |
-| O corpo da resposta diz "this content is not available in your region" | ✅ Confirmado |
-| 503 do seu proxy com `x-crawlera-error: internal_server_error` | ❓ Seu proxy não consegue alocar IP de saída na região-alvo |
+| Browser works from country X, all clients timeout from country Y | ✅ Very likely |
+| `curl --max-time 10 https://target.com` stalls indefinitely (no TCP connect) | ✅ Likely (could also be hard IP-ban) |
+| HTTP 451 Unavailable For Legal Reasons | ✅ Confirmed |
+| HTTP 421 Misdirected Request through a non-target proxy | ✅ Likely — TLS routing rejects non-domestic |
+| Response body says "this content is not available in your region" | ✅ Confirmed |
+| 503 from your proxy with `x-crawlera-error: internal_server_error` | ❓ Your proxy can't allocate exit IP in target region |
 
-Como confirmar: tente a mesma requisição por um proxy localizado no país-alvo. Se funcionar, geo-block confirmado.
+How to confirm: try the same request through a proxy located in the target country. If it works, geo-block confirmed.
 
-## Definir o país de saída
+## Set the exit country
 
-O mecanismo varia conforme o provedor:
+The mechanism differs per provider:
 
-| Provedor | Como fazer |
+| Provider | How |
 |---|---|
-| **Zyte** | Header `X-Crawlera-Region: <ISO_alpha-2_uppercase>` (ex.: `AU`, `DE`, `US`) |
-| Bright Data | Sufixo no username `-country-<code>` (minúsculas, ex.: `-country-au`) |
-| Oxylabs | Sufixo no username `_country-<code>` (maiúsculas) |
-| Smartproxy | Sufixo no username `-country-<code>` (minúsculas) |
-| Webshare | Hostname do endpoint por país (`us.p.webshare.io`, `de.p.webshare.io`, …) |
+| **Zyte** | Header `X-Crawlera-Region: <ISO_alpha-2_uppercase>` (e.g. `AU`, `DE`, `US`) |
+| Bright Data | Username suffix `-country-<code>` (lowercase, e.g. `-country-au`) |
+| Oxylabs | Username suffix `_country-<code>` (uppercase) |
+| Smartproxy | Username suffix `-country-<code>` (lowercase) |
+| Webshare | Endpoint hostname per country (`us.p.webshare.io`, `de.p.webshare.io`, …) |
 
-Para o Zyte especificamente (o padrão), veja `proxy-zyte.md`.
+For Zyte specifically (the default), see `proxy-zyte.md`.
 
-## Combinar com sticky session
+## Combine with sticky session
 
-Fixação geográfica e sticky session costumam ser combinadas. Sem uma sticky session, seu proxy pode rotacionar para um país diferente no meio da sessão, mesmo que você tenha definido o país no início da sessão.
+Geo-pinning and sticky-session are usually combined. Without a sticky session, your proxy may rotate to a different country mid-session, even if you set the country at session start.
 
 ```python
 # Zyte: both at once
@@ -41,11 +41,11 @@ sticky = {
 }
 ```
 
-Após a primeira requisição, capture o ID da sessão e continue enviando **ambos** os headers nas requisições seguintes.
+After the first request, capture the session ID and continue sending **both** headers on follow-ups.
 
-## Múltiplos países
+## Multiple countries
 
-Se você precisar coletar dados restritos a diferentes países (ex.: páginas de preços regionais), abra uma sticky session separada por país:
+If you need to scrape data restricted to different countries (e.g. regional pricing pages), open a separate sticky session per country:
 
 ```python
 sessions = {}
@@ -56,14 +56,14 @@ for country in ["AU", "NZ", "GB"]:
     sessions[country] = {"session": s, "headers": {"X-Crawlera-Session": sid, "X-Crawlera-Region": country}}
 ```
 
-Cada sessão tem seu próprio IP de saída em seu respectivo país. Use a sessão certa para cada requisição.
+Each session has its own exit IP in its own country. Use the right one per request.
 
-## Nota sobre custo
+## Cost note
 
-Proxies residential em regiões menos comuns (alguns países da África ou do Pacífico) custam mais do que pools de US/EU/AU/UK. Verifique a tabela de preços por região do seu provedor antes de se comprometer com scraping específico por país em volume.
+Residential proxies in less common geos (some African or Pacific countries) cost more than US/EU/AU/UK pools. Check your provider's pricing per geo before committing to country-specific scraping at volume.
 
-## Relacionados
+## Related
 
-- `proxy-zyte.md` — playbook completo do Zyte (provedor padrão)
-- `sticky-sessions.md` — combine geo-pin com sticky para roteamento estável
-- `../anti-bot/error-decoders.md` — distinguir geo-block de IP-ban e de rate limit
+- `proxy-zyte.md` — full Zyte playbook (default provider)
+- `sticky-sessions.md` — pair geo-pin with sticky for stable routing
+- `../anti-bot/error-decoders.md` — distinguishing geo-block from IP-ban from rate-limit

@@ -1,30 +1,30 @@
-# Clientes de fingerprint TLS / HTTP (o cenário de 2026)
+# TLS / HTTP Fingerprint Clients (the 2026 landscape)
 
-`curl_cffi` é o padrão da skill, mas não é mais a única opção séria. Diversos clientes baseados em Rust agora igualam ou superam o `curl_cffi` em velocidade e fidelidade de fingerprint. Este arquivo é o mapa: o que cada cliente é, quando recorrer a ele e as armadilhas.
+`curl_cffi` is the skill's default, but it is no longer the only serious option. Several Rust-backed clients now match or beat it on speed and fingerprint fidelity. This file is the map: what each client is, when to reach for it, and the gotchas.
 
-**A ideia central (inalterada):** `requests`/`httpx`/`aiohttp` do Python usam todos a stack OpenSSL do sistema, que emite um TLS ClientHello característico (JA3/JA4) e uma ordem de SETTINGS/frames HTTP/2 (o fingerprint HTTP/2 da Akamai). Vendors de detecção de bots mantêm bancos de dados desses padrões e os sinalizam instantaneamente. Um cliente de fingerprint reproduz o handshake de um navegador real byte por byte para que a camada de rede pareça Chrome/Safari/Firefox.
+**The core idea (unchanged):** Python's `requests`/`httpx`/`aiohttp` all use the system OpenSSL stack, which emits a distinctive TLS ClientHello (JA3/JA4) and HTTP/2 SETTINGS/frame order (the Akamai HTTP/2 fingerprint). Bot-detection vendors keep databases of these and flag them instantly. A fingerprint client reproduces a real browser's handshake byte-for-byte so the network layer looks like Chrome/Safari/Firefox.
 
 ---
 
-## Tabela de decisão
+## Decision table
 
-| Cliente | Motor | Personificação (Impersonation) | Async | Velocidade | Use quando |
+| Client | Engine | Impersonation | Async | Speed | Use when |
 |---|---|---|---|---|---|
-| **curl_cffi** | libcurl (curl-impersonate, fork lexiforest) | JA3/JA4 + HTTP/2 + ordem de headers | ✅ `AsyncSession` | Rápido | **Padrão.** Lista mais ampla de perfis, substituição mais fácil, melhor documentação. |
-| **primp** | Rust (`rquest`) | JA3/JA4 + HTTP/2 | ✅ | Mais rápido | Você quer vazão máxima e uma API parecida com `requests`; antigo `pyreqwest-impersonate`. |
-| **rnet** | Rust (`wreq`/reqwest-impersonate) | JA3/JA4 + HTTP/2, emulação rica de navegador | ✅ (async nativo) | Mais rápido | Pipelines fortemente assíncronos, emulação granular, ajuste fino de HTTP/2. |
-| **tls-client** | Go (bogdanfinn) via bindings | Controles TLS de baixo nível, ordenação de extensões | ⚠️ | Rápido | Você precisa ajustar o fingerprint manualmente (ordem customizada de cifras/extensões) abaixo do que o curl_cffi expõe. |
-| **impit** | Rust (Apify) | Personificação de navegador, "simplificada" | ✅ | Rápido | Ecossistema Apify; API simples. |
+| **curl_cffi** | libcurl (curl-impersonate, lexiforest fork) | JA3/JA4 + HTTP/2 + header order | ✅ `AsyncSession` | Fast | **Default.** Broadest profile list, easiest drop-in, best docs. |
+| **primp** | Rust (`rquest`) | JA3/JA4 + HTTP/2 | ✅ | Fastest | You want max throughput and a `requests`-like API; formerly `pyreqwest-impersonate`. |
+| **rnet** | Rust (`wreq`/reqwest-impersonate) | JA3/JA4 + HTTP/2, rich browser emulation | ✅ (native async) | Fastest | Async-heavy pipelines, fine-grained emulation, HTTP/2 tuning. |
+| **tls-client** | Go (bogdanfinn) via bindings | Low-level TLS knobs, extension ordering | ⚠️ | Fast | You need to hand-tune the fingerprint (custom cipher/extension order) below what curl_cffi exposes. |
+| **impit** | Rust (Apify) | Browser impersonation, "made simple" | ✅ | Fast | Apify ecosystem; simple API. |
 
-Regra prática: **comece com curl_cffi.** Só troque para primp/rnet quando o profiling mostrar que o cliente HTTP é seu gargalo, ou quando o perfil do curl_cffi para o navegador alvo estiver obsoleto e primp/rnet tiver um mais recente.
+Rule of thumb: **start with curl_cffi.** Only switch to primp/rnet when profiling shows the HTTP client is your bottleneck, or when curl_cffi's profile for your target browser is stale and primp/rnet has a fresher one.
 
 ---
 
-## curl_cffi — perfis são o que fica obsoleto
+## curl_cffi — profiles are the thing that goes stale
 
-A biblioteca é mantida ativamente (fork lexiforest; linha `curl_cffi` 0.11.x). **Não fixe um número antigo do Chrome no código.** Fingerprints apodrecem: conforme o Chrome real avança, os sites sobem o piso mínimo e um `chrome124` antigo passa a parecer anômalo.
+The library is actively maintained (lexiforest fork; `curl_cffi` 0.11.x line). **Do not hardcode an old Chrome number.** Fingerprints rot: as real Chrome advances, sites raise their floor and an old `chrome124` starts looking anomalous.
 
-**Use os aliases genéricos** para acompanhar sempre o perfil mais recente incluído na versão:
+**Use the generic aliases** so you always ride the latest shipped profile:
 
 ```python
 from curl_cffi import requests
@@ -37,7 +37,7 @@ r = requests.get(url, impersonate="chrome_android")   # newest Chrome on Android
 r = requests.get(url, impersonate="safari_ios")       # newest Safari on iOS
 ```
 
-**Perfis disponíveis na linha atual** (fixe um específico apenas quando um site fizer fingerprint de um build mais antigo sabidamente aceito):
+**Profiles available in the current line** (pin a specific one only when a site fingerprints a known-good older build):
 
 ```
 chrome:   chrome110, chrome116, chrome119, chrome120, chrome123, chrome124,
@@ -49,15 +49,15 @@ mobile:   chrome99_android, chrome131_android
 other:    edge99, edge101, tor145
 ```
 
-- O **sufixo `a`** (ex.: `chrome133a`) é um fingerprint *alternativo* observado em produção a partir de testes A/B do Chrome — não um build oficial do navegador. Tente-o quando o número puro for bloqueado.
-- Verifique o que sua versão instalada realmente suporta:
+- The **`a` suffix** (e.g. `chrome133a`) is an *alternative* fingerprint observed in the wild from Chrome A/B testing — not an official browser build. Try it when the plain number is blocked.
+- Check what your installed version actually supports:
   ```python
   from curl_cffi import requests
   print(requests.BrowserTypeLiteral.__args__)   # or read the docs' targets page for your version
   ```
-- Mantenha o próprio `curl_cffi` atualizado (`uv pip install -U curl_cffi`) — novos alvos de navegador chegam em novas versões.
+- Keep `curl_cffi` itself updated (`uv pip install -U curl_cffi`) — new browser targets ship in new releases.
 
-**Rotacione perfis como escada de fallback**, mas priorize os mais recentes:
+**Rotate profiles as a fallback ladder**, but bias toward the latest:
 
 ```python
 from curl_cffi import requests
@@ -79,7 +79,7 @@ def fetch(url, **kw):
 
 ---
 
-## primp — o substituto rápido
+## primp — the fast drop-in
 
 ```python
 import primp
@@ -89,11 +89,11 @@ r = client.get("https://site.com/api")
 print(r.status_code, r.json())
 ```
 
-- Binding Python para o motor Rust `rquest`. Consistentemente aparece nos benchmarks como o cliente de personificação mais rápido.
-- A API é próxima de `requests`. Os alvos de personificação usam o estilo com underscore (`chrome_131`, `safari_18`); também aceita `impersonate_os`.
-- Foi renomeado de `pyreqwest-impersonate` → **`primp`**. Se você encontrar imports antigos de `pyreqwest_impersonate`, são da mesma linhagem.
+- Python binding to the Rust `rquest` engine. Consistently benchmarks as the fastest impersonating client.
+- API is close to `requests`. Impersonation targets use an underscore style (`chrome_131`, `safari_18`); also takes `impersonate_os`.
+- Was renamed from `pyreqwest-impersonate` → **`primp`**. If you find old `pyreqwest_impersonate` imports, they're the same lineage.
 
-## rnet — async nativo, emulação rica
+## rnet — async-native, rich emulation
 
 ```python
 import asyncio, rnet
@@ -106,10 +106,10 @@ async def main():
 asyncio.run(main())
 ```
 
-- Baseado em Rust (mesma linhagem de `reqwest-impersonate`/`wreq`). Async nativo, controle de HTTP/2, emulação de navegador além de apenas TLS.
-- Recorra a ele em crawlers assíncronos de alta concorrência onde você teria de envolver a `AsyncSession` do curl_cffi.
+- Rust-backed (same lineage as `reqwest-impersonate`/`wreq`). Native async, HTTP/2 control, browser emulation beyond just TLS.
+- Reach for it in high-concurrency async crawlers where you'd otherwise wrap curl_cffi's `AsyncSession`.
 
-## tls-client — quando você precisa ajustar manualmente
+## tls-client — when you must hand-tune
 
 ```python
 import tls_client
@@ -121,33 +121,33 @@ session = tls_client.Session(
 r = session.get("https://site.com/api")
 ```
 
-- Port em Go (bogdanfinn) com bindings Python. Expõe TLS de baixo nível: cipher suites customizadas, ordenação explícita de extensões, configurações forçadas de HTTP/2.
-- Use apenas quando o perfil pronto do curl_cffi não for granular o suficiente. Caso contrário, é complexidade a mais do que você precisa.
+- Go port (bogdanfinn) with Python bindings. Exposes low-level TLS: custom cipher suites, explicit extension ordering, forced HTTP/2 settings.
+- Use only when curl_cffi's canned profile isn't granular enough. Otherwise it's more rope than you need.
 
 ---
 
-## HTTP/3 / QUIC é a próxima fronteira
+## HTTP/3 / QUIC is the next frontier
 
-O fingerprinting está migrando para **HTTP/3 sobre QUIC**. Um número crescente de sites negocia h3, e o handshake QUIC tem seu próprio formato identificável por fingerprint. A maioria dos clientes Python de personificação ainda suporta apenas HTTP/1.1 + HTTP/2.
+Fingerprinting is moving to **HTTP/3 over QUIC**. A growing number of sites negotiate h3, and the QUIC handshake has its own fingerprintable shape. Most Python impersonation clients are still HTTP/1.1 + HTTP/2 only.
 
-- **Postura prática hoje:** fique no HTTP/2 — os sites ainda o servem, e h3 é opt-in via `Alt-Svc`. Se um alvo *forçar* h3 ou se comportar diferente sobre h3, atualmente você precisa de um navegador real (o Chromium fala h3 nativamente) em vez de um cliente HTTP.
-- **Exceção:** o **`Fetcher.get(url, http3=True)` do Scrapling** já expõe HTTP/3 em Python (veja `reference/scrapling.md`) — uma vantagem real quando um site trata clientes h3 de forma diferente.
-- Acompanhe os releases do `curl_cffi`/`rnet` para personificação QUIC; é o próximo recurso óbvio.
-
----
-
-## Armadilhas
-
-- **Um cliente de fingerprint resolve apenas a camada de rede.** Ele não executa JavaScript, não gera canvas/WebGL nem sinais comportamentais. Contra Cloudflare-managed-challenge/DataDome/Kasada, ele entrega um handshake TLS limpo e logo depois uma página de challenge. Veja `anti-bot/anti-bot-vendors.md`.
-- **Combine os headers com o perfil.** Personificar `chrome146` enquanto envia um `User-Agent` `chrome/124` e `sec-ch-ua` incompatível é um indício claro. O curl_cffi define padrões sensatos; se você sobrescrever headers, mantenha-os consistentes com o perfil escolhido.
-- **Proxies + personificação se compõem** — passe `proxies=` exatamente como em `requests`. Veja `networking/`.
-- **A disponibilidade de perfis é atrelada à versão.** `chrome146` não existirá em um curl_cffi antigo. Atualize a biblioteca, não faça downgrade do seu alvo.
+- **Practical stance today:** stay on HTTP/2 — sites still serve it, and h3 is opt-in via `Alt-Svc`. If a target *forces* h3 or behaves differently over h3, you currently need a real browser (Chromium speaks h3 natively) rather than an HTTP client.
+- **Exception:** **Scrapling's `Fetcher.get(url, http3=True)`** already exposes HTTP/3 from Python (see `reference/scrapling.md`) — a genuine edge when a site treats h3 clients differently.
+- Watch `curl_cffi`/`rnet` releases for QUIC impersonation; it's the obvious next capability.
 
 ---
 
-## Relacionados
+## Gotchas
 
-- `anti-bot/browser-impersonation.md` — aprofundamento em curl_cffi, explicação de JA3/JA4
-- `anti-bot/anti-bot-vendors.md` — o que cada vendor verifica; onde apenas TLS deixa de funcionar
-- `anti-bot/modern-stealth-browsers.md` — quando você precisa de um navegador real (nodriver/patchright/camoufox)
-- `reference/libraries.md` — o mapa completo de bibliotecas
+- **A fingerprint client fixes the network layer only.** It sends no JavaScript execution, no canvas/WebGL, no behavioral signals. Against Cloudflare-managed-challenge/DataDome/Kasada it gets you a clean TLS handshake and then a challenge page. See `anti-bot/anti-bot-vendors.md`.
+- **Match headers to the profile.** Impersonating `chrome146` while sending a `chrome/124` `User-Agent` and mismatched `sec-ch-ua` is a tell. curl_cffi sets sane defaults; if you override headers, keep them consistent with the chosen profile.
+- **Proxies + impersonation compose** — pass `proxies=` exactly as with `requests`. See `networking/`.
+- **Profile availability is version-locked.** `chrome146` won't exist in an old curl_cffi. Upgrade the lib, don't downgrade your target.
+
+---
+
+## Related
+
+- `anti-bot/browser-impersonation.md` — curl_cffi deep dive, JA3/JA4 explainer
+- `anti-bot/anti-bot-vendors.md` — what each vendor checks; where TLS alone stops working
+- `anti-bot/modern-stealth-browsers.md` — when you need a real browser (nodriver/patchright/camoufox)
+- `reference/libraries.md` — the full library map

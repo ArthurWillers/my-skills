@@ -1,33 +1,19 @@
-# Mobile Web e PWA no iOS (iPhone / Safari)
+# Mobile Web & PWA on iOS (iPhone / Safari)
 
-Complementa `reference/mobile-web.md` com regras da Apple HIG e particularidades reais de Safari e PWAs standalone no iPhone. Para apps **nativos** (SwiftUI/UIKit), use `reference/ios.md`.
+Complements [mobile-web.md](mobile-web.md) with Apple HIG & Safari/WebKit PWA realities. For native iOS apps use [ios.md](ios.md).
 
-## Safe Area (Dynamic Island, Notch, Home Indicator e cantos)
+## Safe Areas (Dynamic Island, Notch, Home Indicator & Corners)
 
-Ative `viewport-fit=cover` na meta viewport e aplique `env(safe-area-inset-*)` nos **containers estruturais** — **nunca** como padding genérico direto no `<body>` (quebra fundos full-bleed e gera faixa branca/"chin gap" em PWAs standalone).
+Enable `viewport-fit=cover` and apply `env(safe-area-inset-*)` to **structural containers** — **never** as blanket padding on `<body>` (breaks full-bleed backgrounds and causes a white "chin gap" in standalone PWAs):
 
-- **Topo (Dynamic Island / Notch):** em headers fixos/sticky, estenda o fundo até `top: 0` e proteja o conteúdo interno:
-  ```css
-  .header { padding-top: max(12px, env(safe-area-inset-top)); }
-  html { scroll-padding-top: env(safe-area-inset-top); }
-  ```
-- **Base (Home Indicator ~34px):** em bottom bars, toolbars, sheets e CTAs fixos, estenda o fundo até a borda inferior e empurre os controles para cima:
-  ```css
-  .bottom-bar { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
-  ```
-- **Laterais (Landscape + cantos arredondados):** ao girar o iPhone, o Dynamic Island/notch vai para a lateral; proteja containers principais:
-  ```css
-  .shell {
-    padding-left: max(16px, env(safe-area-inset-left));
-    padding-right: max(16px, env(safe-area-inset-right));
-  }
-  ```
-- **Cantos arredondados:** telas de iPhone têm raio físico alto nos 4 cantos; combine safe area com margem lateral (`16px` no iPhone padrão, `20px` em telas maiores/iPad) e use cantos concêntricos (`raio interno = raio externo − padding`) em cards/sheets próximos às bordas.
+- **Top:** extend sticky/fixed header background to `top: 0` and inset inner content (`padding-top: max(12px, env(safe-area-inset-top))`; `html { scroll-padding-top: env(safe-area-inset-top); }`).
+- **Bottom (Home Indicator ~34px):** extend bottom bars/sheets to the edge and push controls up (`padding-bottom: max(12px, env(safe-area-inset-bottom))`).
+- **Sides (Landscape + rounded screen corners):** protect main shells (`padding-left/right: max(16px, env(safe-area-inset-left/right))`); use concentric radii on corner-adjacent sheets/cards.
 
-## Armadilhas do Safari e PWA Standalone
+## Safari & Standalone PWA Traps
 
-- **Manifest sincronizado:** em `display: standalone`, defina `"background_color"` igual ao fundo da tela para evitar flash ou borda branca nas áreas seguras.
-- **`100dvh` em PWA standalone:** o WebKit pode oscilar ao abrir o teclado ou rotacionar, cortando a base; em shells fixos de tela cheia, valide com `min-height: calc(100dvh + env(safe-area-inset-bottom))` ou `100svh` com container interno rolável.
-- **Auto-zoom em formulários:** qualquer `<input>`, `<select>` ou `<textarea>` com `font-size < 16px` dispara zoom automático no foco e não reverte ao sair.
-- **Gesto de voltar pela borda esquerda:** evite carrosséis, sliders ou controles arrastáveis nos primeiros `16–20px` da borda esquerda para não conflitar com o swipe-back do Safari.
-- **Feedback de toque:** só remova `-webkit-tap-highlight-color: transparent` se o controle tiver estado `:active` visível e imediato.
+- **Manifest sync:** in `display: standalone`, match `"background_color"` to the page surface to prevent white flashes in safe areas.
+- **`100dvh` oscillation:** WebKit can fluctuate when opening the keyboard or rotating in standalone mode; validate full-screen shells with `min-height: calc(100dvh + env(safe-area-inset-bottom))` or `100svh` + inner scroll container.
+- **Form auto-zoom:** any `<input>`/`<select>`/`<textarea>` under `16px` triggers sticky Safari zoom on focus.
+- **Left-edge swipe-back conflict:** avoid draggable carousels/sliders within the first `16–20px` of the left screen edge.
+- **Tap highlight:** only set `-webkit-tap-highlight-color: transparent` when an immediate custom `:active` state exists.

@@ -1,17 +1,17 @@
-# Monitor de Extração ao Vivo
+# Live Extraction Monitor
 
-Um dashboard no navegador em tempo real que atualiza conforme os registros são extraídos. Sem dependências externas — usa o servidor HTTP da stdlib do Python + polling com fetch no navegador.
+A real-time browser dashboard that updates as records are extracted. No external dependencies — uses Python's stdlib HTTP server + browser fetch polling.
 
-## Arquitetura
+## Architecture
 
 ```
-Extrator → LiveMonitor.update(record)
-               ↓ escreve live_status.json a cada N registros
-Servidor HTTP Python (porta 8765) → serve live_status.json
-Navegador → faz polling em http://localhost:8765/live_status.json a cada 1s → atualiza UI
+Extractor → LiveMonitor.update(record)
+               ↓ writes live_status.json every N records
+Python HTTP server (port 8765) → serves live_status.json
+Browser → polls http://localhost:8765/live_status.json every 1s → updates UI
 ```
 
-## Uso
+## Usage
 
 ```python
 from live_monitor import LiveMonitor
@@ -26,12 +26,12 @@ for record in extract():
 monitor.finish()
 ```
 
-## Arquivos
+## Files
 
-- `src/live_monitor.py` — classe Python + servidor HTTP
-- `docs/live_monitor.html` — dashboard do navegador (mesmo estilo de dashboard.html)
+- `src/live_monitor.py` — Python class + HTTP server
+- `docs/live_monitor.html` — browser dashboard (same style as dashboard.html)
 
-## Implementação em Python
+## Python implementation
 
 ```python
 """live_monitor.py — Real-time extraction progress server."""
@@ -135,4 +135,4 @@ class LiveMonitor:
             pass  # port already in use
 ```
 
-Veja o HTML completo em `docs/live_monitor.html`.
+See the full HTML in `docs/live_monitor.html`.

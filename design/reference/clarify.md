@@ -1,94 +1,94 @@
-> **Contexto adicional necessário**: nível de conhecimento do público e estado emocional.
+> **Additional context needed**: audience knowledge and emotional state.
 
-Reescreva textos de interface pouco claros para que os usuários entendam o que aconteceu, o que importa e o que fazer em seguida. Preserve o significado factual, a terminologia do produto e a voz da marca.
+Rewrite unclear interface text so users understand what happened, what matters, and what to do next. Preserve factual meaning, product terminology, and brand voice.
 
-## Audite o texto
+## Audit the language
 
-Leia o caminho de interação inteiro, não strings isoladas. Identifique:
+Read the entire interaction path, not isolated strings. Identify:
 
-- substantivos, verbos e ações ambíguos;
-- jargão interno ou conhecimento presumido;
-- rótulos, resultados e estados de sistema vagos;
-- consequências, recuperação ou tempo ausentes;
-- terminologia e capitalização inconsistentes;
-- títulos, introduções, textos de ajuda e confirmações redundantes;
-- texto que quebra em larguras realistas ou em tradução;
-- tom que ignora estresse, risco, sucesso ou urgência.
+- ambiguous nouns, verbs, and actions;
+- internal jargon or assumed knowledge;
+- vague labels, outcomes, and system states;
+- missing consequences, recovery, or timing;
+- inconsistent terminology and capitalization;
+- redundant headings, intros, helper text, and confirmations;
+- text that breaks at realistic widths or in translation;
+- tone that ignores stress, risk, success, or urgency.
 
-Infira o público e a tarefa a partir do contexto do produto e da UI ao redor. Pergunte antes de alterar afirmações factuais, significado jurídico ou um termo que possa ser específico do domínio.
+Infer audience and task from product context and surrounding UI. Ask before changing factual claims, legal meaning, or a term that may be domain-specific.
 
-## Defina a hierarquia da mensagem
+## Set the message hierarchy
 
-Para cada estado, decida:
+For each state, decide:
 
-1. o único fato de que o usuário precisa agora;
-2. a ação disponível em seguida;
-3. contexto de apoio que muda a decisão;
-4. o tom adequado para este momento.
+1. the one fact the user needs now;
+2. the action available next;
+3. supporting context that changes the decision;
+4. the appropriate tone for this moment.
 
-Diga cada ideia uma vez. Se o título já explica o estado, a introdução deve acrescentar informação nova ou desaparecer.
+Say each idea once. If the heading already explains the state, the introduction should add new information or disappear.
 
-## Reescreva por função
+## Rewrite by function
 
-### Ações e navegação
+### Actions and navigation
 
-Use um verbo e um objeto específicos quando o resultado já não for óbvio. Rótulos devem descrever o que vai acontecer, não o gesto usado para disparar. Mantenha o mesmo substantivo e verbo para o mesmo conceito em todo o produto.
+Use a specific verb and object when the outcome is not already obvious. Labels should describe what will happen, not the gesture used to trigger it. Keep the same noun and verb for the same concept throughout the product.
 
-Para ações destrutivas, nomeie o objeto e a consequência. Prefira desfazer (undo) em vez de confirmação quando a recuperação for segura. Quando a confirmação for necessária, nomeie a ação tanto na mensagem quanto no botão em vez de usar `Sim`, `Não`, `OK` ou `Enviar` (`Yes`, `No`, `OK`, `Submit`).
+For destructive actions, name the object and consequence. Prefer undo over confirmation when recovery is safe. When confirmation is necessary, name the action on both the message and button instead of using `Yes`, `No`, `OK`, or `Submit`.
 
-### Formulários
+### Forms
 
-Use rótulos persistentes; placeholders são exemplos, não rótulos. Coloque requisitos de formato e elegibilidade antes do envio. Explique por que uma informação é pedida apenas quando não for óbvio. O tratamento de campos obrigatórios e opcionais deve ser consistente.
+Use persistent labels; placeholders are examples, not labels. Put format and eligibility requirements before submission. Explain why information is requested only when it is not obvious. Required and optional treatment should be consistent.
 
-A validação diz o que precisa de atenção e como corrigir sem culpar o usuário. Mantenha instruções relacionadas perto do campo e anuncie erros de forma acessível.
+Validation says what needs attention and how to correct it without blaming the user. Keep related instructions near the field and announce errors accessibly.
 
-### Erros e permissões
+### Errors and permissions
 
-Um erro acionável responde:
+An actionable error answers:
 
-1. o que falhou;
-2. por quê, quando for conhecido e útil;
-3. como recuperar ou qual alternativa resta.
+1. what failed;
+2. why, when known and useful;
+3. how to recover or what alternative remains.
 
-Não exponha códigos internos como mensagem principal. Não prometa uma causa ou resolução que o sistema não tem como saber. Trate privacidade, pagamento, exclusão, perda de acesso e trabalho bloqueado com seriedade; cordialidade é bem-vinda, piadas não.
+Do not expose internal codes as the primary message. Do not promise a cause or resolution the system cannot know. Treat privacy, payment, deletion, access loss, and blocked work seriously; warmth is welcome, jokes are not.
 
-### Estados de carregamento, vazio e sucesso
+### Loading, empty, and success states
 
-Texto de carregamento nomeia a operação real e cria uma expectativa honesta quando a espera é significativa. Mostre progresso determinado quando disponível; nunca invente progresso.
+Loading text names the real operation and sets an honest expectation when the wait is meaningful. Show determinate progress when available; never invent progress.
 
-Um estado vazio distingue primeiro uso, sem resultados, filtros, permissões e falha. Explique o estado e ofereça a próxima ação útil.
+An empty state distinguishes first use, no results, filters, permissions, and failure. Explain the state and provide the next useful action.
 
-Sucesso confirma o resultado concluído e menciona a próxima consequência apenas quando ela muda o que o usuário deve fazer. Sucesso rotineiro deve ser breve.
+Success confirms the completed outcome and mentions the next consequence only when it changes what the user should do. Routine success should be brief.
 
-### Texto de ajuda e instrução
+### Help and instructional text
 
-Texto de ajuda responde a uma pergunta implícita em vez de repetir o controle. Use divulgação progressiva para detalhes incomuns. Texto de link precisa fazer sentido fora de contexto; controles só com ícone precisam de nomes acessíveis.
+Helper text answers an implicit question instead of restating the control. Use progressive disclosure for uncommon detail. Link text must make sense out of context; icon-only controls need accessible names.
 
-## Voz, acessibilidade e localização
+## Voice, accessibility, and localization
 
-A voz permanece consistente; o tom se adapta ao momento. Use linguagem simples sem achatar terminologia que o público realmente domina.
+Voice stays consistent; tone adapts to the moment. Use plain language without flattening terminology the audience genuinely knows.
 
-- Escreva mensagens traduzíveis completas em vez de fragmentos concatenados.
-- Mantenha variáveis e números estruturados para que tradutores possam reordená-los.
-- Permita expansão em vez de abreviar antes da hora.
-- Faça o texto alternativo transmitir a informação da imagem; use alt vazio para decoração.
-- Mantenha nomes de leitor de tela alinhados com rótulos visíveis e resultados.
-- Não dependa de pontuação, cor ou iconografia sozinhas para carregar a mensagem.
+- Write complete translatable messages rather than concatenated fragments.
+- Keep variables and numbers structured so translators can reorder them.
+- Allow expansion instead of abbreviating prematurely.
+- Make alt text convey the image's information; use empty alt for decoration.
+- Keep screen-reader names aligned with visible labels and outcomes.
+- Do not rely on punctuation, color, or iconography to carry the message alone.
 
-Mantenha um glossário curto de terminologia quando a inconsistência cruzar o produto. Não varie palavras por efeito literário numa interface.
+Maintain a short terminology glossary when inconsistency spans the product. Do not vary words for literary effect in an interface.
 
-## Verifique
+## Verify
 
-Leia o fluxo em contexto e teste:
+Read the flow in context and test:
 
-- compreensão sem conhecimento oculto do produto;
-- acionabilidade em erros, estados vazios e pontos de decisão;
-- precisão factual e terminologia consistente;
-- escaneabilidade nas larguras alvo e com zoom de 200%;
-- nomes longos, expansão de tradução, pluralização e valores dinâmicos;
-- nomes acessíveis e mudanças de estado anunciadas;
-- tom adequado à consequência e ao contexto emocional.
+- comprehension without hidden product knowledge;
+- actionability at errors, empty states, and decision points;
+- factual accuracy and consistent terminology;
+- scanability at target widths and 200% zoom;
+- long names, localization expansion, pluralization, and dynamic values;
+- accessible names and announced state changes;
+- tone appropriate to consequence and emotional context.
 
-O texto final é o mais curto possível sem perder significado nem caminho de recuperação.
+The final copy is as short as it can be without removing meaning or recovery.
 
-Quando a linguagem ler com limpeza, passe para `/design polish` para a passada final.
+When the language reads cleanly, hand off to `/design polish` for the final pass.

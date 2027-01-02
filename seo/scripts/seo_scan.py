@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Scanner de SEO objetivo: busca URL + robots.txt + sitemap.xml e
-extrai sinais do HTML servido. Só biblioteca padrão.
+"""Objective SEO scanner: fetches URL + robots.txt + sitemap.xml and extracts
+signals from served HTML. Python standard library only.
 
-Uso: python3 seo_scan.py <url> [<url>...] [--json]
-Não mede ranking, CWV de campo nem backlink — só o que o HTML mostra.
+Usage: python3 seo_scan.py <url> [<url>...] [--json]
+Does not measure rankings, field CWV, or backlinks — only what the HTML exposes.
 """
 import argparse
 import json
@@ -13,27 +13,27 @@ import urllib.parse
 import urllib.request
 from html.parser import HTMLParser
 
-UA = "seo-scan/1.0 (skill seo; checagem do proprio site)"
+UA = "seo-scan/1.0 (seo skill; own-site check)"
 
 
-def buscar(url, timeout=15):
+def fetch(url, timeout=15):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            corpo = r.read(2_000_000)
-            return r.status, r.geturl(), corpo.decode("utf-8", "replace"), dict(r.headers)
+            body = r.read(2_000_000)
+            return r.status, r.geturl(), body.decode("utf-8", "replace"), dict(r.headers)
     except urllib.error.HTTPError as e:
         return e.code, url, e.read(200_000).decode("utf-8", "replace"), dict(e.headers or {})
-    except Exception as e:  # rede, DNS, TLS
-        return None, url, "", {"erro": str(e)}
+    except Exception as e:  # network, DNS, TLS
+        return None, url, "", {"error": str(e)}
 
 
-class Pagina(HTMLParser):
+class PageParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.lang = None
         self.title = ""
-        self._em_title = False
+        self._in_title = False
         self.metas = {}
         self.og = {}
         self.canonical = None
@@ -41,7 +41,7 @@ class Pagina(HTMLParser):
         self.rss = []
         self.headings = {"h1": [], "h2": []}
         self._heading = None
-        self.imagens = []
+        self.images = []
         self.links = []
         self.jsonld = []
 
@@ -50,13 +50,13 @@ class Pagina(HTMLParser):
         if tag == "html":
             self.lang = a.get("lang")
         elif tag == "title":
-            self._em_title = True
+            self._in_title = True
         elif tag == "meta":
-            chave = (a.get("name") or a.get("property") or "").lower()
-            if chave:
-                self.metas[chave] = a.get("content", "")
-                if chave.startswith(("og:", "twitter:")):
-                    self.og[chave] = a.get("content", "")
+            key = (a.get("name") or a.get("property") or "").lower()
+            if key:
+                self.metas[key] = a.get("content", "")
+                if key.startswith(("og:", "twitter:")):
+                    self.og[key] = a.get("content", "")
         elif tag == "link":
             rel = (a.get("rel") or "").lower()
             if rel == "canonical":
@@ -69,7 +69,7 @@ class Pagina(HTMLParser):
             self._heading = tag
             self.headings[tag].append("")
         elif tag == "img":
-            self.imagens.append({"src": a.get("src", ""), "alt": a.get("alt")})
+            self.images.append({"src": a.get("src", ""), "alt": a.get("alt")})
         elif tag == "a" and a.get("href"):
             self.links.append(a["href"])
         elif tag == "script" and (a.get("type") or "").lower() == "application/ld+json":
@@ -78,12 +78,12 @@ class Pagina(HTMLParser):
 
     def handle_endtag(self, tag):
         if tag == "title":
-            self._em_title = False
+            self._in_title = False
         if tag in ("h1", "h2", "script"):
             self._heading = None
 
     def handle_data(self, data):
-        if self._em_title:
+        if self._in_title:
             self.title += data
         elif self._heading in ("h1", "h2"):
             self.headings[self._heading][-1] += data
@@ -91,41 +91,41 @@ class Pagina(HTMLParser):
             self.jsonld[-1] += data
 
 
-def tipos_jsonld(blocos):
-    tipos, erros = [], 0
-    for b in blocos:
+def jsonld_types(blocks):
+    types, errors = [], 0
+    for b in blocks:
         try:
-            dado = json.loads(b)
+            data = json.loads(b)
         except Exception:
-            erros += 1
+            errors += 1
             continue
-        itens = dado.get("@graph", [dado]) if isinstance(dado, dict) else dado
-        for item in itens if isinstance(itens, list) else [itens]:
+        items = data.get("@graph", [data]) if isinstance(data, dict) else data
+        for item in items if isinstance(items, list) else [items]:
             if isinstance(item, dict) and item.get("@type"):
                 t = item["@type"]
-                tipos.extend(t if isinstance(t, list) else [t])
-    return tipos, erros
+                types.extend(t if isinstance(t, list) else [t])
+    return types, errors
 
 
-def analisar(url):
-    status, final, html, headers = buscar(url)
-    p = Pagina()
+def analyze(url):
+    status, final, html, headers = fetch(url)
+    p = PageParser()
     if html:
         p.feed(html)
     host = urllib.parse.urlparse(final).netloc
-    internos = externos = 0
+    internal = external = 0
     for href in p.links:
-        destino = urllib.parse.urljoin(final, href)
-        if destino.startswith(("mailto:", "tel:", "#")):
+        target = urllib.parse.urljoin(final, href)
+        if target.startswith(("mailto:", "tel:", "#")):
             continue
-        if urllib.parse.urlparse(destino).netloc == host:
-            internos += 1
+        if urllib.parse.urlparse(target).netloc == host:
+            internal += 1
         else:
-            externos += 1
-    tipos, erros_ld = tipos_jsonld(p.jsonld)
-    sem_alt = [i["src"] for i in p.imagens if i["alt"] is None]
+            external += 1
+    types, ld_errors = jsonld_types(p.jsonld)
+    missing_alt = [i["src"] for i in p.images if i["alt"] is None]
     return {
-        "url": url, "url_final": final, "status": status,
+        "url": url, "final_url": final, "status": status,
         "https": final.startswith("https://"),
         "lang": p.lang,
         "title": p.title.strip(), "title_chars": len(p.title.strip()),
@@ -138,70 +138,70 @@ def analisar(url):
         "rss": p.rss,
         "h1": [h.strip() for h in p.headings["h1"]],
         "h2_total": len(p.headings["h2"]),
-        "imagens_total": len(p.imagens),
-        "imagens_sem_alt": sem_alt,
-        "links_internos": internos, "links_externos": externos,
-        "jsonld_tipos": tipos, "jsonld_erros": erros_ld,
-        "erro_rede": headers.get("erro"),
+        "images_total": len(p.images),
+        "images_missing_alt": missing_alt,
+        "internal_links": internal, "external_links": external,
+        "jsonld_types": types, "jsonld_errors": ld_errors,
+        "network_error": headers.get("error"),
     }
 
 
-def raiz(url):
+def origin(url):
     u = urllib.parse.urlparse(url)
     return f"{u.scheme}://{u.netloc}"
 
 
-def checar_raiz(url):
-    base = raiz(url)
-    resultado = {}
-    status, _, texto, _ = buscar(base + "/robots.txt")
-    resultado["robots_txt"] = {
+def check_root(url):
+    base = origin(url)
+    result = {}
+    status, _, text, _ = fetch(base + "/robots.txt")
+    result["robots_txt"] = {
         "status": status,
-        "sitemaps_declarados": re.findall(r"(?im)^sitemap:\s*(\S+)", texto),
-        "bloqueia_tudo": bool(re.search(r"(?im)^disallow:\s*/\s*$", texto)),
+        "declared_sitemaps": re.findall(r"(?im)^sitemap:\s*(\S+)", text),
+        "blocks_all": bool(re.search(r"(?im)^disallow:\s*/\s*$", text)),
     }
-    status, _, texto, _ = buscar(base + "/sitemap.xml")
-    resultado["sitemap_xml"] = {
+    status, _, text, _ = fetch(base + "/sitemap.xml")
+    result["sitemap_xml"] = {
         "status": status,
-        "urls": texto.count("<loc>") if status == 200 else 0,
+        "urls": text.count("<loc>") if status == 200 else 0,
     }
-    status, _, _, _ = buscar(base + "/llms.txt")
-    resultado["llms_txt"] = {"status": status}
-    return resultado
+    status, _, _, _ = fetch(base + "/llms.txt")
+    result["llms_txt"] = {"status": status}
+    return result
 
 
-def alertas(p):
-    a = []
+def warnings_for(p):
+    w = []
     if p["status"] != 200:
-        a.append(f"status {p['status']} (esperado 200)")
+        w.append(f"status {p['status']} (expected 200)")
     if not p["https"]:
-        a.append("sem HTTPS")
+        w.append("not HTTPS")
     if not p["title"]:
-        a.append("sem title")
+        w.append("missing title")
     elif not 10 <= p["title_chars"] <= 70:
-        a.append(f"title com {p['title_chars']} caracteres (régua 50-60)")
+        w.append(f"title length {p['title_chars']} chars (target 50-60)")
     if not p["meta_description"]:
-        a.append("sem meta description")
+        w.append("missing meta description")
     if not p["canonical"]:
-        a.append("sem canonical")
+        w.append("missing canonical")
     if p["meta_robots"] and "noindex" in p["meta_robots"]:
-        a.append("meta robots com noindex — intencional?")
+        w.append("meta robots has noindex — intentional?")
     if not p["viewport"]:
-        a.append("sem viewport")
+        w.append("missing viewport")
     if not p["lang"]:
-        a.append("sem lang no html")
+        w.append("missing lang on html")
     if len(p["h1"]) != 1:
-        a.append(f"{len(p['h1'])} H1 (esperado 1 descritivo)")
-    if p["imagens_sem_alt"]:
-        a.append(f"{len(p['imagens_sem_alt'])} imagem(ns) sem alt")
-    if not p["jsonld_tipos"]:
-        a.append("sem JSON-LD")
-    if p["jsonld_erros"]:
-        a.append(f"{p['jsonld_erros']} bloco(s) JSON-LD inválido(s)")
-    for chave in ("og:title", "og:description", "og:image"):
-        if chave not in p["og"]:
-            a.append(f"sem {chave}")
-    return a
+        w.append(f"{len(p['h1'])} H1 tags (expected 1 descriptive H1)")
+    if p["images_missing_alt"]:
+        w.append(f"{len(p['images_missing_alt'])} image(s) missing alt")
+    if not p["jsonld_types"]:
+        w.append("missing JSON-LD")
+    if p["jsonld_errors"]:
+        w.append(f"{p['jsonld_errors']} invalid JSON-LD block(s)")
+    for key in ("og:title", "og:description", "og:image"):
+        if key not in p["og"]:
+            w.append(f"missing {key}")
+    return w
 
 
 def main():
@@ -209,36 +209,36 @@ def main():
     ap.add_argument("urls", nargs="+")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
-    paginas = [analisar(u) for u in args.urls]
-    raizes = {raiz(u): checar_raiz(u) for u in args.urls}
+    pages = [analyze(u) for u in args.urls]
+    roots = {origin(u): check_root(u) for u in args.urls}
     if args.json:
-        print(json.dumps({"paginas": paginas, "raizes": raizes},
+        print(json.dumps({"pages": pages, "roots": roots},
                          ensure_ascii=False, indent=2))
         return
-    for base, r in raizes.items():
+    for base, r in roots.items():
         print(f"== {base}")
         print(f"  robots.txt: {r['robots_txt']['status']}"
-              f" | sitemaps declarados: {r['robots_txt']['sitemaps_declarados'] or 'nenhum'}"
-              f" | bloqueia tudo: {r['robots_txt']['bloqueia_tudo']}")
+              f" | declared sitemaps: {r['robots_txt']['declared_sitemaps'] or 'none'}"
+              f" | blocks all: {r['robots_txt']['blocks_all']}")
         print(f"  sitemap.xml: {r['sitemap_xml']['status']}"
               f" | {r['sitemap_xml']['urls']} URLs")
-        print(f"  llms.txt: {r['llms_txt']['status']} (experimental, opcional)")
-    for p in paginas:
-        print(f"\n== {p['url_final']} [{p['status']}]")
+        print(f"  llms.txt: {r['llms_txt']['status']} (experimental, optional)")
+    for p in pages:
+        print(f"\n== {p['final_url']} [{p['status']}]")
         print(f"  title ({p['title_chars']}): {p['title']!r}")
         print(f"  description: {(p['meta_description'] or '')[:110]!r}")
         print(f"  canonical: {p['canonical']} | lang: {p['lang']}"
               f" | robots: {p['meta_robots']}")
         print(f"  H1: {p['h1']} | H2: {p['h2_total']}"
-              f" | imagens: {p['imagens_total']} ({len(p['imagens_sem_alt'])} sem alt)")
-        print(f"  links: {p['links_internos']} internos, {p['links_externos']} externos"
-              f" | JSON-LD: {p['jsonld_tipos'] or 'nenhum'}"
-              f" | RSS: {p['rss'] or 'não descoberto'}")
-        print(f"  OG: {sorted(p['og']) or 'nenhum'}")
-        for alerta in alertas(p):
-            print(f"  ! {alerta}")
-        if not alertas(p):
-            print("  ok: nenhum alerta objetivo")
+              f" | images: {p['images_total']} ({len(p['images_missing_alt'])} missing alt)")
+        print(f"  links: {p['internal_links']} internal, {p['external_links']} external"
+              f" | JSON-LD: {p['jsonld_types'] or 'none'}"
+              f" | RSS: {p['rss'] or 'not discovered'}")
+        print(f"  OG: {sorted(p['og']) or 'none'}")
+        for w in warnings_for(p):
+            print(f"  ! {w}")
+        if not warnings_for(p):
+            print("  ok: no objective warnings")
 
 
 if __name__ == "__main__":

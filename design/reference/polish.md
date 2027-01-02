@@ -1,49 +1,49 @@
-> **Contexto adicional necessário**: barra de qualidade e restrições de entrega.
+> **Additional context needed**: quality bar and shipping constraints.
 
-Polimento é refinamento, nunca redesign disfarçado. Preserve o mundo visual atual, o conteúdo, o comportamento e tudo o que estiver fora do escopo. Se o conceito em si estiver errado, diga isso e recomende redesign ou `bolder` em vez de embutir uma substituição por baixo dos panos.
+Polish is refinement, never concealed redesign. Preserve the incumbent visual world, content, behavior, and everything outside scope. If the concept itself is wrong, say so and recommend redesign or `bolder` instead of smuggling in a replacement.
 
-O resultado de um detector é evidência de defeito, não prova de qualidade. Inspecione a experiência renderizada e o caminho real de interação.
+A detector result is defect evidence, not proof of quality. Inspect the rendered experience and real interaction path.
 
-## 1. Estabeleça o sistema
+## 1. Establish the system
 
-Leia o `DESIGN.md`, tokens representativos, componentes compartilhados, padrões e fluxos vizinhos, ou siga convenções coerentes do projeto quando não existir um sistema formal. Classifique cada desvio antes de corrigir: um **token ausente** que precisa de um valor reutilizável, uma **implementação pontual** que deveria ser substituída por um componente compartilhado, uma **incompatibilidade conceitual** com áreas comparáveis do produto, ou um **defeito local** incompleto ou inconsistente. Corrija a causa no nível mais estreito correto e pergunte sempre que um princípio obrigatório do sistema não puder ser inferido.
+Read DESIGN.md, representative tokens, shared components, patterns, and neighboring flows, or follow coherent project conventions when no formal system exists. Classify each drift before fixing it: a **missing token** that needs a reusable value, a **one-off implementation** that a shared component should replace, a **conceptual mismatch** against comparable product areas, or a **local defect** that is incomplete or inconsistent. Fix the cause at the narrowest correct level, and ask whenever a binding system principle cannot be inferred.
 
-## 2. Reúna as evidências
+## 2. Gather the evidence
 
-Use a funcionalidade você mesmo nos tamanhos representativos: desktop e mobile na web (`scripts/design shot <page or url>` captura ambos), ou classes de dispositivos suportados em plataformas nativas conforme a referência da plataforma. Verifique completude funcional, barra de qualidade, restrições de prazo e escopo, além de estados reais, tamanhos de conteúdo, papéis e métodos de entrada.
+Use the feature yourself at its representative sizes: desktop and mobile on the web (`scripts/design shot <page or url>` captures both), or shipped device classes on native platforms per the platform reference. Check functional completeness, quality bar, time and scope constraints, and real states, content lengths, roles, and input methods.
 
-Quando `scripts/design context` imprimir `INSTRUMENTS`, rode `scripts/design measure align <target>` (passe `--selector <scope>` ao polir uma seção ou componente nomeado e ignore qualquer achado fora do escopo). Se não houver achados dentro do escopo, pule `--view guides` e não rode `measure align` de novo. Só quando aparecerem achados reais dentro do escopo, rode `scripts/design shot <target> --view guides` para inspecioná-los, corrija dentro do escopo e rode `measure align` mais uma vez para confirmar que sumiram.
+When `scripts/design context` printed `INSTRUMENTS`, run `scripts/design measure align <target>` (pass `--selector <scope>` when polishing a named section or component, and ignore any finding outside scope). If it reports no in-scope findings, skip `--view guides` and do not rerun `measure align`. Only when real in-scope findings appear, run `scripts/design shot <target> --view guides` to inspect them, fix them within scope, and rerun `measure align` once to confirm they clear.
 
-Se existir uma crítica anterior, leia-a como um dos insumos:
+If a prior critique exists, read it as one input:
 
 ```bash
 scripts/design critique-storage latest '<resolved target>' --json
 ```
 
-Exit 0 retorna JSON com o `body` do snapshot mais recente e a identidade exata em `snapshot_file`; guarde `snapshot_file` até o fim do passe. Para alvo em arquivo local, o helper compara a impressão digital exata do conteúdo atual do arquivo com o snapshot da crítica. Conteúdo inalterado em staged, unstaged ou untracked continua vigente; qualquer alteração de byte, remoção ou substituição por algo que não seja arquivo fecha o backlog preservando o histórico de tendência e retorna exit 2. Alvos em URL permanecem vigentes até serem fechados. Quando estiver vigente, incorpore os achados P0 e P1 relevantes de `body` no seu passe e informe qual snapshot foi lido. Exit 2 significa que não existe snapshot ou que o alvo mudou; rode um passe independente de qualquer forma.
+Exit 0 returns JSON with the latest snapshot's `body` and exact `snapshot_file` identity; retain `snapshot_file` until the end of the pass. For a local file target, the helper compares the file's exact current content fingerprint against the critique snapshot. Unchanged staged, unstaged, or untracked content remains current; any byte change, deletion, or replacement with a non-file closes the backlog while preserving trend history and exits 2. URL targets stay current until closed. When current, fold relevant P0 and P1 findings from `body` into your pass and name the snapshot read. Exit 2 means none exists or the target changed; run an independent pass either way.
 
-## 3. Triagem
+## 3. Triage
 
-Corrija defeitos funcionais antes dos cosméticos, nesta ordem: (1) tarefas quebradas ou bloqueadas, perda de dados, estado enganoso e caminhos inacessíveis; (2) estados ausentes de carregamento, vazio, erro, sucesso, desabilitado e permissão; (3) desvios de fluxo, hierarquia, responsividade e design system; (4) inconsistências visuais e de movimento; (5) limpeza de código e assets. Não deixe um canto perfeito enquanto o resto fica abaixo da mesma barra de qualidade.
+Fix functional defects before cosmetic ones, in order: (1) broken or blocked tasks, data loss, misleading state, and inaccessible paths; (2) missing loading, empty, error, success, disabled, and permission states; (3) flow, hierarchy, responsive, and design-system drift; (4) visual and motion inconsistencies; (5) code and asset cleanup. Do not perfect one corner while leaving the rest below the same quality bar.
 
-## 4. Faça o polimento do caminho inteiro
+## 4. Polish the whole path
 
-- **Fluxo e hierarquia:** Alinhe com modelos mentais, terminologia, revelação progressiva, roteamento e padrões de salvamento vizinhos. Deixe a tarefa principal e o estado óbvios sem achatar tudo no mesmo peso, e conecte chegada, transição, estado vazio e recuperação sem atrito.
-- **Layout e tipografia:** Alinhe ao grid e à escala de espaçamento tanto opticamente quanto matematicamente, com grupos coesos e separação generosa. Mantenha a tipografia consistente para papéis iguais e teste largura de linha, quebra de linha, expansão de localização, zoom, carregamento de fontes e todos os viewports suportados.
-- **Cor, imagens e ícones:** Use tokens semânticos entre temas, verifique o contraste de texto, controles e foco em todos os estados, mantenha famílias de ícones e alinhamento óptico coerentes, e evite layout shift de imagens com aspect ratios adequados e texto alternativo.
-- **Interação e estado:** Complete estados default, hover, focus, active, disabled, loading, error e success com foco de teclado visível, ordem de tab lógica, rótulos e áreas de toque adequadas. Mantenha o movimento coerente, interrompível e com propósito, sem adicionar animação só para o polimento parecer visível, e teste conteúdo longo, ausente, localizado, offline, lento e com permissão limitada.
-- **Conteúdo e código:** Mantenha terminologia, capitalização, pontuação e copy factual consistentes, e pergunte antes de alterar afirmações. Remova código de debug, estilos mortos e duplicação criada no polimento, substitua soluções pontuais por componentes compartilhados e promova a tokens apenas valores realmente reutilizáveis.
+- **Flow and hierarchy:** Match neighboring mental models, terminology, disclosure, routing, and save patterns. Make the primary task and state obvious without flattening everything to equal weight, and connect arrival, transition, empty, and recovery states seamlessly.
+- **Layout and type:** Align to the grid and spacing scale optically as well as mathematically, with tight groups and generous separation. Keep same-role typography consistent and test measure, wrapping, localization expansion, zoom, font loading, and every supported viewport.
+- **Color, imagery, and icons:** Use semantic tokens across themes, verify text, control, and focus contrast in every state, keep icon families and optical alignment coherent, and prevent image layout shift with proper aspect ratios and alt text.
+- **Interaction and state:** Complete default, hover, focus, active, disabled, loading, error, and success states with visible keyboard focus, logical tab order, labels, and proper touch targets. Keep motion coherent, interruptible, and purposeful without adding animation just to make polish visible, and test long, missing, localized, offline, slow, and permission-limited content.
+- **Content and code:** Keep terminology, capitalization, punctuation, and factual copy consistent, and ask before changing claims. Remove debug code, dead styles, and polish-created duplication, replace one-offs with shared components, and promote only genuinely reusable values to tokens.
 
-## 5. Verifique e finalize
+## 5. Verify and finish
 
-Percorra o caminho completo novamente com mouse, teclado e toque em todos os viewports web suportados ou classes de dispositivos nativos e orientações. Confirme todos os estados, zoom, contraste, foco, nome para leitor de tela, saúde do console, layout shift, latência de interação, carregamento de imagens, comportamento nos navegadores ou sistemas operacionais suportados e aderência ao `DESIGN.md` e ao escopo.
+Walk the complete path again with mouse, keyboard, and touch across all supported web viewports or native device classes and orientations. Confirm every state, zoom, contrast, focus, screen-reader name, console health, layout shift, interaction latency, image loading, supported browser or OS behavior, and agreement with DESIGN.md and scope.
 
-Siga as orientações de qualidade de `scripts/design context` e dos hooks ativos, e então rode os comandos de QA relevantes; nunca adicione um segundo passe de detector quando um hook já estiver ativo. Corrija defeitos reais, documente apenas exceções intencionais e estreitas, e finalize com um diff de código limpo, sem ruído acidental nem artefatos temporários.
+Follow the quality guidance from `scripts/design context` and active hooks, then run relevant QA commands; never add a second detector pass when a hook is active. Fix real defects, document only narrow intentional exceptions, and finish with a clean source diff free of accidental churn or temporary artifacts.
 
-Quando este passe zerar todas as Priority Issues trazidas de um snapshot, feche esse snapshot:
+When this pass clears every Priority Issue taken from a snapshot, close that snapshot:
 
 ```bash
 scripts/design critique-storage close '<resolved target>' '<snapshot_file returned by latest>'
 ```
 
-Isso fecha apenas o snapshot que este passe processou; se uma crítica mais recente entrou no meio tempo, o backlog dela continua ativo. Nunca feche quando nenhum snapshot foi lido, `snapshot_file` não foi guardado ou ainda restam Priority Issues.
+This closes only the snapshot this pass processed; if a newer critique landed meanwhile, its backlog stays live. Never close when no snapshot was read, `snapshot_file` was not retained, or Priority Issues remain.

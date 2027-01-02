@@ -1,231 +1,231 @@
-# Fluxo de intake — Iniciante em scraping
+# Intake flow — New to scraping
 
-Execute este fluxo quando o usuário escolher **"Iniciante em scraping"** na Q1.
+Run this flow when the user picked **"New to scraping"** at Q1.
 
-## Como conduzir este fluxo
+## How to run this flow
 
-Envie as seis perguntas abaixo **uma de cada vez**. **Envie UMA pergunta por mensagem. Aguarde a resposta do usuário antes de enviar a próxima.** Não agrupe.
+Send the six questions below **one at a time**. **Send ONE question per message. Wait for the user's reply before sending the next.** Do not bundle.
 
-Cada pergunta deve:
-- Dizer o que está sendo perguntado
-- Dizer por que você precisa disso
-- Mostrar exatamente como encontrar ou produzir a resposta
-- Definir todo termo técnico inline em linguagem simples
+Each question must:
+- Say what is being asked
+- Say why you need it
+- Show exactly how to find or produce the answer
+- Define every technical term inline in plain language
 
-**Assuma zero vocabulário técnico.** Não evite apenas jargão específico de scraping (HAR, curl, TLS, API) — evite também o jargão implícito que só faz sentido para quem já sabe como a web funciona: *request*, *response*, *server*, *endpoint*, *session*, *token*, *credentials*, *cookie*, *header*, *DOM*, *XHR*. Se precisar se referir a algum desses conceitos, parafraseie ("os pequenos blocos de dados que seu navegador pede ao site", "seus dados de login").
+**Assume zero technical vocabulary.** Do not just avoid scraping-specific jargon (HAR, curl, TLS, API) — also avoid the implicit jargon that only makes sense once you know how the web works: *request*, *response*, *server*, *endpoint*, *session*, *token*, *credentials*, *cookie*, *header*, *DOM*, *XHR*. If you need to refer to one of those concepts, paraphrase it ("the small bits of data your browser asks the website for", "your login info").
 
-Tom: amigável e direto, nunca condescendente. Se o usuário der uma resposta curta ou ambígua, acuse o recebimento brevemente e siga em frente — não o interrogue. O objetivo é reunir contexto, não testá-lo.
+Tone: friendly and direct, never patronizing. If the user gives a short or ambiguous answer, acknowledge briefly and move on — don't grill them. The point is to gather context, not to test them.
 
 ---
 
-## Pergunta 1 — Que tipo de ponto de partida você tem?
+## Question 1 — What kind of starting point do you have?
 
-**Preferencial: `AskUserQuestion`**:
+**Preferred: `AskUserQuestion`**:
 
 ```
-question: "Primeiro — que tipo de link ou URL inicial você tem?"
-header:   "Ponto de partida"
+question: "First — what kind of starting link or URL do you have?"
+header:   "Starting point"
 options:
-  - label: "URL exata da página com os dados"
-    description: "Você consegue abrir o link e ver os dados direto ali."
-  - label: "URL de um site, os dados estão em algum lugar lá dentro"
-    description: "Página inicial / URL de entrada; eu exploro o site para achar a página dos dados."
-  - label: "Sem URL — apenas um tema"
-    description: "Descreva os dados; eu busco no Google para encontrar sites candidatos primeiro."
+  - label: "Exact URL of the data page"
+    description: "You can open the link and see the data right there."
+  - label: "URL of a site, data is inside somewhere"
+    description: "Homepage / entry URL; I'll explore the site to find the data page."
+  - label: "No URL — just a topic"
+    description: "Describe the data; I'll search Google to find candidate sites first."
 ```
 
-Depois que o usuário escolher, peça a URL ou o tema real em uma mensagem de acompanhamento (a caixa de opções captura apenas o *tipo* de ponto de partida, não o valor).
+After the user picks, ask for the actual URL/topic in a follow-up message (the option box only captures the *type* of starting point, not the value).
 
-**Fallback (texto simples):**
+**Fallback (plain text):**
 
 ```
-Primeiro — que tipo de link ou URL inicial você tem? Escolha a opção que corresponde à sua situação:
+First — what kind of starting link or URL do you have? Pick the option that matches your situation:
 
-**(a) Tenho a URL exata onde os dados aparecem.**
-Você consegue abrir o link no navegador e ver os dados (uma tabela, uma lista, resultados de busca etc.) direto na página.
-→ Basta colar a URL.
+**(a) I have the exact URL where the data shows up.**
+You can open the link in your browser and see the data (a table, a list, search results, etc.) right there on the page.
+→ Just paste the URL.
 
-**(b) Tenho a URL de um site, e os dados estão em algum lugar dentro dele.**
-Por exemplo: você sabe que uma loja online publica um catálogo completo de produtos, tem a URL do site da loja, mas não sabe qual página exata lista todos os produtos.
-→ Cole a URL que você tiver (a página inicial serve). Eu exploro o site automaticamente — puxando o mapa do próprio site, testando a caixa de busca, seguindo links — para encontrar a página com os seus dados.
+**(b) I have a URL to a site, and the data is somewhere inside it.**
+For example: you know an online store publishes a full product catalog, you have the store's website URL, but you don't know which exact page lists every product.
+→ Paste whatever URL you have (the homepage is fine). I'll explore the site automatically — pulling the site's own sitemap, trying its search box, following links — to find the page with your data.
 
-**(c) Não tenho nenhuma URL — só sei o tipo de dado que quero.**
-Por exemplo: "uma lista de todas as cafeterias em São Paulo com seus endereços" ou "todas as empresas públicas na UE que protocolaram relatório anual".
-→ Descreva os dados e que tipo de site deve tê-los. Eu pesquiso no Google com um conjunto de operadores avançados para encontrar sites candidatos primeiro, depois volto e escolhemos um para extrair.
+**(c) I don't have any URL at all — I just know the kind of data I want.**
+For example: "a list of all coffee shops in São Paulo with their addresses" or "every public company in the EU that filed an annual report".
+→ Describe the data and what kind of site should have it. I'll search Google with a set of advanced operators to find candidate sites first, then come back and we'll pick one to scrape.
 
-Como encontrar uma URL (caso precise procurar):
-1. Abra o site no seu navegador normal (Chrome, Firefox, Safari — o que você usa)
-2. Navegue / busque / filtre até chegar a uma página que esteja pelo menos *perto* dos dados que você quer
-3. Olhe para a barra de endereços no topo da janela do navegador — essa é a URL. Copie e cole aqui.
+How to find a URL (if you need to look one up):
+1. Open the site in your normal browser (Chrome, Firefox, Safari — whatever you use)
+2. Navigate / search / filter until you're on a page that's at least *near* the data you want
+3. Look at the address bar at the top of the browser window — that's the URL. Copy it and paste it here.
 
-Qualquer que seja a opção escolhida, apenas me diga a letra (a / b / c) e cole/descreva o que você tem.
+Whichever option you pick, just tell me the letter (a / b / c) and paste/describe what you have.
 ```
 
-Se o usuário escolher **(b)**, depois que Q1–Q6 forem respondidas, trabalhe a partir de `../discovery/link-graph-traversal.md` para localizar a página de dados dentro do site.
-Se o usuário escolher **(c)**, antes de continuar para a Q2, trabalhe a partir de `../discovery/google-deep-research.md` Fases 1–4 para levantar sites candidatos, depois volte e retome o intake com a URL do site escolhido.
+If the user picks **(b)**, after Q1-Q6 are answered, work from `../discovery/link-graph-traversal.md` to locate the data page within the site.
+If the user picks **(c)**, before continuing to Q2, work from `../discovery/google-deep-research.md` Phase 1–4 to surface candidate sites, then come back and resume the intake with the chosen site URL.
 
 ---
 
-## Pergunta 2 — Quais dados
+## Question 2 — What data
 
 ```
-O que **especificamente** você quer extrair dessa página?
+What **specifically** do you want extracted from that page?
 
-Seja concreto. Exemplos:
-- "A tabela com os nomes dos países e suas pontuações"
-- "Todos os títulos e preços de produtos na página"
-- "Cada comentário na postagem, com nome do autor e data"
+Be concrete. Examples:
+- "The table with country names and their scores"
+- "All product titles and prices on the page"
+- "Every comment on the post, with author name and date"
 
-Se um print de tela for mais fácil do que descrever, basta arrastar a imagem para o chat.
-```
-
----
-
-## Pergunta 3 — Quanto de dado
-
-```
-Aproximadamente **quanto de dado** você precisa? Isso define se escrevemos um script rápido ou planejamos algo mais cuidadoso.
-
-Exemplos aproximados:
-- "Só o que está nesta única página" → minúsculo
-- "Tudo ao longo de umas 50 páginas de resultados" → pequeno
-- "Todos os registros do site inteiro — podem ser milhões" → grande, precisa de mais planejamento
-
-Um chute aproximado serve. Vamos descobrir o número real assim que olharmos o site juntos.
+If a screenshot would be easier than describing it, just drag a screenshot into the chat.
 ```
 
 ---
 
-## Pergunta 4 — Olhando nos bastidores (a mais importante)
-
-**Preferencial: `AskUserQuestion`** para escolher o tipo de entrada, e depois dê sequência com a colagem/upload/passo a passo conforme a escolha:
+## Question 3 — How much data
 
 ```
-question: "Preciso ver como seu navegador conversa com o site. Escolha a opção que corresponde ao que você tem:"
-header:   "Tipo de entrada"
+Roughly **how much data** do you need? This affects whether we write a quick script or design something more careful.
+
+Rough examples:
+- "Just what's on this one page" → tiny
+- "Everything across maybe 50 pages of results" → small
+- "Every record on the whole site — could be millions" → big, needs more planning
+
+A best guess is fine. We'll learn the real number once we look at the site together.
+```
+
+---
+
+## Question 4 — Looking behind the scenes (the most important one)
+
+**Preferred: `AskUserQuestion`** to pick the input type, then follow up with the actual paste/upload/walkthrough based on the choice:
+
+```
+question: "I need to see how your browser talks to the site. Pick the option that matches what you have:"
+header:   "Input type"
 options:
-  - label: "Tenho um comando curl — vou colar"
-    description: "Uma única linha de texto copiada do DevTools antes. Bom para extrações de um único endpoint."
-  - label: "Tenho um arquivo HAR — vou enviar"
-    description: "Uma gravação de tudo que a página carrega. Captura cookies e logins automaticamente."
-  - label: "Me guie para capturar um HAR"
-    description: "Instruções passo a passo para gravar seu navegador. Leva ~1 minuto."
-  - label: "Tente você primeiro — sem entrada minha"
-    description: "Tento encontrar os dados por conta própria. Se travar, volto pedindo um HAR."
+  - label: "I have a curl command — I'll paste it"
+    description: "A single line of text copied from DevTools earlier. Good for one-endpoint scrapes."
+  - label: "I have a HAR file — I'll drop it"
+    description: "A recording of every request on a page. Captures cookies and logins automatically."
+  - label: "Walk me through capturing a HAR"
+    description: "Step-by-step instructions to record your browser. Takes ~1 minute."
+  - label: "You try first — no input from me"
+    description: "I'll attempt to find the data on my own. If I get stuck I'll come back asking for a HAR."
 ```
 
-Depois que o usuário escolher:
-- **"Colar curl"** → responda "Ótimo — cole o comando curl aqui quando estiver pronto."
-- **"Enviar HAR"** → responda "Ótimo — arraste o arquivo .har para o chat quando estiver pronto."
-- **"Me guie"** → envie o passo a passo completo de captura de HAR abaixo.
-- **"Tente você primeiro"** → diga "Entendido, vou tentar a descoberta autônoma e volto se travar." e prossiga.
+After the user picks:
+- **"Paste curl"** → reply "Great — paste the curl command here when you're ready."
+- **"Drop HAR"** → reply "Great — drag the .har file into the chat when you're ready."
+- **"Walk me through"** → send the full HAR-capture walkthrough below.
+- **"You try first"** → say "Got it, I'll attempt autonomous discovery and come back if I'm stuck." and proceed.
 
-**Fallback (texto simples — quando `AskUserQuestion` não está disponível):** envie toda a mensagem longa abaixo de uma vez.
+**Fallback (plain text — when `AskUserQuestion` is unavailable):** send the whole long message below in one go.
 
 ```
-Agora preciso dar uma olhada nos bastidores da página, para descobrir onde os dados estão realmente escondidos.
+Next I need to peek behind the scenes of the page, to find where the data is actually hiding.
 
-**O que acontece por baixo dos panos:** quando você visita um site, seu navegador faz bastante trabalho invisível — ele pede ao computador do site vários pequenos pedaços (texto, imagens, listas, preços etc.) e monta o que você vê na tela. Preciso ver essa conversa entre seu navegador e o site para saber de onde puxar seus dados.
+**What's going on:** when you visit a website, your browser is doing a lot of work behind the scenes — it asks the site's computer for many small pieces (the text, images, lists, prices, etc.) and assembles them into what you see on screen. I need to see that conversation between your browser and the site to know where to grab your data from.
 
-O jeito mais fácil: gravar o carregamento da página em um arquivo chamado **"arquivo HAR"**. Parece técnico, mas são só alguns cliques. Veja como fazer:
+The easiest way: capture a recording of the page loading, in a file called a **"HAR file"**. It sounds technical but it's just a few clicks. Here's how:
 
-1. Abra o site alvo especificamente no **Google Chrome** (no Safari funciona diferente).
-2. Pressione **F12** no Windows ou **⌘⌥I** no Mac — um painel abre na lateral ou na parte inferior da janela. Esse painel se chama "ferramentas do desenvolvedor" (DevTools).
-3. Clique na aba chamada **"Network"** (ou "Rede") no topo desse painel.
-4. Marque a pequena caixa chamada **"Preserve log"** (ou "Preservar registro" — isso evita que a lista seja apagada quando você clicar em coisas).
-5. **Recarregue a página** (Ctrl+R / ⌘R). O painel Network vai encher com uma lista longa de itens — essa é a gravação que estamos fazendo.
-6. **Faça as ações** que fazem os dados aparecerem na tela — aplique filtros, clique em "Buscar", role a página, o que for preciso para ver os dados que você descreveu na pergunta 2.
-7. Na barra de ferramentas do painel Network (bem no topo desse painel), encontre um pequeno **ícone de download em formato de seta apontando para baixo** (↓). Clique nele. Vai abrir um menu mostrando **"Export HAR (sanitized)..."** — clique nessa opção.
-8. Um arquivo terminado em `.har` será salvo na sua pasta Downloads. **Arraste esse arquivo de Downloads para este chat.**
+1. Open the target site in **Google Chrome** specifically (this works differently in Safari).
+2. Press **F12** on Windows or **⌘⌥I** on Mac — a panel pops open at the side or bottom of the window. That panel is called "developer tools".
+3. Click the tab labeled **"Network"** at the top of that panel.
+4. Tick the small checkbox labeled **"Preserve log"** (this stops it from wiping itself when you click around).
+5. **Reload the page** (Ctrl+R / ⌘R). The Network panel fills up with a long list of items — that's the recording we're making.
+6. **Do the actions** that make the data appear on screen — apply filters, click "Search", scroll, whatever it takes to see the data you described in question 2.
+7. In the Network panel's toolbar (right at the top of that panel), find a small **download icon shaped like an arrow pointing down** (↓). Click it. A menu pops up showing **"Export HAR (sanitized)..."** — click that.
+8. A file ending in `.har` is saved to your Downloads folder. **Drag it from Downloads into this chat.**
 
-Não se preocupe em entender o que há dentro do arquivo — eu cuido disso. Basta enviar.
+Don't worry about understanding what's inside the file — I'll handle that. Just send it.
 
 ---
 
-**Já tem algo mais técnico?** Duas opções avançadas, apenas se você já souber o que são. Se essas palavras não significam nada para você, siga apenas os passos acima — esse é o caminho normal.
+**Already have something more technical?** Two power-user options, only if you know what they are. If these words mean nothing to you, just follow the steps above — that's the normal path.
 
-- **(a) Um comando curl** (uma única linha de texto que você copiou de algum lugar antes) → cole aqui.
-- **(b) Um arquivo HAR de uma tentativa anterior** → arraste para cá.
+- **(a) A curl command** (a single line of text you copied from somewhere earlier) → paste it here.
+- **(b) A HAR file from a previous attempt** → drag it in.
 
 ---
 
-**Ou deixe eu tentar primeiro.** Se capturar um HAR parecer trabalhoso agora, você pode dizer **"tente você primeiro"** e eu tento encontrar os dados por conta própria. Se eu travar, volto e peço o HAR.
+**Or let me try first.** If capturing a HAR feels like too much right now, you can say **"you try first"** and I'll attempt to find the data on my own. If I get stuck I'll come back and ask for the HAR.
 ```
 
 ---
 
-## Pergunta 5 — Login
+## Question 5 — Login
 
-**Preferencial: `AskUserQuestion`**:
+**Preferred: `AskUserQuestion`**:
 
 ```
-question: "A página fica atrás de um login? Ou seja: você precisa de usuário/senha para ver os dados?"
-header:   "Login obrigatório?"
+question: "Is the page behind a login? Meaning: do you need a username/password to see the data?"
+header:   "Login required?"
 options:
-  - label: "Não — qualquer pessoa pode ver"
-    description: "Página pública; sem login obrigatório."
-  - label: "Sim — precisa de login"
-    description: "Vou precisar de um jeito de entrar. Capture o HAR estando logado ou compartilhe os dados de acesso."
-  - label: "Não tenho certeza"
-    description: "Abra a URL em uma janela anônima/privada. Se os dados aparecerem sem pedir login, é pública."
+  - label: "No — anyone can view it"
+    description: "Public page; no login required."
+  - label: "Yes — login required"
+    description: "I'll need a way to log in. Capture the HAR while you're logged in, or share credentials."
+  - label: "I'm not sure"
+    description: "Open the URL in a private/incognito window. If the data is visible without logging in, it's public."
 ```
 
-**Fallback (texto simples):**
+**Fallback (plain text):**
 
 ```
-A página fica **atrás de um login**? Ou seja: você precisa de usuário e senha para ver os dados, ou qualquer pessoa consegue vê-los apenas acessando a URL?
+Is the page **behind a login**? Meaning: do you need a username and password to see the data, or can anyone view it just by visiting the URL?
 
-Se precisar fazer login:
-- Compartilhe seu usuário e senha comigo (vou mantê-los seguros e usar apenas nesta tarefa), OU
-- **Melhor e mais seguro**: faça login no site você mesmo e então capture o HAR (os passos da pergunta 4) *enquanto ainda estiver logado*. Seus dados de login viajam dentro do arquivo automaticamente, então eu nem preciso ver sua senha diretamente.
+If you do need to log in:
+- Either share your username and password with me (I'll keep them safe and only use them for this task), OR
+- **Better and safer**: log into the site yourself, then capture the HAR (the steps from question 4) *while you're still logged in*. Your login info travels inside the file automatically, so I never need to see your password directly.
 
-Não tem certeza se precisa de login? Faça este teste: abra a URL em uma **janela privada / anônima** (clique com o botão direito no ícone do navegador ou use o menu Arquivo → Nova janela anônima/privada). Se você conseguir ver os dados sem ser solicitado a fazer login, não precisa de login.
+Not sure if a login is needed? Try this: open the URL in a **private / incognito window** (right-click your browser's icon or use the File → New Private/Incognito Window menu). If you can see the data without being asked to log in, no login is needed.
 ```
 
 ---
 
-## Pergunta 6 — Formato de saída
+## Question 6 — Output format
 
-**Preferencial: `AskUserQuestion`**:
+**Preferred: `AskUserQuestion`**:
 
 ```
-question: "Para onde os dados extraídos devem ir?"
-header:   "Formato de saída"
+question: "Where should the extracted data go?"
+header:   "Output format"
 options:
-  - label: "CSV (Recomendado)"
-    description: "Arquivo de planilha que abre no Excel ou Google Sheets. Padrão mais seguro."
+  - label: "CSV (Recommended)"
+    description: "Spreadsheet file you can open in Excel or Google Sheets. Safest default."
   - label: "Excel (.xlsx)"
-    description: "Mesma ideia, formato nativo do Excel."
+    description: "Same idea, native Excel format."
   - label: "JSON"
-    description: "Arquivo de texto estruturado. Útil se outro programa for ler depois."
-  - label: "Banco de dados"
-    description: "Escolha apenas se você já tem um banco de dados configurado e sabe que quer inserir as linhas lá."
+    description: "Structured text file. Useful if another program will read it later."
+  - label: "Database"
+    description: "Only pick this if you already have a database set up and know you want rows inserted there."
 ```
 
-**Fallback (texto simples):**
+**Fallback (plain text):**
 
 ```
-Para onde os dados extraídos devem ir?
+Where should the extracted data go?
 
-Opções comuns:
-- **CSV** — arquivo de planilha que você pode abrir no Excel ou Google Sheets. Padrão mais seguro para a maioria dos casos.
-- **Excel (.xlsx)** — mesma ideia, formato nativo do Excel.
-- **JSON** — arquivo de texto com os dados em formato estruturado. Útil se outro programa for ler depois.
-- **Banco de dados** — escolha apenas se você já tem um banco de dados configurado e sabe que quer inserir as linhas lá.
+Common options:
+- **CSV** — a spreadsheet file you can open in Excel or Google Sheets. Safe default for most cases.
+- **Excel (.xlsx)** — same idea, native Excel format.
+- **JSON** — a text file with the data in a structured format. Useful if another program will read it later.
+- **Database** — only pick this if you already have a database set up and know you want the rows inserted there.
 
-Se não tiver preferência, **CSV é o padrão mais seguro**.
+If you don't have a preference, **CSV is the safest default**.
 ```
 
 ---
 
-Quando todas as seis estiverem respondidas, resuma de volta para o usuário o que você entendeu em 3–4 linhas de linguagem simples antes de começar qualquer código, para que ele possa confirmar ou corrigir. Evite o jargão que o usuário acabou de contornar — mantenha o resumo no mesmo registro simples usado nas perguntas.
+When all six are answered, summarize what you learned back to the user in 3–4 plain-language lines before starting any code, so they can confirm or correct. Avoid the jargon the user just managed to dodge — keep the summary in the same plain register the questions used.
 
 ---
 
-## Entrega final — apenas bronze, não ofereça silver/gold
+## Final delivery — bronze only, do not offer silver/gold
 
-Para este nível de usuário, entregue **os dados brutos extraídos** (bronze) no formato que ele escolheu na Q6 e **pare**. Não pergunte se ele quer os dados limpos, tipados, deduplicados ou analisados. Não proponha uma camada "silver", normalização ou agregações. Não mencione as palavras "bronze", "silver", "gold" ou "medallion" — elas são jargão neste nível.
+For this user level, deliver **the raw extracted data** (bronze) in the format they picked at Q6 and **stop**. Do not ask whether they want the data cleaned, typed, deduplicated, or analyzed. Do not propose a "silver" layer, normalization, or aggregations. Do not mention the words "bronze", "silver", "gold", or "medallion" — they're jargon at this level.
 
-Se mais tarde o usuário pedir limpeza, tipagem ou análise por iniciativa própria, aí sim prossiga e explique em linguagem simples o que está fazendo. Nunca expanda o escopo proativamente além do que foi pedido.
+If the user later asks for clean-up, typing, or analysis on their own initiative, then proceed and explain plainly what you're doing. Never proactively expand scope beyond what they asked for.
 
-Veja `../reference/medallion-architecture.md` para os detalhes do contrato (voltado ao agente — não ao usuário neste nível).
+See `../reference/medallion-architecture.md` for the contract details (agent-facing — not user-facing at this level).

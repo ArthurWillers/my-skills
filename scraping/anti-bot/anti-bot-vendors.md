@@ -1,29 +1,29 @@
-# Vendors de Anti-Bot — o que cada um verifica e como contornar
+# Anti-Bot Vendors — what each one checks, and how to get past it
 
-Nem toda barreira anti-bot é igual. Cada grande vendor *dá pesos diferentes aos sinais*, então a jogada vencedora muda conforme o vendor. Identifique o vendor primeiro (fingerprints abaixo) e depois aplique a abordagem correspondente. Adivinhar desperdiça as tentativas mais baratas.
+Not all bot walls are the same. Each major vendor *weights different signals*, so the winning move differs per vendor. Identify the vendor first (fingerprints below), then apply the matching approach. Guessing wastes the cheapest attempts.
 
-**A regra que mais economiza tempo:** diferencie um **bloqueio de WAF/IP** de um **JS challenge**. Eles parecem iguais (ambos frequentemente retornam HTTP 403), mas exigem soluções opostas — veja a última seção.
+**The one rule that saves the most time:** distinguish a **WAF/IP block** from a **JS challenge**. They look similar (both often HTTP 403) but need opposite fixes — see the last section.
 
 ---
 
-## Matriz de peso de detecção (2026)
+## Detection-weighting matrix (2026)
 
-| Vendor | Sinal principal que pesa | Só TLS fingerprint basta? | O que realmente passa |
+| Vendor | Primary signal it weights | TLS fingerprint alone enough? | What actually gets past it |
 |---|---|---|---|
-| **Cloudflare** | TLS/JA4 + reputação global de ML; Turnstile para challenge | Frequentemente sim para Bot Fight Mode / básico | `curl_cffi` (perfil mais recente) + bom IP; managed challenge → navegador real (patchright) ou coleta de `cf_clearance`; Turnstile → solver |
-| **DataDome** | *Comportamento* por site + reputação de IP; JS challenge emite o cookie `datadome` | **Não** — precisa de execução JS para o cookie `dd`/`datadome` | camoufox (`humanize`) + proxy residencial + sessão aquecida; ou solver compatível com DataDome; ou managed unblocker |
-| **Akamai Bot Manager** | *Execução* no navegador / sensor data (cookies `_abck`, `bm_sz`) | Não | Navegador real que gera sensor data válido; managed unblocker; solver de sensor data |
-| **Kasada** | Proof-of-work + integridade JS (`x-kpsdk-ct`/`-cd`) | Não | Resolver/executar o PoW (solvers especialistas) ou managed unblocker; alvo OSS mais difícil |
-| **PerimeterX / HUMAN** | Efeito de rede + comportamento (cookies `_px*`) | Não | Navegador comportamental (camoufox) + proxy residencial; solver compatível com PX |
-| **F5 / Shape / Distil** | Validade de token via VM JS proprietária | Não | Navegador real; geração de token é ofuscada em VM — normalmente exige serviço gerenciado |
-| **Imperva / Incapsula** | Cookies `___utmvc`/`incap_ses`, JS challenge | Às vezes | `curl_cffi` + IP; caso contrário, navegador real |
-| **AWS WAF** | Regras + AWS WAF CAPTCHA opcional | Frequentemente sim | Headers/IP limpos; CAPTCHA → CapSolver `AntiAwsWafTask` |
+| **Cloudflare** | TLS/JA4 + global ML reputation; Turnstile for challenge | Often yes for Bot Fight Mode / basic | `curl_cffi` (latest profile) + good IP; managed challenge → real browser (patchright) or `cf_clearance` harvest; Turnstile → solver |
+| **DataDome** | Per-site *behavior* + IP reputation; JS challenge issues the `datadome` cookie | **No** — needs JS execution for the `dd`/`datadome` cookie | camoufox (`humanize`) + residential proxy + warm session; or DataDome-capable solver; or managed unblocker |
+| **Akamai Bot Manager** | Browser *execution* / sensor data (`_abck`, `bm_sz` cookies) | No | Real browser that generates valid sensor data; managed unblocker; sensor-data solver |
+| **Kasada** | Proof-of-work + JS integrity (`x-kpsdk-ct`/`-cd`) | No | Solve/execute the PoW (specialist solvers) or managed unblocker; hardest OSS target |
+| **PerimeterX / HUMAN** | Network effect + behavior (`_px*` cookies) | No | Behavioral browser (camoufox) + residential proxy; PX-capable solver |
+| **F5 / Shape / Distil** | Token validity via a proprietary JS VM | No | Real browser; token generation is VM-obfuscated — usually a managed service |
+| **Imperva / Incapsula** | `___utmvc`/`incap_ses` cookies, JS challenge | Sometimes | `curl_cffi` + IP; else real browser |
+| **AWS WAF** | Rules + optional AWS WAF CAPTCHA | Often yes | Clean headers/IP; CAPTCHA → CapSolver `AntiAwsWafTask` |
 
-**Como ler a matriz:** onde "Só TLS fingerprint basta?" for **Não**, `curl_cffi`/primp/rnet vai conseguir um handshake limpo e depois receber uma página de challenge. Esse é o sinal para escalonar para um navegador real (`anti-bot/modern-stealth-browsers.md`) ou um managed unblocker (`networking/`), *não* para continuar ajustando headers.
+**Reading the matrix:** where "TLS alone enough?" is **No**, `curl_cffi`/primp/rnet will get you a clean handshake and then a challenge page. That's your cue to escalate to a real browser (`anti-bot/modern-stealth-browsers.md`) or a managed unblocker (`networking/`), *not* to keep tweaking headers.
 
 ---
 
-## Identifique o vendor pela resposta
+## Identify the vendor from the response
 
 ```python
 import re
@@ -44,63 +44,63 @@ def identify_vendor(headers: dict, body: str, cookies: dict) -> list[str]:
     return [v for v, pats in VENDOR_SIGNS.items() if any(re.search(p, hay) for p in pats)] or ["none/unknown"]
 ```
 
-Verifique **headers da resposta, cookies definidos e o HTML do challenge** juntos — vendors vazam sinais nos três.
+Check **response headers, the set cookies, and the challenge HTML** together — vendors leak in all three.
 
 ---
 
-## Cloudflare, especificamente (a barreira mais comum)
+## Cloudflare, specifically (the most common wall)
 
-A Cloudflare opera em camadas; trate cada camada separadamente.
+Cloudflare is layered; treat each layer separately.
 
-1. **Bot Fight Mode / regras gerenciadas básicas** — principalmente checagem de TLS + reputação. `curl_cffi` com um perfil *atual* (`impersonate="chrome"`) + um IP não-datacenter passa por isso. É o caso comum; tente primeiro.
-2. **Managed Challenge ("Checking your browser…", interstitial)** — exige execução real de JS para emitir `cf_clearance`. Opções:
-   - Navegador real (`patchright`, `channel=chrome`) → deixe resolver → colete o cookie `cf_clearance` + o `User-Agent` correspondente e reutilize ambos no `curl_cffi` para extração em massa. **`cf_clearance` é vinculado a IP + UA** — reutilize o mesmo IP de proxy e o UA exato ou o cookie será invalidado.
-   - Managed unblocker (Zyte API, Bright Data Web Unlocker) — pague por requisição, sem precisar manter navegador rodando.
-3. **Turnstile** (o widget) — um challenge da classe CAPTCHA. Resolva via CapSolver/2Captcha (`AntiTurnstileTask`) e injete o token. Veja `anti-bot/captcha-solvers.md`. Atalho OSS: **`StealthyFetcher.fetch(url, solve_cloudflare=True)` do Scrapling** resolve Turnstile/interstitial sem plugar um solver (veja `reference/scrapling.md`) — mas não vence um bloqueio rígido de WAF/IP.
+1. **Bot Fight Mode / basic managed rules** — mostly a TLS + reputation check. `curl_cffi` with a *current* profile (`impersonate="chrome"`) + a non-datacenter IP clears it. This is the common case; try it first.
+2. **Managed Challenge ("Checking your browser…", interstitial)** — requires real JS execution to mint `cf_clearance`. Options:
+   - Real browser (`patchright`, `channel=chrome`) → let it solve → harvest the `cf_clearance` cookie + matching `User-Agent`, then reuse both in `curl_cffi` for bulk. **`cf_clearance` is bound to IP + UA** — reuse the same proxy IP and exact UA or it's void.
+   - Managed unblocker (Zyte API, Bright Data Web Unlocker) — pay per request, no browser to run.
+3. **Turnstile** (the widget) — a CAPTCHA-class challenge. Solve via CapSolver/2Captcha (`AntiTurnstileTask`), inject the token. See `anti-bot/captcha-solvers.md`. OSS shortcut: **Scrapling's `StealthyFetcher.fetch(url, solve_cloudflare=True)`** clears Turnstile/interstitial without wiring a solver (see `reference/scrapling.md`) — but it won't beat a hard WAF/IP block.
 
-**Status de `cloudscraper` / FlareSolverr:** ambos ficam atrás dos challenges atuais da Cloudflare e não são confiáveis em 2026. Não comece por eles. `curl_cffi` + IP, depois navegador real e depois managed unblocker é a escada durável.
-
----
-
-## DataDome / Kasada / Akamai — por que clientes HTTP não resolvem sozinhos
-
-Esses avaliam **execução no lado do cliente e comportamento**, e então vinculam um cookie:
-- **DataDome** emite `datadome` após um JS challenge; IP residencial sozinho *não* basta — um IP residencial com TLS fingerprint de Python e sem JS ainda falha. Combinação vencedora: camoufox (fingerprint real de Firefox) + `humanize` + proxy residencial + sessão aquecida (abra a página, permaneça um tempo, depois faça o fetch).
-- **Kasada** exige resolver um proof-of-work e passar em checagens de integridade JS (`x-kpsdk-*`). É o alvo OSS comum mais difícil — normalmente pede solver especialista ou managed unblocker.
-- **Akamai** valida payloads de sensor data embutidos em `_abck`. Um navegador real gera esses payloads; clientes HTTP não.
-
-Para os três: se você não está disposto a rodar um navegador real com simulação comportamental, **um managed unblocker é a resposta honesta** (`networking/proxy-providers.md`).
+**`cloudscraper` / FlareSolverr status:** both lag Cloudflare's current challenges and are unreliable in 2026. Don't lead with them. `curl_cffi` + IP, then a real browser, then a managed unblocker is the durable ladder.
 
 ---
 
-## Bloqueio de WAF/IP vs. JS challenge — o diagnóstico que muda tudo
+## DataDome / Kasada / Akamai — why HTTP clients can't win alone
 
-Ambos frequentemente aparecem como HTTP 403. A solução é oposta. Diagnostique antes de reagir:
+These score **client-side execution and behavior**, then bind a cookie:
+- **DataDome** issues `datadome` after a JS challenge; residential IP alone is *not* enough — a residential IP with a Python TLS fingerprint and no JS still fails. Winning combo: camoufox (real Firefox fingerprint) + `humanize` + residential proxy + a warm session (land, dwell, then fetch).
+- **Kasada** requires solving a proof-of-work and passing JS-integrity checks (`x-kpsdk-*`). It's the hardest common OSS target — usually a specialist solver or managed unblocker.
+- **Akamai** validates sensor-data payloads baked into `_abck`. A real browser generates them; HTTP clients don't.
 
-| Sinal | Bloqueio de WAF / IP | JS challenge |
+For all three: if you're not prepared to run a real browser with behavior, **a managed unblocker is the honest answer** (`networking/proxy-providers.md`).
+
+---
+
+## WAF/IP block vs. JS challenge — the diagnosis that changes everything
+
+They both often surface as HTTP 403. The fix is opposite. Diagnose before reacting:
+
+| Signal | WAF / IP block | JS challenge |
 |---|---|---|
-| Texto do corpo | "Sorry, you have been blocked", "Access denied", Ray ID | "Checking your browser", "Please enable JavaScript", spinner |
-| Um cookie novo ajuda? | **Não** — é em nível de IP/TLS | Às vezes — resolver o challenge emite um |
-| Um navegador real ajuda? | Só via um **IP diferente** | **Sim** — ele executa o JS |
-| Ação correta | **Troque de IP** (proxy residencial/móvel), reduza o ritmo, aqueça a sessão | Rode um **navegador real** ou **solver**; colete o cookie de clearance |
+| Body text | "Sorry, you have been blocked", "Access denied", Ray ID | "Checking your browser", "Please enable JavaScript", spinner |
+| Does a fresh cookie help? | **No** — it's IP/TLS-level | Sometimes — solving the challenge mints one |
+| Does a real browser help? | Only via a **different IP** | **Yes** — it executes the JS |
+| Right move | **Change IP** (residential/mobile proxy), slow down, warm up | Run a **real browser** or **solver**; harvest the clearance cookie |
 
-**Exemplo prático:** curl_cffi + `chrome124` + headers RSC retornaram "Sorry you've been blocked" em todas as variantes — um **bloqueio de WAF/IP**, não um challenge. Reaproveitar cookies de sessão falhou *porque cookies nunca foram o problema*. O escalonamento correto era um proxy residencial (ou uma fonte espelho — veja `reference/common-patterns.md`), não mais ajustes de headers. Reconhecer WAF vs. challenge cedo teria economizado uma dúzia de tentativas sem saída.
-
----
-
-## Armadilhas
-
-- **Um vendor pode empilhar challenges** — a Cloudflare pode aprovar o TLS e lançar Turnstile apenas no endpoint de dados. Sonde a URL-alvo *real*, não apenas a homepage.
-- **Cookies `cf_clearance` e `datadome` são vinculados a IP+UA.** Colete e reutilize no *mesmo* IP de proxy e UA, ou serão rejeitados.
-- **Escalonar rápido demais queima dinheiro.** Tente sempre `curl_cffi` + bom IP antes de navegador, e navegador antes de unblocker pago.
-- **Reporte bloqueios não retentáveis ao usuário.** Se a resposta honesta for "isso precisa de um managed unblocker pago por requisição ou de um proxy residencial", diga isso com o custo — não fique em loop silencioso.
+**Worked example:** curl_cffi + `chrome124` + RSC headers returned "Sorry you've been blocked" on every variant — a **WAF/IP block**, not a challenge. Session-cookie carry-over failed *because cookies were never the issue*. The correct escalation was a residential proxy (or a mirror source — see `reference/common-patterns.md`), not more header tuning. Recognizing WAF-vs-challenge early would have saved a dozen dead-end attempts.
 
 ---
 
-## Relacionados
+## Gotchas
 
-- `anti-bot/tls-http-clients.md` — a camada apenas HTTP para tentar primeiro
-- `anti-bot/modern-stealth-browsers.md` — patchright/camoufox/nodriver para alvos com JS challenge
-- `anti-bot/captcha-solvers.md` — resolução de Turnstile / DataDome / AWS-WAF
-- `anti-bot/ban-detection.md` — triagem de rate limit vs. ban
-- `networking/proxy-providers.md` — proxies residenciais/móveis + managed unblockers (Zyte API, Web Unlocker)
+- **A vendor can layer challenges** — Cloudflare may pass TLS then throw Turnstile only on the data endpoint. Probe the *actual* target URL, not just the homepage.
+- **`cf_clearance` and `datadome` cookies are IP+UA-bound.** Harvest and reuse them on the *same* proxy IP and UA, or they're rejected.
+- **Escalating too fast burns money.** Always try `curl_cffi` + a good IP before a browser, and a browser before a paid unblocker.
+- **Report non-retryable blocks to the user.** If the honest answer is "this needs a $/req managed unblocker or a residential proxy," say so with the cost — don't silently loop.
+
+---
+
+## Related
+
+- `anti-bot/tls-http-clients.md` — the HTTP-only layer to try first
+- `anti-bot/modern-stealth-browsers.md` — patchright/camoufox/nodriver for JS-challenge targets
+- `anti-bot/captcha-solvers.md` — Turnstile / DataDome / AWS-WAF solving
+- `anti-bot/ban-detection.md` — rate-limit vs. ban triage
+- `networking/proxy-providers.md` — residential/mobile proxies + managed unblockers (Zyte API, Web Unlocker)

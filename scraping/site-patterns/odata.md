@@ -1,18 +1,18 @@
-# APIs OData (v2 / v3 / v4)
+# OData APIs (v2 / v3 / v4)
 
-OData é um protocolo padronizado de consultas REST muito usado por institutos de estatística e portais governamentais (ex.: Statistics Netherlands / CBS, muitos portais baseados em Microsoft e SAP). Quando você o identifica, obtém dados tipados, paginados e filtráveis quase sem engenharia reversa — a gramática de consulta segue uma especificação.
+OData is a standardized REST-query protocol used heavily by statistics offices and government portals (e.g. Statistics Netherlands / CBS, many Microsoft-backed and SAP-backed portals). When you spot it, you get typed, paginated, filterable data with almost no reverse-engineering — the query grammar is a spec.
 
-## Quando você vê isso
+## When you see this
 
-- Endpoints que expõem `$metadata` e query params começando com `$`: `$filter`, `$select`, `$top`, `$skip`, `$orderby`, `$format`, `$expand`, `$count`.
-- Envelope de resposta `{"value": [...], "@odata.nextLink": "..."}` (v4) ou `{"d": {"results": [...], "__next": "..."}}` (v2/v3).
-- Um documento de serviço na raiz listando entity sets; o CBS usa `odata.cbs.nl/ODataApi/odata/<table>/...`.
+- Endpoints exposing `$metadata`, and query params starting with `$`: `$filter`, `$select`, `$top`, `$skip`, `$orderby`, `$format`, `$expand`, `$count`.
+- Response envelope `{"value": [...], "@odata.nextLink": "..."}` (v4) or `{"d": {"results": [...], "__next": "..."}}` (v2/v3).
+- A service document at the root listing entity sets; CBS uses `odata.cbs.nl/ODataApi/odata/<table>/...`.
 
 ---
 
-## Como funciona
+## How it works
 
-A raiz do serviço lista os **entity sets** (tabelas). Cada um pode ser consultado com uma gramática uniforme. O `$metadata` (XML) descreve o schema — leia-o uma vez para conhecer os nomes e tipos das colunas.
+The service root lists **entity sets** (tables). Each is queryable with a uniform grammar. `$metadata` (XML) describes the schema — read it once to learn column names and types.
 
 ```
 GET  <root>/                          → service doc: list of entity sets
@@ -20,7 +20,7 @@ GET  <root>/$metadata                 → schema (XML: EntityType, Property, typ
 GET  <root>/<EntitySet>?$top=1        → one row (inspect shape)
 ```
 
-## Padrão — extração paginada seguindo o nextLink
+## Pattern — paginated pull with follow-the-nextLink
 
 ```python
 import httpx
@@ -46,7 +46,7 @@ def odata_all(root: str, entity_set: str, *, select: str | None = None,
     return rows
 ```
 
-## Blocos de construção de consulta
+## Query building blocks
 
 ```
 $filter=Year eq 2024 and RegionType eq 'Country'      # comparison + boolean
@@ -58,7 +58,7 @@ $count=true                                             # ask for total count (v
 $expand=Dimensions                                     # inline related entities
 ```
 
-**Particularidades do CBS (Statistics Netherlands):** um dataset é dividido em uma **tabela de dados tipada** mais **tabelas de códigos de metadados** (ex.: `RegioS`, `Perioden`). Baixe as tabelas de códigos também e faça o join — a tabela de dados armazena códigos, não rótulos.
+**CBS (Statistics Netherlands) specifics:** a dataset is split into a **typed data table** plus **metadata code tables** (e.g. `RegioS`, `Perioden`). Pull the code tables too and join — the data table stores codes, not labels.
 
 ```python
 root = "https://odata.cbs.nl/ODataApi/odata/<table_id>"
@@ -70,20 +70,20 @@ periods  = {p["Key"]: p["Title"] for p in odata_all(root, "Perioden")}
 
 ---
 
-## Pegadinhas
+## Gotchas
 
-- **A versão muda o envelope**: v4 → `value` + `@odata.nextLink` + `@odata.count`; v2/v3 → `d.results` + `d.__next`. Trate ambos.
-- **`$format=json`** — alguns serviços v2 retornam XML (Atom) por padrão. Peça JSON sempre.
-- **Literais de string no `$filter` usam aspas simples**, e a sintaxe de datetime/enum varia por versão — verifique o `$metadata` para os tipos exatos.
-- **Pagination controlada pelo servidor prevalece**: se a resposta trouxer um next link, siga-o e ignore seu próprio cálculo de `$skip` (o servidor pode limitar o tamanho da página abaixo do seu `$top`).
-- **Códigos vs rótulos**: OData estatístico quase sempre armazena *códigos* de dimensão; busque as tabelas de códigos de metadados e faça o join, senão seu bronze fica ilegível.
-- **Regra do bronze**: persista as linhas brutas (com códigos e tudo) exatamente como retornadas. Faça o join código→rótulo na camada silver, não durante a coleta.
+- **Version differs in the envelope**: v4 → `value` + `@odata.nextLink` + `@odata.count`; v2/v3 → `d.results` + `d.__next`. Handle both.
+- **`$format=json`** — some v2 services default to XML (Atom). Always request JSON.
+- **`$filter` string literals use single quotes**, and datetime/enum syntax varies by version — check `$metadata` for exact types.
+- **Server-driven paging wins**: if the response has a next link, follow it and ignore your own `$skip` math (the server may cap page size below your `$top`).
+- **Codes vs labels**: statistics OData almost always stores dimension *codes*; fetch the metadata code tables and join, or your bronze is unreadable.
+- **Bronze rule**: persist raw rows (codes and all) as returned. Do the code→label join in silver, not during the pull.
 
 ---
 
-## Relacionados
+## Related
 
-- `site-patterns/sdmx-jsonstat.md` — a outra grande família de formatos de institutos de estatística (SDMX-JSON / JSON-stat)
-- `site-patterns/pxweb.md` — PX-Web, comum em institutos de estatística nórdicos
-- `site-patterns/ckan-dkan.md` — APIs de catálogos de dados abertos
-- `reference/medallion-architecture.md` — por que o join código→rótulo pertence à camada silver
+- `site-patterns/sdmx-jsonstat.md` — the other big statistics-office format family (SDMX-JSON / JSON-stat)
+- `site-patterns/pxweb.md` — PX-Web, common at Nordic statistics offices
+- `site-patterns/ckan-dkan.md` — open-data catalog APIs
+- `reference/medallion-architecture.md` — why the code→label join belongs in silver

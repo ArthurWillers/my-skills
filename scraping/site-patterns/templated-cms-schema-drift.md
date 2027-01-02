@@ -1,34 +1,34 @@
-# CMS baseado em template — schema drift entre implantações
+# Templated CMS — schema drift across deployments
 
-Um padrão que pega todo mundo na primeira vez: um fornecedor vende um produto de CMS / portal para muitos clientes. Cada cliente implanta o mesmo template, mas **nomes de campos, cabeçalhos de coluna e chaves JSON sofrem drift entre instalações**. O mapeamento que você escreveu para o cliente A vai perder silenciosamente dados do cliente B.
+A pattern that bites everyone the first time: a vendor sells a CMS / portal product to many customers. Each customer deploys the same template, but **field names, column headers, and JSON keys drift between installations**. Mapping you wrote for customer A will silently miss data from customer B.
 
-## Quando você vê isso
+## When you see this
 
-- Múltiplos sites usam o que é obviamente o mesmo template (mesmo layout, mesmos controles de UI, mesmos bundles JS)
-- Marca do fornecedor presente (rodapé "Powered by X", namespace JS, padrões de URL)
-- Você fica tentado a escrever um único mapeamento de schema hardcoded ("a coluna de data sempre se chama 'Created At'")
+- Multiple sites use what is obviously the same template (same layout, same UI controls, same JS bundles)
+- Vendor branding present (footer "Powered by X", JS namespace, URL patterns)
+- You're tempted to write a single hardcoded schema mapping ("the date column is always called 'Created At'")
 
-Infratores comuns:
-- Instalações WordPress com o mesmo plugin (nomes de campos personalizados variam)
-- Orgs Salesforce compartilhando um pacote gerenciado (traduções de rótulos variam)
-- Instâncias ServiceNow em diferentes empresas
-- Catálogos de produtos implantados em várias lojas
-- Plataformas bancárias (Temenos, Finastra) implantadas em vários bancos
+Common offenders:
+- WordPress installs with the same plugin (custom field names vary)
+- Salesforce orgs sharing a managed package (label translations vary)
+- ServiceNow instances across enterprises
+- Product catalogs deployed across many stores
+- Banking platforms (Temenos, Finastra) deployed across many banks
 
-## Como dá errado
+## How it goes wrong
 
-Em um exemplo ilustrativo de catálogo, a implantação A rotula um campo como `"Created At"`. A implantação B usa `"Created at"` (`a` minúsculo), `"Creation Date"` ou omite o campo. Fixar um único rótulo no código torna o mapeamento frágil.
+In an illustrative catalog example, deployment A labels a field `"Created At"`. Deployment B uses `"Created at"` (lowercase `a`), `"Creation Date"`, or omits it. Hardcoding one label makes the mapping brittle.
 
-Seu código:
+Your code:
 ```python
 created_at = payload["Created At"]  # KeyError on deployment B
 ```
 
-…produz silenciosamente valores nulos para uma porcentagem desconhecida de registros, e você só descobre semanas depois quando alguém pergunta por que um dashboard está errado.
+…silently produces null values for an unknown percentage of records, and you discover it weeks later when someone asks why a dashboard is wrong.
 
-## Mitigação — nunca assuma, sempre valide
+## Mitigation — never assume, always validate
 
-**Regra 1:** Ao configurar uma nova implantação, valide contra dados reais antes de mapear:
+**Rule 1:** When configuring a new deployment, validate against real data before mapping:
 
 ```sql
 -- Check what keys actually appear in raw payloads
@@ -39,9 +39,9 @@ WHERE source = :deployment_name
 GROUP BY k ORDER BY non_empty DESC;
 ```
 
-Essa única consulta, executada em ~50 registros, mostra qual chave realmente guarda os dados.
+This single query, run against ~50 records, tells you which key actually holds the data.
 
-**Regra 2:** Armazene o mapeamento por implantação em configuração, não em código:
+**Rule 2:** Store the per-deployment mapping in config, not in code:
 
 ```python
 # config.py — one entry per deployment
@@ -53,9 +53,9 @@ FIELD_MAPPING_PER_DEPLOYMENT: dict[str, dict[str, list[str]]] = {
 }
 ```
 
-Assim o crawler permanece genérico e a configuração é o único lugar que muda por implantação.
+Then the crawler is generic and the config is the only place that changes per deployment.
 
-**Regra 3:** Normalize no parser, não no consumidor. Se a implantação D usa `Date` mas o nome canônico é `Created At`, renomeie no momento da extração:
+**Rule 3:** Normalize in the parser, not in the consumer. If deployment D uses `Date` but the canonical name is `Created At`, rename at extraction time:
 
 ```python
 def _normalize_created_at(payload: dict, deployment_key: str) -> dict:
@@ -67,11 +67,11 @@ def _normalize_created_at(payload: dict, deployment_key: str) -> dict:
     return payload
 ```
 
-O código downstream só conhece `Created At`. Adicionar uma implantação com `Creation Timestamp` vira uma edição de uma linha na configuração.
+Downstream code only knows about `Created At`. Adding a deployment with `Creation Timestamp` is a one-line config edit.
 
-## Quando o campo está genuinamente ausente
+## When the field is genuinely absent
 
-Às vezes uma implantação legitimamente não expõe o campo. Deixe isso explícito:
+Sometimes a deployment legitimately doesn't expose the field. Make that explicit:
 
 ```python
 FIELD_MAPPING_PER_DEPLOYMENT = {
@@ -80,15 +80,15 @@ FIELD_MAPPING_PER_DEPLOYMENT = {
 }
 ```
 
-Assim os dashboards conseguem distinguir "0% porque o campo não é exposto" de "0% porque nosso mapeamento está errado" — uma diferença crítica na depuração.
+Then dashboards can distinguish "0% because the field isn't exposed" from "0% because our mapping is wrong" — a critical difference for debugging.
 
-## Sensibilidade a maiúsculas/minúsculas é o bug mais comum
+## Case-sensitivity is the most common bug
 
-Entre todos os tipos de drift, a capitalização ASCII é de longe a mais comum: `Order Date` vs `Order date`, `Total Cost` vs `Total cost`, `Item Number` vs `Item number`. Muitas conversões de DOM para texto removem exatamente um espaço ou mudam exatamente uma letra.
+Among all drifts, ASCII case is by far the most common: `Order Date` vs `Order date`, `Total Cost` vs `Total cost`, `Item Number` vs `Item number`. Many DOM-to-text conversions strip exactly one space or change exactly one letter.
 
-Ao depurar um problema do tipo "este campo está vazio apenas nesta implantação", **sempre** imprima a chave exata incluindo maiúsculas/minúsculas antes de assumir que é um problema de qualidade dos dados.
+When debugging a "this field is empty for this one deployment" issue, **always** print the exact key including case before assuming it's a data quality issue.
 
-## Consulta de descoberta de campos (execute para qualquer nova implantação)
+## Field discovery query (run for any new deployment)
 
 ```sql
 -- All payload keys observed in this deployment, sorted by occurrence
@@ -98,9 +98,9 @@ WHERE source = :deployment
 GROUP BY k ORDER BY n DESC LIMIT 50;
 ```
 
-Execute isso imediatamente após o primeiro lote chegar. Essa lista é a sua fonte da verdade — não confie na intuição vinda de outra implantação.
+Run this immediately after the first batch lands. The list is your ground truth — don't trust intuition from another deployment.
 
-## Relacionados
+## Related
 
-- `../discovery/devtools-workflow.md` — como inspecionar uma nova implantação de forma limpa
-- `../parsing/document-extraction.md` — estratégias para extrair dados de templates com drift
+- `../discovery/devtools-workflow.md` — how to inspect a new deployment cleanly
+- `../parsing/document-extraction.md` — strategies for extracting data from drifting templates

@@ -1,28 +1,28 @@
-# Anti-patterns — o que NÃO fazer
+# Anti-patterns — what NOT to do
 
-Uma coletânea de erros que se repetem em trabalhos de scraping, pareados com o que fazer no lugar. Passe o olho nisso antes de declarar um scraper pronto.
+A grab-bag of mistakes that recur in scraping work, paired with what to do instead. Skim this before declaring a scraper done.
 
-Cada entrada segue o mesmo formato: **Ruim** → **Bom** → uma linha de **Por quê**.
-
----
-
-## Pular o intake
-
-```
-Usuário: "faça scraping da listagem de produtos daquela loja"
-Você:    *começa imediatamente a escrever código*
-```
-
-```
-Usuário: "faça scraping da listagem de produtos daquela loja"
-Você:    *executa primeiro o intake de nível de experiência e depois o fluxo de abordagem correspondente*
-```
-
-**Por quê:** 90% do trabalho de scraping pelo caminho errado vem de deixar passar uma restrição que o intake teria revelado — volume, autenticação, formato de saída, recorrente vs pontual. Dois minutos de perguntas economizam horas de retrabalho. Veja `../approach/`.
+Each entry follows the same shape: **Bad** → **Good** → one-line **Why**.
 
 ---
 
-## Abrir um navegador quando HTTP funciona
+## Skipping the intake
+
+```
+User: "scrape that store's product listings"
+You:  *immediately starts writing code*
+```
+
+```
+User: "scrape that store's product listings"
+You:  *runs the experience-level intake first, then the matching approach flow*
+```
+
+**Why:** 90% of "wrong-path" scraping work comes from missing a constraint that intake would have surfaced — volume, auth, output format, recurring vs one-shot. Two minutes of questions saves hours of rework. See `../approach/`.
+
+---
+
+## Opening a browser when HTTP works
 
 ```python
 # BAD: launching Playwright when the page is server-rendered HTML
@@ -42,11 +42,11 @@ if r.status_code == 200 and "<table" in r.text:
 # only now consider the browser
 ```
 
-**Por quê:** navegadores são ~100x mais lentos, consomem ~10x mais RAM, são mais fáceis de detectar e mais difíceis de paralelizar. Teste sempre o caminho mais barato primeiro. Veja a escada de extração em `SKILL.md`.
+**Why:** browsers are ~100x slower, ~10x more RAM, easier to detect, and harder to parallelize. Always test the cheaper path first. See the extraction ladder in `SKILL.md`.
 
 ---
 
-## Usar `requests` puro em sites com proteção TLS
+## Using plain `requests` on TLS-protected sites
 
 ```python
 # BAD: requests.get() — Python's TLS fingerprint is on every WAF blocklist
@@ -61,11 +61,11 @@ from curl_cffi import requests as cffi_requests
 r = cffi_requests.get("https://protected-site.example", impersonate="chrome", timeout=30)
 ```
 
-**Por quê:** stacks anti-bot modernas (Cloudflare, Akamai, PerimeterX, Datadome) fazem fingerprint do handshake TLS. `requests` puro é identificado como Python antes mesmo de qualquer requisição HTTP ser enviada. Veja `../anti-bot/browser-impersonation.md`.
+**Why:** modern anti-bot stacks (Cloudflare, Akamai, PerimeterX, Datadome) fingerprint the TLS handshake. Plain `requests` is identifiable as Python before any HTTP request is sent. See `../anti-bot/browser-impersonation.md`.
 
 ---
 
-## Buscar páginas de detalhe sem o `Referer` correto
+## Fetching detail pages without the right `Referer`
 
 ```python
 # BAD: cold-fetching detail by ID, no Referer
@@ -78,11 +78,11 @@ session.get(f"{DETAIL_BASE}?Id=12345")
 session.get(f"{DETAIL_BASE}?Id=12345", headers={"Referer": RESULTS_URL})
 ```
 
-**Por quê:** muitas aplicações corporativas (ASP.NET WebForms, Java/Struts, alguns CMSes em PHP) recusam uma requisição de detalhe cujo `Referer` não bate com a página de listagem. O sintoma é HTTP 200 com um template de erro — fácil de passar despercebido. Veja `../site-patterns/aspnet-webforms.md`.
+**Why:** many enterprise apps (ASP.NET WebForms, Java/Struts, some PHP CMSes) refuse a detail request whose `Referer` doesn't match the listing page. Symptom is HTTP 200 with an error template — easy to miss. See `../site-patterns/aspnet-webforms.md`.
 
 ---
 
-## Confiar em `length: -1` no DataTables (ou qualquer parâmetro "me dê tudo")
+## Trusting `length: -1` on DataTables (or any "give me everything" param)
 
 ```python
 # BAD: hoping for the full dataset in one POST
@@ -97,11 +97,11 @@ for start in range(0, total, page_size):
     ...
 ```
 
-**Por quê:** limites de servidor não documentados estão por toda parte. Pedir "tudo" retorna silenciosamente "quantos o servidor quiser". Sempre pagine. Veja `../site-patterns/datatables-server-side.md`.
+**Why:** undocumented server caps are everywhere. Asking for "all" silently returns "as many as we feel like". Always paginate. See `../site-patterns/datatables-server-side.md`.
 
 ---
 
-## Fixar persisted-query IDs hardcoded
+## Pinning hardcoded persisted-query IDs
 
 ```python
 # BAD: hardcoded doc_id from a HAR captured last month
@@ -118,11 +118,11 @@ def get_doc_id_for(op_name: str) -> str:
     return m.group(1)
 ```
 
-**Por quê:** servidores com persisted queries estritas amarram os IDs de query a um build específico de frontend. Deploys invalidam esses IDs. Fixar hardcoded = quebra silenciosa garantida. Veja `../site-patterns/graphql.md`.
+**Why:** strict-persisted-query servers tie query IDs to a specific frontend build. Deploys invalidate them. Pinning = guaranteed silent breakage. See `../site-patterns/graphql.md`.
 
 ---
 
-## Fazer scraping direto no `google.com` com `requests` ou `httpx`
+## Scraping `google.com` directly with `requests` or `httpx`
 
 ```python
 # BAD: 10 queries in, you're banned
@@ -135,11 +135,11 @@ for q in queries:
 # For high-volume research see ../discovery/google-deep-research.md
 ```
 
-**Por quê:** o Google faz fingerprint agressivamente. Scraping direto leva ban em poucas dezenas de consultas do mesmo IP e dispara desafios de CAPTCHA que não se resolvem sozinhos. Use sempre um intermediário.
+**Why:** Google fingerprints aggressively. Direct scraping gets banned within tens of queries from the same IP and triggers CAPTCHA challenges that don't auto-resolve. Always use an intermediary.
 
 ---
 
-## Transformar bronze silenciosamente em saída "limpa"
+## Silently transforming bronze into "cleaned" output
 
 ```python
 # BAD: user asked for CSV; you delivered typed columns, parsed dates, dropped "empty" rows
@@ -154,11 +154,11 @@ write_bronze(records, "listings.csv")
 # Then, only if the user asks: silver = typed, deduped, validated
 ```
 
-**Por quê:** transformações silenciosas = perda silenciosa de dados. Bronze é o contrato; silver é opt-in (e condicionado ao nível de experiência do usuário). Veja `medallion-architecture.md`.
+**Why:** silent transforms = silent data loss. Bronze is the contract; silver is opt-in (and gated by the user's experience level). See `medallion-architecture.md`.
 
 ---
 
-## Confiar que `HTTP 200` significa "funcionou"
+## Trusting `HTTP 200` to mean "it worked"
 
 ```python
 # BAD: status check only
@@ -179,11 +179,11 @@ def _is_error_page(html: str) -> bool:
     return title in ("error", "page not found") or "aspxerrorpath" in html.lower()
 ```
 
-**Por quê:** muitas aplicações corporativas retornam 200 + uma página genérica de erro quando sessões expiram, tokens CSRF falham ou o recurso solicitado sumiu. Parece certo para uma checagem de status code; fica obviamente vazio quando você olha de verdade. Veja `../anti-bot/error-decoders.md`.
+**Why:** many enterprise apps return 200 + a generic error page when sessions expire, CSRF tokens fail, or the requested resource is gone. Looks fine to a status-code check; obviously empty when you actually look. See `../anti-bot/error-decoders.md`.
 
 ---
 
-## Colocar control IDs hardcoded de um único deploy
+## Hardcoding control IDs from one deployment
 
 ```python
 # BAD: works on this deployment, breaks on every other site using the same template
@@ -197,11 +197,11 @@ from_field = soup.find("input", id=label["for"])["name"]
 data = {from_field: "01/01/2024"}
 ```
 
-**Por quê:** mesmo template, numeração `ctlNN` diferente em cada deploy. Veja `../site-patterns/aspnet-webforms.md` e `../site-patterns/templated-cms-schema-drift.md`.
+**Why:** same template, different `ctlNN` numbering per deployment. See `../site-patterns/aspnet-webforms.md` and `../site-patterns/templated-cms-schema-drift.md`.
 
 ---
 
-## Capturar um registro sem verificar os demais
+## Capturing one record without checking the others
 
 ```python
 # BAD: parsed one detail page correctly, declared the parser done
@@ -219,11 +219,11 @@ for rec in sample:
     assert all_required_fields(detail), f"missing field in {rec['id']}"
 ```
 
-**Por quê:** a mesma fonte frequentemente emite formatos ligeiramente diferentes entre categorias. Validar apenas um registro esconde o problema de schema drift. Veja `../site-patterns/templated-cms-schema-drift.md`.
+**Why:** the same source frequently emits slightly different shapes across categories. One-record validation hides the schema-drift problem. See `../site-patterns/templated-cms-schema-drift.md`.
 
 ---
 
-## Persistir IDs internos entre execuções
+## Persisting internal IDs across runs
 
 ```python
 # BAD: scraping IDs once, replaying them next week
@@ -239,11 +239,11 @@ for id_ in ids:
     fetch_detail(id_)
 ```
 
-**Por quê:** muitas aplicações geram IDs internos com escopo de sessão (`?Id=12345`) que não sobrevivem entre sessões. Buscar a frio um ID em cache retorna uma página de erro. Veja `../site-patterns/aspnet-webforms.md`.
+**Why:** many apps generate per-session internal IDs (`?Id=12345`) that don't survive across sessions. Cold-fetching a cached ID returns an error page. See `../site-patterns/aspnet-webforms.md`.
 
 ---
 
-## Registrar o HAR completo / corpo da resposta em disco
+## Logging the full HAR / response body to disk
 
 ```python
 # BAD: every request and its response written to a debug log
@@ -256,11 +256,11 @@ log.info(f"har_entry: {json.dumps(har_entry)}")
 log.info(f"GET {url} → {r.status_code} ({len(r.content)} bytes, sha256={sha[:12]})")
 ```
 
-**Por quê:** logs de depuração cheios de payloads de resposta explodem o uso de disco, vazam cookies/tokens e ficam ilegíveis. As tabelas bronze já armazenam o payload completo — não duplique.
+**Why:** debug logs filled with response payloads explode disk usage, leak cookies/tokens, and become unreadable. Bronze tables already store the full payload — don't duplicate.
 
 ---
 
-## Rodar requisições paralelas sem limite contra um único host
+## Running unbounded parallel requests against one host
 
 ```python
 # BAD: 200 simultaneous workers hammering one server
@@ -277,11 +277,11 @@ async with sem_per_host[host]:
     await fetch(url)
 ```
 
-**Por quê:** o objetivo é extrair dados, não derrubar um servidor ou levar ban de IP. De 2 a 5 requisições concorrentes por host é o padrão seguro; aumente a partir daí apenas se o servidor claramente suportar.
+**Why:** the goal is to extract data, not to crash a server or get IP-banned. 2–5 concurrent per host is the safe default; profile up from there only if the server clearly handles it.
 
 ---
 
-## Tratar erros como estado final
+## Treating errors as the end state
 
 ```python
 # BAD: first 5xx kills the run; partial bronze discarded
@@ -304,12 +304,12 @@ for url in urls:
 # Later: replay failures with backoff
 ```
 
-**Por quê:** uma execução bronze de 12 horas que morre na hora 11 precisa retomar de onde parou, não recomeçar do zero. Planeje para falhas desde a linha 1. Veja `../reliability/`.
+**Why:** a 12-hour bronze run that dies on hour 11 should resume from where it stopped, not start over. Plan for failures from line 1. See `../reliability/`.
 
 ---
 
-## Relacionados
+## Related
 
-- `../site-patterns/` — a seção de pegadinhas de cada padrão lista mais anti-patterns específicos de cada caso
-- `medallion-architecture.md` — contrato bronze-first; "silver silencioso" é o anti-pattern canônico contra o qual esta skill foi projetada
-- `../anti-bot/error-decoders.md` — reconhecer 4xx/5xx que significam outra coisa além do que aparentam
+- `../site-patterns/` — each pattern's gotchas section lists more pattern-specific anti-patterns
+- `medallion-architecture.md` — bronze-first contract; "silent silver" is the canonical anti-pattern this skill is designed against
+- `../anti-bot/error-decoders.md` — recognizing 4xx/5xx that mean things other than what they appear to mean

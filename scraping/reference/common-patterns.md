@@ -1,8 +1,8 @@
-# Padrões comuns de scraping
+# Common Scraping Patterns
 
-Exemplos completos e funcionais. Copie e adapte.
+Complete working examples. Copy and adapt.
 
-## 1. API JSON simples
+## 1. Simple JSON API
 
 ```python
 import requests
@@ -14,7 +14,7 @@ for item in r.json()["data"]:
     print(item["name"])
 ```
 
-## 2. Requisições concorrentes (requests + ThreadPoolExecutor)
+## 2. Concurrent fetches (requests + ThreadPoolExecutor)
 
 ```python
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -34,7 +34,7 @@ with ThreadPoolExecutor(max_workers=15) as ex:
         # process
 ```
 
-## 3. Requisições assíncronas (httpx)
+## 3. Async fetches (httpx)
 
 ```python
 import asyncio, httpx
@@ -51,7 +51,7 @@ async def main(urls):
 data = asyncio.run(main(urls))
 ```
 
-## 4. Retry com backoff
+## 4. Retry with backoff
 
 ```python
 import requests
@@ -72,7 +72,7 @@ def resilient_session():
     return s
 ```
 
-## 5. Scraping de HTML com BeautifulSoup
+## 5. HTML scraping with BeautifulSoup
 
 ```python
 import requests
@@ -88,7 +88,7 @@ for card in soup.select(".product-card"):
     }
 ```
 
-## 6. Fazer parse de JSON embutido (Next.js, SPAs)
+## 6. Parse embedded JSON (Next.js, SPAs)
 
 ```python
 import requests, json, re
@@ -102,7 +102,7 @@ if m:
     # Navigate the structure: data["props"]["pageProps"]["..."]
 ```
 
-## 7. Playwright — aguardar conteúdo de SPA
+## 7. Playwright — wait for SPA content
 
 ```python
 from playwright.sync_api import sync_playwright
@@ -117,7 +117,7 @@ with sync_playwright() as p:
     browser.close()
 ```
 
-## 8. Playwright — interceptar respostas XHR
+## 8. Playwright — intercept XHR responses
 
 ```python
 from playwright.sync_api import sync_playwright
@@ -136,7 +136,7 @@ with sync_playwright() as p:
     browser.close()
 ```
 
-## 9. Converter curl para Python
+## 9. Convert curl to Python
 
 ```python
 # Starting from:
@@ -154,7 +154,7 @@ r = requests.post(
 )
 ```
 
-## 10. Fazer parse de JSON-stat 2.0 (Eurostat)
+## 10. Parse JSON-stat 2.0 (Eurostat)
 
 ```python
 import requests
@@ -177,7 +177,7 @@ def parse_jsonstat(data):
         yield {dims[i]: dim_cats[dims[i]][indices[i]] for i in range(len(dims))} | {"value": val}
 ```
 
-## 11. Scraping com rate limit
+## 11. Rate-limited scraping
 
 ```python
 import time, requests
@@ -198,7 +198,7 @@ for url in urls:
     r = requests.get(url)
 ```
 
-## 12. curl-cffi (bypass de TLS fingerprint)
+## 12. curl-cffi (TLS fingerprint bypass)
 
 ```python
 from curl_cffi import requests
@@ -210,7 +210,7 @@ r = requests.get(
 )
 ```
 
-## 13. Download retomável (arquivos grandes)
+## 13. Resumable download (large files)
 
 ```python
 import requests, os
@@ -230,7 +230,7 @@ def download(url, path):
                 f.write(chunk)
 ```
 
-## 14. Extração de tabelas em PDF
+## 14. PDF table extraction
 
 ```python
 import pdfplumber
@@ -246,7 +246,7 @@ with pdfplumber.open("report.pdf") as pdf:
 # tables = camelot.read_pdf("report.pdf", pages="all", flavor="lattice")
 ```
 
-## 15. Streaming de XLSX (arquivos grandes)
+## 15. XLSX streaming (large files)
 
 ```python
 import openpyxl
@@ -260,16 +260,16 @@ for row in rows:
     # process one row at a time — doesn't load whole file
 ```
 
-Para `.xlsb` (binário) ou planilhas muito largas, `polars` com o motor `calamine` é drasticamente mais rápido e lida melhor com schema drift do que `openpyxl`:
+For `.xlsb` (binary) or very wide sheets, `polars` with the calamine engine is dramatically faster and handles schema drift better than openpyxl:
 
 ```python
 import polars as pl
 df = pl.read_excel("big.xlsb", engine="calamine", sheet_id=0)   # Rust-backed, fast
 ```
 
-## 16. Fonte de fallback / mirror (quando a primária está bloqueada)
+## 16. Fallback / mirror source (when the primary is walled)
 
-Quando a fonte primária fica atrás de um WAF/bloqueio de IP pesado que você não consegue vencer de forma econômica, uma **fonte irmã frequentemente carrega os mesmos dados em um domínio mais aberto.** Dados sindicados em uma rede (plataformas de reviews, dados governamentais espelhados em um agregador, o `.com` de um fornecedor vs sua API) costumam compartilhar IDs.
+When the primary source sits behind a hard WAF/IP block you can't economically beat, a **sibling source often carries the same data on a softer domain.** Data syndicated across a network (review platforms, gov data mirrored to an aggregator, a vendor's `.com` vs its API) frequently shares IDs.
 
 ```python
 SOURCES = [
@@ -288,11 +288,11 @@ def fetch_with_fallback(path: str):
     raise RuntimeError("All sources blocked")
 ```
 
-Pontos-chave: **mapeie os IDs entre as fontes** (um mirror pode prefixar ou remodelar os IDs da primária — ex.: `Primary___12345`) e **valide que o mirror bate** com a primária (contagens totais, registros sobrepostos, intervalos de datas) antes de confiar nele. Exemplo típico: um agregador de reviews fica atrás de um bloqueio pesado de WAF, enquanto um site irmão da mesma rede corporativa expõe os *mesmos* reviews abertamente — muitas vezes com o ID da primária embutido como prefixo (`Primary___12345`).
+Key points: **map IDs across sources** (a mirror may prefix or reshape the primary's IDs — e.g. `Primary___12345`), and **validate the mirror matches** the primary (total counts, overlapping records, date ranges) before trusting it. Typical example: a review aggregator sits behind a hard WAF block, while a sister site on the same corporate network exposes the *same* reviews openly — often with the primary's ID embedded as a prefix (`Primary___12345`).
 
-## 17. Fallback por fixture (fonte bloqueia automação por completo)
+## 17. Fixture-fallback (source blocks automation entirely)
 
-Algumas fontes bloqueiam *todo* HTTP automatizado (portais travados por cookie de navegador, WAF agressivo ou restrições de ToS), mas publicam um arquivo que um humano consegue baixar. O padrão robusto: **tente o fetch programático, caia para uma fixture pré-baixada e permita override por variável de ambiente** — para que o pipeline seja reproduzível e testável em CI sem bater no site.
+Some sources block *all* automated HTTP (browser-cookie-gated portals, aggressive WAF, or ToS-driven) yet publish a file a human can download. The robust pattern: **try programmatic fetch, fall back to a pre-downloaded fixture, and allow an env override** — so the pipeline is reproducible and CI-testable without hitting the site.
 
 ```python
 import os
@@ -316,4 +316,4 @@ def load_source(url: str, fixture: Path) -> bytes:
     raise RuntimeError(f"No live data and no fixture for {url}")
 ```
 
-Sempre **registre em log de forma bem visível** quando servir uma fixture (desatualização é um risco de falha silenciosa) e grave a data/safra da fixture nos metadados bronze. É assim que vários crawlers de indicadores dos EUA lidam com fontes que "bloqueiam acesso HTTP automatizado" (Tax Foundation, FCC BDC) — eles entregam um snapshot datado e voltam a buscar quando o bloqueio cai.
+Always **log loudly** when serving a fixture (staleness is a silent-failure risk), and record the fixture's vintage in bronze metadata. This is how several US-indicator crawlers handle sources that "block automated HTTP access" (Tax Foundation, FCC BDC) — they ship a dated snapshot and re-fetch when the block lifts.
