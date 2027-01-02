@@ -656,7 +656,7 @@ openai_plugin_sandbox_fallback() {
     if [ "${1:-}" = context ]; then
       echo "LOCAL_CODEX_SANDBOX: Impeccable's native engine is not cached yet and this sandbox cannot download it. All design workflows, references, and code edits work normally."
       echo ""
-      echo "CONTEXT_NOT_LOADED: Project context was not loaded by the native engine. Read PRODUCT.md and DESIGN.md directly in the project root before designing or editing (if absent, follow reference/init.md)."
+      echo "CONTEXT_NOT_LOADED: Project context was not loaded by the native engine. Read PRODUCT.md and DESIGN.md directly in the project root before designing or editing (if absent, follow references/init.md)."
       if [ "$openai_plugin_wrap_context" = 1 ] && ! openai_offer_declined; then
         printf '\n'
         openai_print_local_hooks_offer
@@ -669,7 +669,7 @@ openai_plugin_sandbox_fallback() {
     context)
       openai_print_web_directive
       echo ""
-      echo "CONTEXT_NOT_LOADED: Project context was not loaded by the native engine. Read PRODUCT.md and DESIGN.md directly in the project root before designing or editing (if absent, follow reference/init.md)."
+      echo "CONTEXT_NOT_LOADED: Project context was not loaded by the native engine. Read PRODUCT.md and DESIGN.md directly in the project root before designing or editing (if absent, follow references/init.md)."
       exit 0 ;;
     live|generate|shot|loop|hooks)
       if openai_plugin_is_web_sandbox; then

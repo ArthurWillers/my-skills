@@ -8,7 +8,7 @@ description: "Create, match, animate, audit, and ship original vector SVG icons 
 Original vector icons hand-authored in SVG geometry, inspected at **16/20/24px**, and validated. **Never use AI image generators** (not even drafts). No bundled icon pack — every project gets a tailored set (or uses Heroicons). Assumes `lean`.
 
 ## Neighbors
-- **Design & motion law:** `design` (`DESIGN.md`, [motion-rules.md](../design/reference/motion-rules.md), single glossary [animation-vocabulary.md](../design/reference/animation-vocabulary.md)).
+- **Design & motion law:** `design` (`DESIGN.md`, [motion-rules.md](../design/references/motion-rules.md), single glossary [animation-vocabulary.md](../design/references/animation-vocabulary.md)).
 - **Pixel-grid raster icons/sprites:** `pixelart`.
 
 ## Style Priority

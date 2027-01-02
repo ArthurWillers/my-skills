@@ -16,6 +16,6 @@
 ## Rendering, HTTPS, Mobile & On-Page
 - Full HTTPS, zero mixed content, `X-Content-Type-Options: nosniff` (basic hygiene, not a "ranking boost").
 - Title, meta, canonical, JSON-LD, and core copy in served HTML; avoid huge inline base64 images bloating HTML.
-- Mobile-first indexing: responsive viewport, readable font without zoom, zero horizontal overflow (see `design/reference/mobile-web.md`).
+- Mobile-first indexing: responsive viewport, readable font without zoom, zero horizontal overflow (see `design/references/mobile-web.md`).
 - Unique `<title>` (topic first, brand/name at end when helpful), unique faithful meta description, single descriptive `<h1>`, no skipped heading levels, descriptive internal anchor text (never bare "click here"), accurate `<html lang="...">`.
 - RSS/Atom advertised in `<head>` via `<link rel="alternate" type="application/rss+xml">`. `llms.txt` optional/experimental only.

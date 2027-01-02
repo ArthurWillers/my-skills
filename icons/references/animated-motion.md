@@ -1,6 +1,6 @@
 # Animated Icon Motion Rules
 
-All global motion rules live in `design` (`../design/reference/motion-rules.md` and `../design/reference/animation-vocabulary.md`). This reference covers icon-specific motion mechanics and the animated engine.
+All global motion rules live in `design` (`../design/references/motion-rules.md` and `../design/references/animation-vocabulary.md`). This reference covers icon-specific motion mechanics and the animated engine.
 
 ## Semantic Motion Law (Before Choosing Any Action)
 

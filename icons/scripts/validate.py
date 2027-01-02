@@ -12,6 +12,7 @@ palette colors in the generated files. Exit 1 on errors (warnings too with --str
 Python 3.8+, standard library only.
 """
 import argparse
+import json
 import math
 import os
 import re
@@ -342,15 +343,26 @@ def validate_built(built, style, icons):
     allowed = allowed_hexes(style)
     want_vb = "0 0 %s %s" % (fmt(style["grid"]), fmt(style["grid"]))
     svg_dir = os.path.join(built, "svg")
-    names = {i["name"] for i in icons}
+    all_names = {i["name"] for i in icons}
+    hover_names = {i["name"] + "-hover" for i in icons if (i.get("hover") or {}).get("parts")}
+    names = set(all_names)
+    manifest_path = os.path.join(built, "manifest.json")
+    if os.path.exists(manifest_path):
+        try:
+            mdata = json.loads(open(manifest_path, encoding="utf-8").read())
+            if mdata.get("treeShaken") and isinstance(mdata.get("icons"), list):
+                names = {entry["name"] for entry in mdata["icons"] if entry.get("name") in all_names}
+                hover_names = {n + "-hover" for n in names if (n + "-hover") in hover_names}
+        except (ValueError, OSError):
+            pass
     if not os.path.isdir(svg_dir):
         return ["%s: missing svg/ directory (run build.py first)" % built], warnings
     files = {f[:-4] for f in os.listdir(svg_dir) if f.endswith(".svg")}
     for missing in sorted(names - files):
         errors.append("svg/%s.svg is missing" % missing)
-    for stale in sorted(files - names):
+    for stale in sorted(files - names - hover_names):
         warnings.append("svg/%s.svg is not in the source any more (delete it)" % stale)
-    for name in sorted(files & names):
+    for name in sorted(files & (names | hover_names)):
         p = os.path.join(svg_dir, name + ".svg")
         text = open(p, encoding="utf-8").read()
         try:

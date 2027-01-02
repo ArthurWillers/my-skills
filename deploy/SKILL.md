@@ -12,7 +12,7 @@ Reproducible, reversible self-hosted operations (containers or systemd/bare-meta
 - **DB migrations, expand-contract rollout, locks/dumps:** `database` ([migrations-and-backfills.md](../database/references/migrations-and-backfills.md)).
 - **Service won't start, OOM-killed, port/permission errors:** `debug` ([environment-and-server.md](../debug/references/environment-and-server.md)).
 
-## Modes & Reference
+## Modes & References
 - **Light (default):** state table + checklist below for personal services.
 - **Complete (third-party data, DB migrations, new public exposure, or explicit request):** load [references/self-hosted-runbook.md](references/self-hosted-runbook.md) (inventory, 3-2-1 backup + isolated restore drill, rollback rehearsal, resource caps, zero-to-live recovery).
 

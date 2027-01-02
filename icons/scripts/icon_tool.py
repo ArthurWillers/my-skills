@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ET
 NS = 'http://www.w3.org/2000/svg'
 ET.register_namespace('', NS)
 TAGS = {'svg', 'g', 'path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon', 'title', 'desc'}
-ATTRS = {'viewBox', 'width', 'height', 'x', 'y', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'd', 'points', 'fill', 'fill-rule', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-opacity', 'opacity', 'transform', 'preserveAspectRatio'}
+ATTRS = {'viewBox', 'width', 'height', 'x', 'y', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'd', 'points', 'fill', 'fill-rule', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-opacity', 'opacity', 'transform', 'preserveAspectRatio', 'shape-rendering', 'aria-hidden', 'aria-label', 'role', 'focusable'}
 INK = TAGS - {'svg', 'g', 'title', 'desc'}
 DEFAULT_SIZES = (12, 16, 20, 24, 32)
 DEFAULT_FONT = 'system-ui, sans-serif'

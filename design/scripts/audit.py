@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Heuristic grep for AI-generated UI tells (see reference/tells.md).
+"""Heuristic grep for AI-generated UI tells (see references/tells.md).
 
 Usage: python3 -I audit.py <file-or-dir> [...]
 Output: file:line  [ID] description  | snippet
@@ -504,7 +504,7 @@ def check_ungated_hover_css(text, lines):
 
 
 
-# --- Static accessibility (E50-E57; see reference/accessibility.md) ---
+# --- Static accessibility (E50-E57; see references/accessibility.md) ---
 
 ATTR_RX = re.compile(r"""([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\})""")
 REDUNDANT_ROLE = {
@@ -719,7 +719,7 @@ def main(argv):
             print(f"  {rid:4} {counts[rid]:4}x  {desc}")
     if not counts:
         print("  no code-level tells detected (still inspect the rendered page)")
-    print("\nA* = act on 1st occurrence; B* = weighs together; C* = only with companions. Details in reference/tells.md. Visual-only tells"
+    print("\nA* = act on 1st occurrence; B* = weighs together; C* = only with companions. Details in references/tells.md. Visual-only tells"
           " (template layout, identical cards, missing imagery, generic SaaS feel) do not appear here.")
     return 0
 

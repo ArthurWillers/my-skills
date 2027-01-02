@@ -1,6 +1,6 @@
 # Images & Performance (Core Web Vitals)
 
-Coordinate layout-shift and frontend optimization fixes with `design` ([layout-shift.md](../../design/reference/layout-shift.md), [optimize.md](../../design/reference/optimize.md)).
+Coordinate layout-shift and frontend optimization fixes with `design` ([layout-shift.md](../../design/references/layout-shift.md), [optimize.md](../../design/references/optimize.md)).
 
 ## Images
 - Descriptive `alt` text for informative images; `alt=""` for decorative images (never keyword-stuff `alt`).
